@@ -42,7 +42,6 @@ import com.best.deskclock.utils.SdkUtils;
 import com.best.deskclock.utils.ThemeUtils;
 import com.best.deskclock.utils.Utils;
 import com.best.deskclock.utils.WidgetUtils;
-import com.best.deskclock.widgets.DigitalAppWidgetProvider;
 
 import java.text.Collator;
 import java.util.ArrayList;
@@ -249,15 +248,6 @@ public class InterfaceCustomizationFragment extends BaseSettingsScreenFragment
                 updateVisibleTabsSummary(newSelectedTabs);
 
                 updateTabToDisplayPreference(newSelectedTabs);
-
-                boolean wasClockVisible = oldSelectedTabs.contains(PreferencesDefaultValues.VISIBLE_TAB_CLOCK);
-                boolean isClockVisible = newSelectedTabs.contains(PreferencesDefaultValues.VISIBLE_TAB_CLOCK);
-
-                // If the setting has changed (checked or unchecked) and the cities is displayed on the digital widget,
-                // refresh it.
-                if (wasClockVisible != isClockVisible && WidgetDAO.areWorldCitiesDisplayedOnDigitalWidget(getPrefs())) {
-                    WidgetUtils.scheduleWidgetUpdate(requireContext(), DigitalAppWidgetProvider.class);
-                }
 
                 requireView().post(() -> {
                     // Update the shortcuts (the ones that appear when long-pressing the app icon)

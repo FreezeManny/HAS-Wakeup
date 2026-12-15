@@ -43,14 +43,10 @@ import androidx.fragment.app.Fragment;
 
 import com.best.deskclock.R;
 import com.best.deskclock.base.AppExecutors;
-import com.best.deskclock.data.City;
 import com.best.deskclock.data.DataModel;
 import com.best.deskclock.events.Events;
 import com.best.deskclock.provider.AlarmInstance;
-import com.best.deskclock.widgets.AnalogAppWidgetProvider;
-import com.best.deskclock.widgets.DigitalAppWidgetProvider;
 import com.best.deskclock.widgets.NextAlarmAppWidgetProvider;
-import com.best.deskclock.widgets.VerticalAppWidgetProvider;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -170,43 +166,6 @@ public class WidgetUtils {
             return ratio;
         }
         return 1;
-    }
-
-    /**
-     * Combine two 32-bit stable ids into a single 64-bit stable id.
-     *
-     * <p>The inputs are treated as unsigned 32-bit values: `a` occupies the high 32 bits
-     * (bits 63..32) and `b` the low 32 bits (bits 31..0). If the combined result equals 0L
-     * (reserved/fallback), the method returns 1L to avoid using 0 as a valid id.
-     *
-     * @param a stable 32-bit id (placed in the high part of the long)
-     * @param b stable 32-bit id (placed in the low part of the long)
-     * @return a non-zero 64-bit combined id (returns 1L if the combined value would be 0L)
-     */
-    public static long combineStableIds(long a, long b) {
-        long combined = ((a & 0xffffffffL) << 32) | (b & 0xffffffffL);
-        return combined == 0L ? 1L : combined;
-    }
-
-    /**
-     * Returns a stable identifier for a city based on its internal id.
-     *
-     * <p>Assumes city IDs follow the "C<number>" pattern (e.g. "C1", "C2").
-     * Extracts the numeric part of the id and converts it to a long. If the city
-     * object is null or the id is missing, the method returns 1L.
-     *
-     * @param city the City object to derive the stable id from (can be null)
-     * @return a long representing the stable id extracted from the city id (or 1L as fallback)
-     */
-    public static long getStableIdForCity(@Nullable City city) {
-        if (city == null) {
-            return 1L;
-        }
-
-        String id = city.getId();
-        // City IDs are in the format C1, C2, C3, etc., so remove everything that is not a number
-        String digits = id.replaceAll("\\D+", "");
-        return Long.parseLong(digits);
     }
 
     /**
@@ -516,30 +475,13 @@ public class WidgetUtils {
      * Helper method to update all widgets.
      */
     public static void updateAllWidgets(@NonNull Context context) {
-        Class<?>[] widgetProviders = {
-            AnalogAppWidgetProvider.class,
-            DigitalAppWidgetProvider.class,
-            NextAlarmAppWidgetProvider.class,
-            VerticalAppWidgetProvider.class
-        };
-
-        for (Class<?> provider : widgetProviders) {
-            updateWidget(context, provider);
-        }
+        updateWidget(context, NextAlarmAppWidgetProvider.class);
     }
 
     /**
      * Helper method to update all digital widgets.
      */
     public static void updateAllDigitalWidgets(@NonNull Context context) {
-        Class<?>[] widgetProviders = {
-            DigitalAppWidgetProvider.class,
-            NextAlarmAppWidgetProvider.class,
-            VerticalAppWidgetProvider.class
-        };
-
-        for (Class<?> provider : widgetProviders) {
-            updateWidget(context, provider);
-        }
+        updateWidget(context, NextAlarmAppWidgetProvider.class);
     }
 }

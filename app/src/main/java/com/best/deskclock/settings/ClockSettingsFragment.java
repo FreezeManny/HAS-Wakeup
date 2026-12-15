@@ -35,8 +35,6 @@ import com.best.deskclock.settings.custompreference.TimeZonePreference;
 import com.best.deskclock.uicomponents.toast.CustomToast;
 import com.best.deskclock.utils.FileUtils;
 import com.best.deskclock.utils.Utils;
-import com.best.deskclock.utils.WidgetUtils;
-import com.best.deskclock.widgets.DigitalAppWidgetProvider;
 
 import java.util.TimeZone;
 
@@ -223,7 +221,6 @@ public class ClockSettingsFragment extends BaseSettingsScreenFragment
             case KEY_ENABLE_CITY_NOTE -> {
                 Utils.performHapticFeedback(getView(), isVibrationsEnabled(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
 
-                WidgetUtils.scheduleWidgetUpdate(requireContext(), DigitalAppWidgetProvider.class);
             }
         }
 

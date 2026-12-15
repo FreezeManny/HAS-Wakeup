@@ -52,8 +52,6 @@ import com.best.deskclock.utils.AlarmUtils;
 import com.best.deskclock.utils.ClockUtils;
 import com.best.deskclock.utils.SdkUtils;
 import com.best.deskclock.utils.ThemeUtils;
-import com.best.deskclock.utils.WidgetUtils;
-import com.best.deskclock.widgets.DigitalAppWidgetProvider;
 import com.best.deskclock.worldclock.CitySelectionActivity;
 import com.google.android.material.appbar.AppBarLayout;
 
@@ -190,7 +188,6 @@ public final class ClockFragment extends DeskClockFragment {
                     }
                     editor.apply();
 
-                    WidgetUtils.updateWidget(requireContext(), DigitalAppWidgetProvider.class);
                     mCityAdapter.notifyCityNoteChanged(cityId);
                 }
             });

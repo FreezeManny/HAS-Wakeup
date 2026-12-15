@@ -28,8 +28,6 @@ import com.best.deskclock.data.DataModel.CitySort;
 import com.best.deskclock.settings.PreferencesKeys;
 import com.best.deskclock.utils.SdkUtils;
 import com.best.deskclock.utils.Utils;
-import com.best.deskclock.utils.WidgetUtils;
-import com.best.deskclock.widgets.DigitalAppWidgetProvider;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -339,7 +337,6 @@ final class CityModel {
      * <p>Also updates the list of cities in digital widgets.</p>
      */
     private void fireCitiesChanged() {
-        WidgetUtils.updateWidget(mContext, DigitalAppWidgetProvider.class);
 
         for (CityListener listener : mCityListeners) {
             listener.citiesChanged();

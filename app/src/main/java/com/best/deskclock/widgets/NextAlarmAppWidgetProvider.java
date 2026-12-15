@@ -138,11 +138,6 @@ public class NextAlarmAppWidgetProvider extends BaseDigitalAppWidgetProvider {
     }
 
     @Override
-    protected int getWorldCityListViewId() {
-        return 0;
-    }
-
-    @Override
     protected int getClockCustomViewId() {
         return 0;
     }
@@ -208,16 +203,6 @@ public class NextAlarmAppWidgetProvider extends BaseDigitalAppWidgetProvider {
     }
 
     @Override
-    protected boolean areWorldCitiesDisplayed(@NonNull SharedPreferences prefs) {
-        return false;
-    }
-
-    @Override
-    protected boolean isCityFlagEnabled(@NonNull SharedPreferences prefs) {
-        return false;
-    }
-
-    @Override
     protected boolean isHorizontalPaddingApplied(@NonNull SharedPreferences prefs) {
         return WidgetDAO.isNextAlarmWidgetHorizontalPaddingApplied(prefs);
     }
@@ -235,46 +220,6 @@ public class NextAlarmAppWidgetProvider extends BaseDigitalAppWidgetProvider {
     @Override
     protected String getNextAlarmTime(@NonNull Context context) {
         return AlarmUtils.getNextAlarm(context, false);
-    }
-
-    @Override
-    protected Class<?> getCityServiceClass() {
-        return null;
-    }
-
-    @Override
-    protected int getCityLayoutId() {
-        return 0;
-    }
-
-    @Override
-    protected boolean isDefaultCityClockColor(@NonNull SharedPreferences prefs) {
-        return true;
-    }
-
-    @Override
-    protected int getCityClockColor(@NonNull SharedPreferences prefs) {
-        return 0;
-    }
-
-    @Override
-    protected boolean isDefaultCityNameColor(@NonNull SharedPreferences prefs) {
-        return true;
-    }
-
-    @Override
-    protected int getCityNameColor(@NonNull SharedPreferences prefs) {
-        return 0;
-    }
-
-    @Override
-    protected boolean isDefaultCityNoteColor(@NonNull SharedPreferences prefs) {
-        return true;
-    }
-
-    @Override
-    protected int getCityNoteColor(@NonNull SharedPreferences prefs) {
-        return 0;
     }
 
     @Override

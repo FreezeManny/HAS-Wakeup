@@ -2,10 +2,7 @@
 
 package com.best.deskclock.settings;
 
-import static com.best.deskclock.settings.PreferencesKeys.KEY_ANALOG_WIDGET_CUSTOMIZATION;
-import static com.best.deskclock.settings.PreferencesKeys.KEY_DIGITAL_WIDGET_CUSTOMIZATION;
 import static com.best.deskclock.settings.PreferencesKeys.KEY_NEXT_ALARM_WIDGET_CUSTOMIZATION;
-import static com.best.deskclock.settings.PreferencesKeys.KEY_VERTICAL_WIDGET_CUSTOMIZATION;
 
 import android.os.Bundle;
 
@@ -18,9 +15,6 @@ import com.best.deskclock.base.BaseSettingsScreenFragment;
 
 public class WidgetSettingsFragment extends BaseSettingsScreenFragment implements Preference.OnPreferenceClickListener {
 
-    Preference mAnalogWidgetCustomizationPref;
-    Preference mDigitalWidgetCustomizationPref;
-    Preference mVerticalWidgetCustomizationPref;
     Preference mNextAlarmWidgetCustomizationPref;
 
     @Override
@@ -34,9 +28,6 @@ public class WidgetSettingsFragment extends BaseSettingsScreenFragment implement
 
         addPreferencesFromResource(R.xml.settings_widgets);
 
-        mAnalogWidgetCustomizationPref = findPreference(KEY_ANALOG_WIDGET_CUSTOMIZATION);
-        mDigitalWidgetCustomizationPref = findPreference(KEY_DIGITAL_WIDGET_CUSTOMIZATION);
-        mVerticalWidgetCustomizationPref = findPreference(KEY_VERTICAL_WIDGET_CUSTOMIZATION);
         mNextAlarmWidgetCustomizationPref = findPreference(KEY_NEXT_ALARM_WIDGET_CUSTOMIZATION);
 
         setupPreferences();
@@ -46,14 +37,8 @@ public class WidgetSettingsFragment extends BaseSettingsScreenFragment implement
 
     @Override
     public boolean onPreferenceClick(@NonNull Preference pref) {
-        switch (pref.getKey()) {
-            case KEY_ANALOG_WIDGET_CUSTOMIZATION -> animateAndShowFragment(new AppWidgetAnalogSettingsFragment());
-
-            case KEY_DIGITAL_WIDGET_CUSTOMIZATION -> animateAndShowFragment(new AppWidgetDigitalSettingsFragment());
-
-            case KEY_VERTICAL_WIDGET_CUSTOMIZATION -> animateAndShowFragment(new AppWidgetVerticalSettingsFragment());
-
-            case KEY_NEXT_ALARM_WIDGET_CUSTOMIZATION -> animateAndShowFragment(new AppWidgetNextAlarmSettingsFragment());
+        if (KEY_NEXT_ALARM_WIDGET_CUSTOMIZATION.equals(pref.getKey())) {
+            animateAndShowFragment(new AppWidgetNextAlarmSettingsFragment());
         }
 
         return true;
@@ -65,12 +50,6 @@ public class WidgetSettingsFragment extends BaseSettingsScreenFragment implement
     }
 
     private void setupPreferences() {
-        mAnalogWidgetCustomizationPref.setOnPreferenceClickListener(this);
-
-        mDigitalWidgetCustomizationPref.setOnPreferenceClickListener(this);
-
-        mVerticalWidgetCustomizationPref.setOnPreferenceClickListener(this);
-
         mNextAlarmWidgetCustomizationPref.setOnPreferenceClickListener(this);
     }
 

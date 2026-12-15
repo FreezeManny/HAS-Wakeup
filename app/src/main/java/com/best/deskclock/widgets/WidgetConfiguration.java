@@ -12,10 +12,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 
 import com.best.deskclock.R;
-import com.best.deskclock.settings.AppWidgetAnalogSettingsFragment;
-import com.best.deskclock.settings.AppWidgetDigitalSettingsFragment;
 import com.best.deskclock.settings.AppWidgetNextAlarmSettingsFragment;
-import com.best.deskclock.settings.AppWidgetVerticalSettingsFragment;
 import com.best.deskclock.uicomponents.CollapsingToolbarBaseActivity;
 
 /**
@@ -23,56 +20,11 @@ import com.best.deskclock.uicomponents.CollapsingToolbarBaseActivity;
  */
 public class WidgetConfiguration {
 
-    public static class AnalogWidgetConfiguration extends CollapsingToolbarBaseActivity {
-
-        @Override
-        protected String getActivityTitle() {
-            return getString(R.string.analog_widget);
-        }
-
-        @Override
-        public void onCreate(@Nullable Bundle savedInstanceState) {
-            super.onCreate(savedInstanceState);
-
-            showFragmentFromWidget(this, savedInstanceState, new AppWidgetAnalogSettingsFragment());
-        }
-    }
-
-    public static class DigitalWidgetConfiguration extends CollapsingToolbarBaseActivity {
-
-        @Override
-        protected String getActivityTitle() {
-            return getString(R.string.digital_widget);
-        }
-
-        @Override
-        public void onCreate(@Nullable Bundle savedInstanceState) {
-            super.onCreate(savedInstanceState);
-
-            showFragmentFromWidget(this, savedInstanceState, new AppWidgetDigitalSettingsFragment());
-        }
-    }
-
-    public static class VerticalWidgetConfiguration extends CollapsingToolbarBaseActivity {
-
-        @Override
-        protected String getActivityTitle() {
-            return getString(R.string.digital_widget);
-        }
-
-        @Override
-        public void onCreate(@Nullable Bundle savedInstanceState) {
-            super.onCreate(savedInstanceState);
-
-            showFragmentFromWidget(this, savedInstanceState, new AppWidgetVerticalSettingsFragment());
-        }
-    }
-
     public static class NextAlarmWidgetConfiguration extends CollapsingToolbarBaseActivity {
 
         @Override
         protected String getActivityTitle() {
-            return getString(R.string.digital_widget);
+            return getString(R.string.next_alarm_widget);
         }
 
         @Override
