@@ -7,7 +7,6 @@
 package com.best.deskclock.controller;
 
 import static android.media.AudioManager.STREAM_ALARM;
-import static android.text.format.DateUtils.SECOND_IN_MILLIS;
 import static com.best.deskclock.DeskClockApplication.getDefaultSharedPreferences;
 import static com.best.deskclock.alarms.alarmselection.AlarmSelectionActivity.ACTION_DISMISS;
 import static com.best.deskclock.alarms.alarmselection.AlarmSelectionActivity.EXTRA_ACTION;
@@ -15,16 +14,11 @@ import static com.best.deskclock.alarms.alarmselection.AlarmSelectionActivity.EX
 import static com.best.deskclock.provider.AlarmInstance.FIRED_STATE;
 import static com.best.deskclock.provider.AlarmInstance.SNOOZE_STATE;
 import static com.best.deskclock.settings.PreferencesDefaultValues.DEFAULT_ALARM_BACKGROUND_IMAGE;
-import static com.best.deskclock.settings.PreferencesDefaultValues.VISIBLE_TAB_ALARM;
-import static com.best.deskclock.settings.PreferencesDefaultValues.VISIBLE_TAB_TIMER;
-import static com.best.deskclock.settings.PreferencesKeys.KEY_VISIBLE_TABS;
 import static com.best.deskclock.uidata.UiDataModel.Tab.ALARMS;
-import static com.best.deskclock.uidata.UiDataModel.Tab.TIMERS;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ContentResolver;
-import android.content.ContentUris;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -34,7 +28,6 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Parcelable;
 import android.provider.AlarmClock;
-import android.text.TextUtils;
 import android.text.format.DateUtils;
 
 import androidx.annotation.NonNull;
@@ -49,13 +42,10 @@ import com.best.deskclock.alarms.alarmselection.AlarmSelectionActivity;
 import com.best.deskclock.base.AppExecutors;
 import com.best.deskclock.data.DataModel;
 import com.best.deskclock.data.SettingsDAO;
-import com.best.deskclock.data.Timer;
 import com.best.deskclock.data.Weekdays;
 import com.best.deskclock.events.Events;
 import com.best.deskclock.provider.Alarm;
 import com.best.deskclock.provider.AlarmInstance;
-import com.best.deskclock.timer.TimerFragment;
-import com.best.deskclock.timer.TimerService;
 import com.best.deskclock.uidata.UiDataModel;
 import com.best.deskclock.utils.AlarmUtils;
 import com.best.deskclock.utils.CategoryUtils;
@@ -66,10 +56,8 @@ import com.best.deskclock.utils.Utils;
 
 import java.util.ArrayList;
 import java.util.Calendar;
-import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Set;
 
 /**
  * This activity is never visible. It processes all public intents defined by {@link AlarmClock}
@@ -104,53 +92,15 @@ public class HandleApiCalls extends Activity {
             LOGGER.i("onCreate: " + intent);
 
             switch (action) {
-                case AlarmClock.ACTION_SET_ALARM -> {
-                    ensureTabIsVisible(VISIBLE_TAB_ALARM);
-                    handleSetAlarm(intent);
-                }
-                case AlarmClock.ACTION_SHOW_ALARMS -> {
-                    ensureTabIsVisible(VISIBLE_TAB_ALARM);
-                    handleShowAlarms();
-                }
-                case AlarmClock.ACTION_SET_TIMER -> {
-                    ensureTabIsVisible(VISIBLE_TAB_TIMER);
-                    handleSetTimer(intent);
-                }
-                case AlarmClock.ACTION_SHOW_TIMERS -> {
-                    ensureTabIsVisible(VISIBLE_TAB_TIMER);
-                    handleShowTimers();
-                }
-                case AlarmClock.ACTION_DISMISS_ALARM -> {
-                    ensureTabIsVisible(VISIBLE_TAB_ALARM);
-                    handleDismissAlarm(intent);
-                }
-                case AlarmClock.ACTION_SNOOZE_ALARM -> {
-                    ensureTabIsVisible(VISIBLE_TAB_ALARM);
-                    handleSnoozeAlarm();
-                }
-                case AlarmClock.ACTION_DISMISS_TIMER -> {
-                    ensureTabIsVisible(VISIBLE_TAB_TIMER);
-                    handleDismissTimer(intent);
-                }
+                case AlarmClock.ACTION_SET_ALARM -> handleSetAlarm(intent);
+                case AlarmClock.ACTION_SHOW_ALARMS -> handleShowAlarms();
+                case AlarmClock.ACTION_DISMISS_ALARM -> handleDismissAlarm(intent);
+                case AlarmClock.ACTION_SNOOZE_ALARM -> handleSnoozeAlarm();
             }
         } catch (Exception e) {
             LOGGER.wtf(e);
         } finally {
             finish();
-        }
-    }
-
-    private void ensureTabIsVisible(@NonNull String requiredTabStr) {
-        Set<String> visibleTabs = SettingsDAO.getVisibleTabs(mPrefs);
-
-        if (!visibleTabs.contains(requiredTabStr)) {
-            // The requested tab is hidden; re-enable it
-            Set<String> newTabs = new HashSet<>(visibleTabs);
-            newTabs.add(requiredTabStr);
-            mPrefs.edit().putStringSet(KEY_VISIBLE_TABS, newTabs).apply();
-
-            // Update shortcuts in the background
-            Controller.getController().updateShortcuts();
         }
     }
 
@@ -414,170 +364,12 @@ public class HandleApiCalls extends Activity {
         Controller.getController().notifyVoiceSuccess(this, getString(R.string.alarm_is_set, time));
     }
 
-    private void handleDismissTimer(@NonNull Intent intent) {
-        final Uri dataUri = intent.getData();
-        if (dataUri != null) {
-            final Timer selectedTimer = getSelectedTimer(dataUri);
-            if (selectedTimer != null) {
-                if (selectedTimer.getDeleteAfterUse()) {
-                    mDataModel.removeTimer(selectedTimer, R.string.label_intent);
-                } else {
-                    mDataModel.resetTimer(selectedTimer, R.string.label_intent);
-                }
-
-                Controller.getController().notifyVoiceSuccess(
-                    this, getResources().getQuantityString(R.plurals.expired_timers_dismissed, 1));
-                LOGGER.i("Timer dismissed: " + selectedTimer);
-            } else {
-                Controller.getController().notifyVoiceFailure(this, getString(R.string.invalid_timer));
-                LOGGER.e("Could not dismiss timer: invalid URI");
-            }
-        } else {
-            final List<Timer> expiredTimers = mDataModel.getExpiredTimers();
-            if (!expiredTimers.isEmpty()) {
-                final int numberOfTimers = expiredTimers.size();
-                boolean allDeleted = true;
-
-                for (Timer timer : expiredTimers) {
-                    if (!timer.getDeleteAfterUse()) {
-                        allDeleted = false;
-                        break;
-                    }
-                }
-
-                mDataModel.resetOrDeleteExpiredTimers(R.string.label_intent);
-
-                final int pluralResId = allDeleted ? R.plurals.expired_timers_deleted : R.plurals.expired_timers_dismissed;
-                final String timersDismissedMessage = getResources().getQuantityString(pluralResId, numberOfTimers, numberOfTimers);
-
-                Controller.getController().notifyVoiceSuccess(this, timersDismissedMessage);
-                LOGGER.i(timersDismissedMessage);
-            } else {
-                Controller.getController().notifyVoiceFailure(this, getString(R.string.no_expired_timers));
-                LOGGER.e("Could not dismiss timer: no expired timers");
-            }
-        }
-    }
-
-    @Nullable
-    private Timer getSelectedTimer(@NonNull Uri dataUri) {
-        try {
-            final int timerId = (int) ContentUris.parseId(dataUri);
-            return mDataModel.getTimer(timerId);
-        } catch (NumberFormatException e) {
-            return null;
-        }
-    }
-
     private void handleShowAlarms() {
         Events.sendAlarmEvent(R.string.action_show, R.string.label_intent);
 
         mUiDataModel.setSelectedTab(ALARMS);
 
         startActivity(new Intent(this, DeskClock.class));
-    }
-
-    private void handleShowTimers() {
-        final Intent showTimersIntent = new Intent(this, DeskClock.class)
-            .setAction(TimerService.ACTION_SHOW_TIMER);
-
-        final List<Timer> timers = mDataModel.getTimers();
-        if (!timers.isEmpty()) {
-            final Timer newestTimer = timers.get(timers.size() - 1);
-            showTimersIntent.putExtra(TimerService.EXTRA_TIMER_ID, newestTimer.getId());
-        }
-
-        // Open DeskClock positioned on the timers tab.
-        mUiDataModel.setSelectedTab(TIMERS);
-        startActivity(showTimersIntent);
-    }
-
-    private void handleSetTimer(@NonNull Intent intent) {
-        // If no length is supplied, show the timer setup view.
-        if (!intent.hasExtra(AlarmClock.EXTRA_LENGTH)) {
-            // Change to the timers tab.
-            mUiDataModel.setSelectedTab(TIMERS);
-
-            // Open DeskClock which is now positioned on the timers tab and show the timer setup.
-            startActivity(TimerFragment.createTimerSetupIntent(this));
-            LOGGER.i("Showing timer setup");
-            return;
-        }
-
-        // Verify that the timer length is between one second and one day.
-        final long lengthMillis = SECOND_IN_MILLIS * intent.getIntExtra(AlarmClock.EXTRA_LENGTH, 0);
-        if (lengthMillis < Timer.MIN_LENGTH) {
-            final String voiceMessage = getString(R.string.invalid_timer_length);
-            Controller.getController().notifyVoiceFailure(this, voiceMessage);
-            LOGGER.i("Invalid timer length requested: " + lengthMillis);
-            return;
-        }
-
-        final String label = getLabelFromIntent(intent, "");
-        final boolean skipUi = intent.getBooleanExtra(AlarmClock.EXTRA_SKIP_UI, false);
-
-        // Attempt to reuse an existing timer that is Reset with the same length and label.
-        Timer timer = null;
-        for (Timer t : mDataModel.getTimers()) {
-            if (!t.isReset()) {
-                continue;
-            }
-            if (t.getLength() != lengthMillis) {
-                continue;
-            }
-            if (!TextUtils.equals(label, t.getLabel())) {
-                continue;
-            }
-
-            timer = t;
-            break;
-        }
-
-        // Create a new timer if one could not be reused.
-        if (timer == null) {
-            String defaultTimeToAddToTimer = String.valueOf(SettingsDAO.getDefaultTimeToAddToTimer(mPrefs));
-            String defaultTimeToRemoveToTimer = String.valueOf(SettingsDAO.getDefaultTimeToRemoveToTimer(mPrefs));
-            String vibrationPattern = SettingsDAO.getTimerVibrationPattern(mPrefs);
-            Uri ringtoneUri = mDataModel.getTimerRingtoneUri();
-            int autoSilenceDuration = SettingsDAO.getTimerAutoSilenceDuration(mPrefs);
-            int volumeCrescendoDuration = SettingsDAO.getTimerVolumeCrescendoDuration(mPrefs);
-            boolean isVibrate = SettingsDAO.isTimerVibrate(mPrefs);
-            boolean isFlashOn = SettingsDAO.shouldTurnOnBackFlashForExpiredTimer(mPrefs);
-            long[] categoryIds = new long[]{CategoryUtils.DEFAULT_CATEGORY_ID};
-
-            timer = mDataModel.addTimer(lengthMillis,
-                label,
-                defaultTimeToAddToTimer,
-                defaultTimeToRemoveToTimer,
-                ringtoneUri,
-                autoSilenceDuration,
-                volumeCrescendoDuration,
-                isVibrate,
-                vibrationPattern,
-                isFlashOn,
-                false,
-                skipUi,
-                categoryIds
-            );
-
-            Events.sendTimerEvent(R.string.action_create, R.string.label_intent);
-        }
-
-        // Start the selected timer.
-        mDataModel.startTimer(timer);
-        Events.sendTimerEvent(R.string.action_start, R.string.label_intent);
-        Controller.getController().notifyVoiceSuccess(this, getString(R.string.timer_created));
-
-        // If not instructed to skip the UI, display the running timer.
-        if (!skipUi) {
-            // Change to the timers tab.
-            mUiDataModel.setSelectedTab(TIMERS);
-
-            // Open DeskClock which is now positioned on the timers tab.
-            startActivity(new Intent(this, DeskClock.class)
-                .setAction(TimerService.ACTION_SHOW_TIMER)
-                .putExtra(TimerService.EXTRA_TIMER_ID, timer.getId()));
-        }
     }
 
     private void setupInstance(@NonNull AlarmInstance instance, boolean skipUi) {

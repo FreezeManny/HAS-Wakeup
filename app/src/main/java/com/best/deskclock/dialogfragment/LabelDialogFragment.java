@@ -30,9 +30,7 @@ import androidx.fragment.app.FragmentManager;
 
 import com.best.deskclock.R;
 import com.best.deskclock.data.City;
-import com.best.deskclock.data.DataModel;
 import com.best.deskclock.data.SettingsDAO;
-import com.best.deskclock.data.Timer;
 import com.best.deskclock.databinding.DialogEditTextBinding;
 import com.best.deskclock.provider.Alarm;
 import com.best.deskclock.uicomponents.CustomDialog;
@@ -98,22 +96,6 @@ public class LabelDialogFragment extends DialogFragment {
     }
 
     /**
-     * Creates a new instance of {@link LabelDialogFragment} to edit the label of the given timer.
-     *
-     * @param timerId the {@link Timer} id whose label will be edited.
-     */
-    @NonNull
-    public static LabelDialogFragment newInstance(int timerId, @NonNull String label) {
-        final Bundle args = new Bundle();
-        args.putInt(ARG_TIMER_ID, timerId);
-        args.putString(ARG_LABEL, label);
-
-        final LabelDialogFragment frag = new LabelDialogFragment();
-        frag.setArguments(args);
-        return frag;
-    }
-
-    /**
      * Creates a new instance of {@link LabelDialogFragment} to edit or add a note for the specified city.
      *
      * @param cityId      the unique identifier of the city
@@ -161,12 +143,6 @@ public class LabelDialogFragment extends DialogFragment {
         boolean syncAlarmByLabel = mIsAlarm && args.getBoolean(ARG_SYNC_ALARM_BY_LABEL, false);
 
         mTimerId = args.getInt(ARG_TIMER_ID, -1);
-        if (isTimer()) {
-            Timer timer = getTimer();
-            if (timer != null) {
-                mDefaultTimerLabel = Utils.buildDefaultTimerLabel(requireContext(), timer.getLength());
-            }
-        }
 
         mCityId = requireArguments().getString(ARG_CITY_ID);
         String cityName = requireArguments().getString(ARG_CITY_NAME);
@@ -389,18 +365,6 @@ public class LabelDialogFragment extends DialogFragment {
         } else {
             return isLabelNotEmpty();
         }
-    }
-
-    /**
-     * @return the timer for which the label is being edited.
-     */
-    @Nullable
-    private Timer getTimer() {
-        if (mTimerId < 0) {
-            return null;
-        }
-
-        return DataModel.getDataModel().getTimer(mTimerId);
     }
 
     /**

@@ -19,7 +19,6 @@ import com.best.deskclock.DeskClockApplication;
 import com.best.deskclock.R;
 import com.best.deskclock.alarms.AlarmFragment;
 import com.best.deskclock.clock.ClockFragment;
-import com.best.deskclock.timer.TimerFragment;
 
 import java.util.Calendar;
 
@@ -287,8 +286,7 @@ public final class UiDataModel {
      */
     public enum Tab {
         ALARMS(AlarmFragment.class, R.id.page_alarm, R.string.menu_alarm),
-        CLOCKS(ClockFragment.class, R.id.page_clock, R.string.menu_clock),
-        TIMERS(TimerFragment.class, R.id.page_timer, R.string.menu_timer);
+        CLOCKS(ClockFragment.class, R.id.page_clock, R.string.menu_clock);
 
         private final String mFragmentClassName;
         private final int mPageResId;

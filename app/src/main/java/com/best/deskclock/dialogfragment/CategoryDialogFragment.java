@@ -28,9 +28,7 @@ import androidx.fragment.app.FragmentManager;
 
 import com.best.deskclock.R;
 import com.best.deskclock.base.AppExecutors;
-import com.best.deskclock.data.DataModel;
 import com.best.deskclock.data.SettingsDAO;
-import com.best.deskclock.data.TimerCategory;
 import com.best.deskclock.databinding.DialogEditTextBinding;
 import com.best.deskclock.provider.ClockContract;
 import com.best.deskclock.uicomponents.CustomDialog;
@@ -245,16 +243,6 @@ public class CategoryDialogFragment extends DialogFragment {
             return;
         }
 
-        if (mIsTimer) {
-            if (doesTimerCategoryExist(trimmedName)) {
-                updateDialogForInvalidInput();
-            } else {
-                updateDialogForValidInput();
-            }
-
-            return;
-        }
-
         ContentResolver cr = requireContext().getApplicationContext().getContentResolver();
 
         AppExecutors.getDiskIO().execute(() -> {
@@ -288,21 +276,7 @@ public class CategoryDialogFragment extends DialogFragment {
             return true;
         }
 
-        if (mIsTimer) {
-            return doesTimerCategoryExist(name);
-        }
-
         return doesCategoryExistInDb(requireContext().getContentResolver(), name);
-    }
-
-    private boolean doesTimerCategoryExist(@NonNull String name) {
-        for (TimerCategory category : DataModel.getDataModel().getTimerCategories()) {
-            if (category.id() != mCategoryId && category.name().equalsIgnoreCase(name)) {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     private boolean doesCategoryExistInDb(@NonNull ContentResolver cr, @NonNull String name) {

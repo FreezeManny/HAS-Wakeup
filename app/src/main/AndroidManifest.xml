@@ -158,9 +158,7 @@
             android:theme="@android:style/Theme.NoDisplay">
             <intent-filter>
                 <action android:name="android.intent.action.DISMISS_ALARM" />
-                <action android:name="android.intent.action.DISMISS_TIMER" />
                 <action android:name="android.intent.action.SHOW_ALARMS" />
-                <action android:name="android.intent.action.SHOW_TIMERS" />
                 <action android:name="android.intent.action.SNOOZE_ALARM" />
 
                 <category android:name="android.intent.category.DEFAULT" />
@@ -174,7 +172,6 @@
             android:targetActivity="com.best.deskclock.controller.HandleApiCalls">
             <intent-filter>
                 <action android:name="android.intent.action.SET_ALARM" />
-                <action android:name="android.intent.action.SET_TIMER" />
 
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
@@ -252,42 +249,6 @@
 
         <service
             android:name="com.best.deskclock.alarms.AlarmService"
-            android:exported="false"
-            android:directBootAware="true"
-            android:foregroundServiceType="systemExempted">
-        </service>
-
-        <!-- ============================================================== -->
-        <!-- Timer components.                                              -->
-        <!-- ============================================================== -->
-
-        <activity
-            android:name="com.best.deskclock.timer.ExpiredTimersActivity"
-            android:directBootAware="true"
-            android:excludeFromRecents="true"
-            android:launchMode="singleInstance"
-            android:resizeableActivity="false"
-            android:turnScreenOn="true"
-            android:showOnLockScreen="true"
-            android:showWhenLocked="true"
-            android:taskAffinity=""
-            android:theme="@style/Theme.DeskClock.Wallpaper"
-            tools:ignore="DiscouragedApi, NonResizeableActivity" />
-
-        <activity
-            android:name="com.best.deskclock.settings.TimerDisplayPreviewActivity"
-            android:excludeFromRecents="true"
-            android:taskAffinity=""
-            android:theme="@style/Theme.DeskClock.Wallpaper" />
-
-        <receiver
-            android:name="com.best.deskclock.timer.TimerAlertReceiver"
-            android:exported="false"
-            android:directBootAware="true" />
-
-        <service
-            android:name="com.best.deskclock.timer.TimerService"
-            android:description="@string/timer_service_desc"
             android:exported="false"
             android:directBootAware="true"
             android:foregroundServiceType="systemExempted">

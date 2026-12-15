@@ -83,8 +83,6 @@ public class AlarmInitReceiver extends BroadcastReceiver {
         // We need to increment the global id out of the async task to prevent race conditions
         SettingsDAO.updateGlobalIntentId(prefs);
 
-        // Updates stopwatch and timer data after a device reboot so they are as accurate as
-        // possible.
         // Starts the KeepAliveService if enabled in the settings.
         if (ACTION_BOOT_COMPLETED.equals(action)) {
             // Ensure that KeepAliveService is the first to be called after a restart
@@ -95,12 +93,6 @@ public class AlarmInitReceiver extends BroadcastReceiver {
                     LogUtils.e("Failed to start KeepAliveService on boot", e);
                 }
             }
-
-            dataModel.updateAfterReboot();
-        } else if (ACTION_TIME_CHANGED.equals(action)) {
-            // Stopwatch and timer data need to be updated on time change so the reboot
-            // functionality works as expected.
-            dataModel.updateAfterTimeSet();
         }
 
         // Update shortcuts so they exist for the user.
@@ -108,7 +100,6 @@ public class AlarmInitReceiver extends BroadcastReceiver {
             || ACTION_LOCALE_CHANGED.equals(action)
             || ACTION_APPLICATION_LOCALE_CHANGED.equals(action)) {
             Controller.getController().updateShortcuts();
-            dataModel.updateAllNotifications();
 
             if (SdkUtils.isAtLeastAndroid8()) {
                 NotificationUtils.updateNotificationChannels(appContext);

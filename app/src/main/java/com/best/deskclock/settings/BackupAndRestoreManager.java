@@ -31,10 +31,8 @@ import android.text.TextUtils;
 import androidx.annotation.NonNull;
 
 import com.best.deskclock.BuildConfig;
-import com.best.deskclock.R;
 import com.best.deskclock.alarms.AlarmStateManager;
 import com.best.deskclock.data.SettingsDAO;
-import com.best.deskclock.data.Timer;
 import com.best.deskclock.data.Weekdays;
 import com.best.deskclock.provider.Alarm;
 import com.best.deskclock.provider.AlarmInstance;
@@ -88,8 +86,6 @@ public class BackupAndRestoreManager {
         Map<String, String> strings = new HashMap<>();
         Map<String, Integer> ints = new HashMap<>();
         Map<String, Long> longs = new HashMap<>();
-        Set<String> timerIds = prefs.getStringSet(TIMER_IDS, Collections.emptySet());
-        Set<String> timerCategoryIds = prefs.getStringSet(TIMER_CATEGORY_IDS, Collections.emptySet());
         Set<String> visibleTabs = SettingsDAO.getVisibleTabs(prefs);
 
         for (Map.Entry<String, ?> entry : settings.entrySet()) {
@@ -108,8 +104,6 @@ public class BackupAndRestoreManager {
                     || key.equals(KEY_SELECTED_ALARM_RINGTONE_URI)
                     || key.equals(KEY_ALARM_FONT)
                     || key.equals(KEY_ALARM_BACKGROUND_IMAGE)
-                    || key.equals(KEY_TIMER_DURATION_FONT)
-                    || key.equals(KEY_TIMER_BACKGROUND_IMAGE)
                     || key.equals(KEY_DIGITAL_CLOCK_FONT)
                     || key.equals(KEY_ESSENTIAL_PERMISSIONS_GRANTED)) {
                     continue;
@@ -130,11 +124,6 @@ public class BackupAndRestoreManager {
                     strings.put(entry.getKey(), prefs.getString(entry.getKey(), (String) entry.getValue()));
                 } else if (entry.getValue() instanceof Integer) {
                     int value = prefs.getInt(entry.getKey(), (Integer) entry.getValue());
-                    // Always save the timers in the Reset state
-                    if (key.startsWith(STATE)) {
-                        value = Timer.State.RESET.getValue();
-                    }
-
                     ints.put(entry.getKey(), value);
                 } else if (entry.getValue() instanceof Long) {
                     longs.put(entry.getKey(), prefs.getLong(entry.getKey(), (Long) entry.getValue()));
@@ -170,12 +159,6 @@ public class BackupAndRestoreManager {
 
         // Convert the Map of visible tabs to a JSONArray
         jsonObject.put("Visible tabs", new JSONArray(visibleTabs));
-
-        // Convert the Map of timers IDs to a JSONArray
-        jsonObject.put("Timers IDs", new JSONArray(timerIds));
-
-        // Convert the Map of timers category IDs to a JSONArray
-        jsonObject.put("Timers category IDs", new JSONArray(timerCategoryIds));
 
         // Convert the alarms to a JSONArray
         JSONArray alarmsArray = new JSONArray();
@@ -316,8 +299,6 @@ public class BackupAndRestoreManager {
                 && !key.equals(KEY_SELECTED_ALARM_RINGTONE_URI)
                 && !key.equals(KEY_ALARM_FONT)
                 && !key.equals(KEY_ALARM_BACKGROUND_IMAGE)
-                && !key.equals(KEY_TIMER_DURATION_FONT)
-                && !key.equals(KEY_TIMER_BACKGROUND_IMAGE)
                 && !key.equals(KEY_DIGITAL_CLOCK_FONT)
                 && !key.equals(KEY_ESSENTIAL_PERMISSIONS_GRANTED)
             ) {
@@ -349,9 +330,7 @@ public class BackupAndRestoreManager {
 
             if (isRingtoneKey(key)) {
                 if (!isRingtoneAvailable(context, value)) {
-                    if (KEY_TIMER_RINGTONE.equals(key) || key.startsWith(TIMER_RINGTONE)) {
-                        editor.putString(key, RingtoneUtils.getResourceUri(context, R.raw.timer_expire).toString());
-                    } else if (KEY_DEFAULT_ALARM_RINGTONE.equals(key)) {
+                    if (KEY_DEFAULT_ALARM_RINGTONE.equals(key)) {
                         editor.putString(key, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM).toString());
                     }
                 } else {
@@ -383,46 +362,6 @@ public class BackupAndRestoreManager {
                 visibleTabs.add(visibleTabsArray.getString(i));
             }
             editor.putStringSet(KEY_VISIBLE_TABS, visibleTabs);
-        }
-
-        if (jsonObject.has("Timers IDs")) {
-            JSONArray timerIdsArray = jsonObject.getJSONArray("Timers IDs");
-            Set<String> timerIds = new HashSet<>();
-            for (int i = 0; i < timerIdsArray.length(); i++) {
-                timerIds.add(timerIdsArray.getString(i));
-            }
-            editor.putStringSet(TIMER_IDS, timerIds);
-        }
-
-        if (jsonObject.has("Timers category IDs")) {
-            JSONArray timerCategoryIdsArray = jsonObject.getJSONArray("Timers category IDs");
-            Set<String> timerCategoryIds = new HashSet<>();
-            long maxCategoryId = CategoryUtils.DEFAULT_CATEGORY_ID;
-
-            for (int i = 0; i < timerCategoryIdsArray.length(); i++) {
-                String idStr = timerCategoryIdsArray.getString(i);
-                timerCategoryIds.add(idStr);
-                try {
-                    long id = Long.parseLong(idStr);
-                    if (id > maxCategoryId) {
-                        maxCategoryId = id;
-                    }
-                } catch (NumberFormatException ignored) {}
-            }
-
-            if (timerCategoryIds.isEmpty()) {
-                editor.remove(TIMER_CATEGORY_IDS);
-            } else {
-                editor.putStringSet(TIMER_CATEGORY_IDS, timerCategoryIds);
-
-                // Ensure the auto-increment counter never collides with an imported ID
-                long currentNextId = longs.optLong(NEXT_TIMER_CATEGORY_ID, 1L);
-                if (currentNextId <= maxCategoryId) {
-                    editor.putLong(NEXT_TIMER_CATEGORY_ID, maxCategoryId + 1L);
-                }
-            }
-        } else {
-            editor.remove(TIMER_CATEGORY_IDS);
         }
 
         editor.commit();
@@ -624,7 +563,7 @@ public class BackupAndRestoreManager {
      * @return {@code true} if a key matches a ringtone key. {@code false} otherwise.
      */
     private static boolean isRingtoneKey(@NonNull String key) {
-        return KEY_TIMER_RINGTONE.equals(key) || key.startsWith(TIMER_RINGTONE) || KEY_DEFAULT_ALARM_RINGTONE.equals(key);
+        return KEY_DEFAULT_ALARM_RINGTONE.equals(key);
     }
 
     /**

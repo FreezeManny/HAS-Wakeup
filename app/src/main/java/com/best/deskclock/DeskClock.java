@@ -77,7 +77,6 @@ import com.best.deskclock.events.Events;
 import com.best.deskclock.settings.PermissionsManagementActivity;
 import com.best.deskclock.settings.SettingsActivity;
 import com.best.deskclock.setup.FirstLaunch;
-import com.best.deskclock.timer.TimerService;
 import com.best.deskclock.uicomponents.CustomTooltip;
 import com.best.deskclock.uicomponents.FabContainer;
 import com.best.deskclock.uicomponents.FragmentTabPagerAdapter;
@@ -323,7 +322,6 @@ public class DeskClock extends BaseActivity implements FabContainer {
 
         mFontPath = SettingsDAO.getGeneralFont(getPrefs());
         final String digitalClockFont = SettingsDAO.getDigitalClockFont(getPrefs());
-        final String timerDurationFont = SettingsDAO.getTimerDurationFont(getPrefs());
         final String alarmFont = SettingsDAO.getAlarmFont(getPrefs());
 
         mIsToolBarDisplayed = SettingsDAO.isToolbarTitleDisplayed(getPrefs());
@@ -351,7 +349,6 @@ public class DeskClock extends BaseActivity implements FabContainer {
             mGeneralTypeface = ThemeUtils.loadFont(mFontPath);
             ThemeUtils.boldTypeface(mFontPath);
             ThemeUtils.loadFont(digitalClockFont);
-            ThemeUtils.loadFont(timerDurationFont);
             ThemeUtils.boldTypeface(alarmFont);
 
             AppExecutors.getMainThread().post(() -> {
@@ -550,13 +547,6 @@ public class DeskClock extends BaseActivity implements FabContainer {
             LogUtils.i("Debug deployment: fixAlarmInstances called.");
             AlarmStateManager.fixAlarmInstances(appContext, getPrefs());
         });
-
-        AppExecutors.getMainThread().post(() -> {
-            if (getDataModel().hasActiveTimer()) {
-                LogUtils.i("Debug deployment: Restoring timers.");
-                getDataModel().updateAfterReboot();
-            }
-        });
     }
 
     /**
@@ -668,8 +658,6 @@ public class DeskClock extends BaseActivity implements FabContainer {
             tab = UiDataModel.Tab.ALARMS;
         } else if (itemId == R.id.page_clock) {
             tab = UiDataModel.Tab.CLOCKS;
-        } else if (itemId == R.id.page_timer) {
-            tab = UiDataModel.Tab.TIMERS;
         }
 
         if (tab != null) {
@@ -1059,15 +1047,6 @@ public class DeskClock extends BaseActivity implements FabContainer {
 
                         intent.setAction(null);
                     }
-
-                    case TimerService.ACTION_SHOW_TIMER -> {
-                        Events.sendTimerEvent(R.string.action_show, label);
-                        if (getUiDataModel().isTabVisible(UiDataModel.Tab.TIMERS)) {
-                            getUiDataModel().setSelectedTab(UiDataModel.Tab.TIMERS);
-                        }
-                        // Consume the action to prevent it from being reused
-                        intent.setAction(null);
-                    }
                 }
             }
         }
@@ -1086,7 +1065,6 @@ public class DeskClock extends BaseActivity implements FabContainer {
 
         boolean showAlarm = getUiDataModel().isTabVisible(UiDataModel.Tab.ALARMS);
         boolean showClock = getUiDataModel().isTabVisible(UiDataModel.Tab.CLOCKS);
-        boolean showTimer = getUiDataModel().isTabVisible(UiDataModel.Tab.TIMERS);
 
         if (menu.findItem(R.id.page_alarm).isVisible() != showAlarm) {
             menu.findItem(R.id.page_alarm).setVisible(showAlarm);
@@ -1095,11 +1073,6 @@ public class DeskClock extends BaseActivity implements FabContainer {
 
         if (menu.findItem(R.id.page_clock).isVisible() != showClock) {
             menu.findItem(R.id.page_clock).setVisible(showClock);
-            menuChanged = true;
-        }
-
-        if (menu.findItem(R.id.page_timer).isVisible() != showTimer) {
-            menu.findItem(R.id.page_timer).setVisible(showTimer);
             menuChanged = true;
         }
 
@@ -1120,7 +1093,6 @@ public class DeskClock extends BaseActivity implements FabContainer {
             int currentItemId = switch (currentTab) {
                 case ALARMS -> R.id.page_alarm;
                 case CLOCKS -> R.id.page_clock;
-                case TIMERS -> R.id.page_timer;
             };
 
             MenuItem activeItem = mBinding.deskClockBottomMenu.getMenu().findItem(currentItemId);
@@ -1203,14 +1175,6 @@ public class DeskClock extends BaseActivity implements FabContainer {
      */
     public void updateKeepScreenOn() {
         boolean screenShouldStayOn = SettingsDAO.shouldScreenRemainOn(getPrefs());
-
-        if (!screenShouldStayOn) {
-            UiDataModel.Tab selectedTab = getUiDataModel().getSelectedTab();
-
-            if (selectedTab == UiDataModel.Tab.TIMERS) {
-                screenShouldStayOn = getDataModel().hasActiveTimer();
-            }
-        }
 
         if (screenShouldStayOn) {
             getWindow().addFlags(FLAG_KEEP_SCREEN_ON);
@@ -1512,7 +1476,6 @@ public class DeskClock extends BaseActivity implements FabContainer {
                 switch (newSelectedTab) {
                     case ALARMS -> Events.sendAlarmEvent(R.string.action_show, R.string.label_deskclock);
                     case CLOCKS -> Events.sendClockEvent(R.string.action_show, R.string.label_deskclock);
-                    case TIMERS -> Events.sendTimerEvent(R.string.action_show, R.string.label_deskclock);
                 }
             }
 

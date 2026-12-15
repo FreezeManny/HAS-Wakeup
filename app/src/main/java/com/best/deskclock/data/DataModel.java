@@ -14,7 +14,6 @@ import static com.best.deskclock.settings.PreferencesKeys.KEY_THEME;
 import static com.best.deskclock.utils.Utils.enforceMainLooper;
 import static com.best.deskclock.utils.Utils.enforceNotMainLooper;
 
-import android.app.Service;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
@@ -29,13 +28,10 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.appcompat.app.AppCompatDelegate;
-import androidx.core.content.ContextCompat;
 
 import com.best.deskclock.DeskClockApplication;
 import com.best.deskclock.R;
-import com.best.deskclock.timer.TimerService;
 
-import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collection;
 import java.util.Comparator;
@@ -57,11 +53,6 @@ public final class DataModel {
      * The model from which city data are fetched.
      */
     private CityModel mCityModel;
-
-    /**
-     * The model from which timer data are fetched.
-     */
-    private TimerModel mTimerModel;
 
     /**
      * The model from which alarm data are fetched.
@@ -108,7 +99,6 @@ public final class DataModel {
         mCityModel = new CityModel(appContext, prefs);
         mAlarmModel = new AlarmModel(prefs, mRingtoneModel);
         mSilentSettingsModel = new SilentSettingsModel(appContext, mNotificationModel);
-        mTimerModel = new TimerModel(appContext, prefs, mRingtoneModel, mNotificationModel);
     }
 
     /**
@@ -119,22 +109,6 @@ public final class DataModel {
             run(runnable, 0);
         } catch (InterruptedException ignored) {
         }
-    }
-
-    /**
-     * Updates all timers and the stopwatch after the device has shutdown and restarted.
-     */
-    public void updateAfterReboot() {
-        enforceMainLooper();
-        mTimerModel.updateTimersAfterReboot();
-    }
-
-    /**
-     * Updates all timers after the device's time has changed.
-     */
-    public void updateAfterTimeSet() {
-        enforceMainLooper();
-        mTimerModel.updateTimersAfterTimeSet();
     }
 
     /**
@@ -187,23 +161,8 @@ public final class DataModel {
         if (mNotificationModel.isApplicationInForeground() != inForeground) {
             mNotificationModel.setApplicationInForeground(inForeground);
 
-            // Refresh all notifications in response to a change in app open state.
-            mTimerModel.updateNotification();
-            mTimerModel.updateMissedNotification();
-            mTimerModel.updateHeadsUpNotification();
             mSilentSettingsModel.updateSilentState();
         }
-    }
-
-    /**
-     * Called when the notifications may be stale or absent from the notification manager and must
-     * be rebuilt. e.g. after upgrading the application
-     */
-    public void updateAllNotifications() {
-        enforceMainLooper();
-        mTimerModel.updateNotification();
-        mTimerModel.updateMissedNotification();
-        mTimerModel.updateHeadsUpNotification();
     }
 
     /**
@@ -287,339 +246,6 @@ public final class DataModel {
     public void removeCityListener(@NonNull CityListener cityListener) {
         enforceMainLooper();
         mCityModel.removeCityListener(cityListener);
-    }
-
-    /**
-     * @param timerListener to be notified when timers are added, updated and removed
-     */
-    public void addTimerListener(@NonNull TimerListener timerListener) {
-        enforceMainLooper();
-        mTimerModel.addTimerListener(timerListener);
-    }
-
-    /**
-     * @param timerListener to no longer be notified when timers are added, updated and removed
-     */
-    public void removeTimerListener(@NonNull TimerListener timerListener) {
-        enforceMainLooper();
-        mTimerModel.removeTimerListener(timerListener);
-    }
-
-    /**
-     * @return a list of timers for display
-     */
-    public List<Timer> getTimers() {
-        enforceMainLooper();
-        return mTimerModel.getTimers();
-    }
-
-    /**
-     * @return {@code true} if at least one timer is running, paused, has expired or has been missed.
-     * {@code false} otherwise.
-     */
-    public boolean hasActiveTimer() {
-        for (Timer timer : getTimers()) {
-            if (!timer.isReset()) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /**
-     * @return {@code true} if at least one timer is running or paused.
-     * {@code false} otherwise.
-     */
-    public boolean hasRunningTimer() {
-        for (Timer timer : getTimers()) {
-            if (!timer.isReset() && !timer.isMissed() && !timer.isExpired()) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /**
-     * Load timers from SharedPreferences after a restore or reset of settings
-     */
-    public void loadTimers() {
-        mTimerModel.loadTimers();
-    }
-
-    /**
-     * @return a list of expired timers for display
-     */
-    public List<Timer> getExpiredTimers() {
-        enforceMainLooper();
-        return mTimerModel.getExpiredTimers();
-    }
-
-    /**
-     * @param timerId identifies the timer to return
-     * @return the timer with the given {@code timerId}
-     */
-    public Timer getTimer(int timerId) {
-        enforceMainLooper();
-        return mTimerModel.getTimer(timerId);
-    }
-
-    /**
-     * @param length            the length of the timer in milliseconds
-     * @param label             describes the purpose of the timer
-     * @param buttonAddTime     the time indicated in the "Add time" button
-     * @param buttonRemoveTime  the time indicated in the "Remove time" button
-     * @param ringtone          the timer ringtone
-     * @param autoSilence       the auto silence duration
-     * @param crescendoDuration the volume crescendo duration
-     * @param isVibrate         {@code true} to enable vibration upon expiration, {@code false} otherwise
-     * @param vibrationPattern  the vibration pattern
-     * @param isFlashOn         {@code true} to turn on the flash upon expiration, {@code false} otherwise
-     * @param turnOffMedia      {@code true} to turn off media upon expiration, {@code false} otherwise
-     * @param deleteAfterUse    {@code true} indicates the timer should be deleted when it is reset
-     * @param categoryIds       the category ids
-     * @return the newly added timer
-     */
-    @NonNull
-    public Timer addTimer(long length, @Nullable String label, @NonNull String buttonAddTime, @NonNull String buttonRemoveTime,
-                          @Nullable Uri ringtone, int autoSilence, int crescendoDuration, boolean isVibrate,
-                          @NonNull String vibrationPattern, boolean isFlashOn, boolean turnOffMedia, boolean deleteAfterUse,
-                          @NonNull long[] categoryIds) {
-
-        enforceMainLooper();
-
-        return mTimerModel.addTimer(length, label, buttonAddTime, buttonRemoveTime, ringtone, autoSilence, crescendoDuration, isVibrate,
-            vibrationPattern, isFlashOn, turnOffMedia, deleteAfterUse, categoryIds
-        );
-    }
-
-    /**
-     * Deletes a given timer.
-     *
-     * @param timer the timer to be removed
-     */
-    public void removeTimer(@NonNull Timer timer, @StringRes int eventLabelId) {
-        enforceMainLooper();
-        mTimerModel.removeTimer(timer, eventLabelId);
-    }
-
-    /**
-     * @param timer the timer to be started
-     */
-    public void startTimer(@NonNull Timer timer) {
-        enforceMainLooper();
-        final Timer started = timer.start();
-        mTimerModel.updateTimer(started);
-        if (timer.getRemainingTime() <= 0) {
-            Context context = DeskClockApplication.getAppContext();
-            Intent intent = TimerService.createTimerExpiredIntent(context, started);
-            ContextCompat.startForegroundService(context, intent);
-        }
-    }
-
-    /**
-     * @param timer the timer to be paused
-     */
-    public void pauseTimer(@NonNull Timer timer) {
-        enforceMainLooper();
-        mTimerModel.updateTimer(timer.pause());
-    }
-
-    /**
-     * @param service used to start foreground notifications for expired timers
-     * @param timer   the timer to be expired
-     */
-    public void expireTimer(@NonNull Service service, @NonNull Timer timer) {
-        enforceMainLooper();
-        mTimerModel.expireTimer(service, timer);
-    }
-
-    /**
-     * Resets a given timer.
-     *
-     * @param timer        the timer to be reset
-     * @param eventLabelId the label of the timer event to send; 0 if no event should be sent
-     */
-    public void resetTimer(@NonNull Timer timer, @StringRes int eventLabelId) {
-        enforceMainLooper();
-        mTimerModel.resetTimer(timer, eventLabelId);
-    }
-
-    /**
-     * Resets or deletes all expired timers.
-     *
-     * @param eventLabelId the label of the timer event to send; 0 if no event should be sent
-     */
-    public void resetOrDeleteExpiredTimers(@StringRes int eventLabelId) {
-        enforceMainLooper();
-        mTimerModel.resetOrDeleteExpiredTimers(eventLabelId);
-    }
-
-    /**
-     * Resets or deletes all missed timers.
-     *
-     * @param eventLabelId the label of the timer event to send; 0 if no event should be sent
-     */
-    public void resetOrDeleteMissedTimers(@StringRes int eventLabelId) {
-        enforceMainLooper();
-        mTimerModel.resetOrDeleteMissedTimers(eventLabelId);
-    }
-
-    /**
-     * @param timer the timer to which minutes or hours should be added to the remaining time
-     */
-    public void addCustomTimeToTimer(@NonNull Timer timer) {
-        enforceMainLooper();
-        mTimerModel.updateTimer(timer.addCustomTime());
-    }
-
-    /**
-     * @param timer the timer from which to remove time
-     */
-    public void removeCustomTimeFromTimer(@NonNull Timer timer) {
-        enforceMainLooper();
-        final Timer updatedTimer = timer.removeCustomTime();
-
-        if (updatedTimer.isExpired() && !timer.isExpired()) {
-            Context context = DeskClockApplication.getAppContext();
-            Intent intent = TimerService.createTimerExpiredIntent(context, updatedTimer);
-
-            ContextCompat.startForegroundService(context, intent);
-        } else {
-            mTimerModel.updateTimer(updatedTimer);
-        }
-    }
-
-    /**
-     * @param timer     the timer to which the new {@code newLength} belongs
-     * @param newLength the new duration to store for the {@code timer}
-     */
-    public void setNewTimerDuration(@NonNull Timer timer, long newLength) {
-        enforceMainLooper();
-
-        if (timer.getLength() == newLength) {
-            return;
-        }
-
-        mTimerModel.updateTimer(timer.setNewDuration(newLength));
-    }
-
-    /**
-     * Returns the list of all timer categories.
-     */
-    @NonNull
-    public List<TimerCategory> getTimerCategories() {
-        enforceMainLooper();
-        return mTimerModel.getTimerCategories();
-    }
-
-    /**
-     * Creates and adds a new timer category with the given name.
-     */
-    @NonNull
-    public TimerCategory addTimerCategory(@NonNull String name) {
-        enforceMainLooper();
-        return mTimerModel.addTimerCategory(name);
-    }
-
-    /**
-     * Renames an existing timer category.
-     */
-    public void renameTimerCategory(long categoryId, @NonNull String newName) {
-        enforceMainLooper();
-        mTimerModel.renameTimerCategory(categoryId, newName);
-    }
-
-    /**
-     * Removes a timer category and optionally deletes its associated timers.
-     */
-    public void removeTimerCategory(long categoryId, boolean deleteAssociatedTimers) {
-        enforceMainLooper();
-        mTimerModel.removeTimerCategory(categoryId, deleteAssociatedTimers);
-    }
-
-    /**
-     * Updates all customizable settings of a given timer at once.
-     * If no changes are detected, the update is ignored to optimize performance.
-     *
-     * @param timer             the original timer to update
-     * @param label             the new label for the timer
-     * @param buttonAddTime     the new custom duration for the "Add time" button
-     * @param buttonRemoveTime  the new custom duration for the "Remove time" button
-     * @param ringtone          the new timer ringtone
-     * @param autoSilence       the new custom auto silence duration
-     * @param crescendoDuration the new custom volume crescendo duration
-     * @param isVibrate         {@code true} to enable vibration upon expiration, {@code false} otherwise
-     * @param vibrationPattern  the vibration pattern
-     * @param isFlashOn         {@code true} to turn on the flash upon expiration, {@code false} otherwise
-     * @param turnOffMedia      {@code true} to turn off media upon expiration, {@code false} otherwise
-     * @param deleteAfterUse    {@code true} to automatically delete the timer after use, {@code false} otherwise
-     * @param categoryIds       the category ids
-     */
-    public void updateAllTimerSettings(@NonNull Timer timer, @Nullable String label, @NonNull String buttonAddTime,
-                                       @NonNull String buttonRemoveTime, @Nullable Uri ringtone, int autoSilence, int crescendoDuration,
-                                       boolean isVibrate, @NonNull String vibrationPattern, boolean isFlashOn, boolean turnOffMedia,
-                                       boolean deleteAfterUse, @NonNull long[] categoryIds) {
-
-        enforceMainLooper();
-
-        Timer updatedTimer = timer.setLabel(label)
-            .setButtonAddTime(buttonAddTime)
-            .setButtonRemoveTime(buttonRemoveTime)
-            .setRingtone(ringtone)
-            .setAutoSilence(autoSilence)
-            .setCrescendoDuration(crescendoDuration)
-            .setIsVibrate(isVibrate)
-            .setVibrationPattern(vibrationPattern)
-            .setFlashOn(isFlashOn)
-            .setTurnOffMedia(turnOffMedia)
-            .setDeleteAfterUse(deleteAfterUse)
-            .setCategoryIds(categoryIds);
-
-        if (updatedTimer == timer) {
-            return;
-        }
-
-        mTimerModel.updateTimer(updatedTimer);
-    }
-
-    /**
-     * Updates the timer notifications to be current.
-     */
-    public void updateTimerNotification() {
-        enforceMainLooper();
-        mTimerModel.updateNotification();
-    }
-
-    /**
-     * @return the uri of the default ringtone to play for all timers when no user selection exists
-     */
-    public Uri getDefaultTimerRingtoneUri() {
-        enforceMainLooper();
-        return mTimerModel.getDefaultTimerRingtoneUri();
-    }
-
-    /**
-     * @return the uri of the ringtone to play for all timers
-     */
-    public Uri getTimerRingtoneUri() {
-        enforceMainLooper();
-        return mTimerModel.getTimerRingtoneUri();
-    }
-
-    /**
-     * @param uri the uri of the ringtone to play for all timers
-     */
-    public void setTimerRingtoneUri(@NonNull Uri uri) {
-        enforceMainLooper();
-        mTimerModel.setTimerRingtoneUri(uri);
-    }
-
-    /**
-     * @return the title of the ringtone that is played for all timers
-     */
-    public String getTimerRingtoneTitle() {
-        enforceMainLooper();
-        return mTimerModel.getTimerRingtoneTitle();
     }
 
     /**

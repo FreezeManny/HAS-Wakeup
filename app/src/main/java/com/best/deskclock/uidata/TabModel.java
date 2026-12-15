@@ -21,9 +21,7 @@ import androidx.annotation.NonNull;
 import com.best.deskclock.R;
 import com.best.deskclock.alarms.AlarmUpdateHandler;
 import com.best.deskclock.base.AppExecutors;
-import com.best.deskclock.data.DataModel;
 import com.best.deskclock.data.SettingsDAO;
-import com.best.deskclock.data.Timer;
 import com.best.deskclock.provider.Alarm;
 import com.best.deskclock.utils.ThemeUtils;
 
@@ -72,7 +70,6 @@ final class TabModel {
 
         final boolean isAlarmTabVisible = SettingsDAO.isAlarmTabVisible(mPrefs);
         final boolean isClockTabVisible = SettingsDAO.isClockTabVisible(mPrefs);
-        final boolean isTimerTabVisible = SettingsDAO.isTimerTabVisible(mPrefs);
 
         if (isAlarmTabVisible) {
             newActiveTabs.add(Tab.ALARMS);
@@ -80,10 +77,6 @@ final class TabModel {
 
         if (isClockTabVisible) {
             newActiveTabs.add(Tab.CLOCKS);
-        }
-
-        if (isTimerTabVisible) {
-            newActiveTabs.add(Tab.TIMERS);
         }
 
         // This shouldn't happen because it's impossible to uncheck all the entries in the "Visible tabs" setting
@@ -95,7 +88,6 @@ final class TabModel {
             return false;
         }
 
-        DataModel dataModel = DataModel.getDataModel();
         List<Tab> recentlyHiddenTabs = new ArrayList<>(mActiveTabs);
         recentlyHiddenTabs.removeAll(newActiveTabs);
 
@@ -127,15 +119,6 @@ final class TabModel {
                     }
                 }
             });
-        }
-
-        // Reset running timers if the Timer tab is not visible
-        if (recentlyHiddenTabs.contains(Tab.TIMERS)) {
-            for (Timer timer : new ArrayList<>(dataModel.getTimers())) {
-                if (!timer.isReset()) {
-                    dataModel.resetTimer(timer, R.string.label_deskclock);
-                }
-            }
         }
 
         return true;

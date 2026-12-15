@@ -222,32 +222,6 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
     }
 
     /**
-     * @return an intent that launches the ringtone picker to edit the ringtone of a specific timer
-     */
-    @NonNull
-    public static Intent createPerTimerRingtonePickerIntent(@NonNull Context context, @NonNull Uri currentTimerUri) {
-        return new Intent(context, RingtonePickerActivity.class)
-            .putExtra(EXTRA_TITLE, R.string.timer_sound)
-            .putExtra(EXTRA_RINGTONE_URI, currentTimerUri)
-            .putExtra(EXTRA_DEFAULT_RINGTONE_URI, DataModel.getDataModel().getDefaultTimerRingtoneUri())
-            .putExtra(EXTRA_DEFAULT_RINGTONE_NAME, R.string.default_timer_ringtone_title)
-            .putExtra(EXTRA_RETURN_RESULT_ONLY, true);
-    }
-
-    /**
-     * @return an intent that launches the ringtone picker to edit the ringtone of all timers in the settings
-     */
-    @NonNull
-    public static Intent createTimerRingtonePickerIntentForSettings(@NonNull Context context) {
-        final DataModel dataModel = DataModel.getDataModel();
-        return new Intent(context, RingtonePickerActivity.class)
-            .putExtra(EXTRA_TITLE, R.string.timer_sound)
-            .putExtra(EXTRA_RINGTONE_URI, dataModel.getTimerRingtoneUri())
-            .putExtra(EXTRA_DEFAULT_RINGTONE_URI, dataModel.getDefaultTimerRingtoneUri())
-            .putExtra(EXTRA_DEFAULT_RINGTONE_NAME, R.string.default_timer_ringtone_title);
-    }
-
-    /**
      * @return an intent that launches the ringtone picker to edit the ringtone of all alarms in the settings
      */
     @NonNull
@@ -425,8 +399,6 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
             if (!mReturnResultOnly) {
                 if (mTitleResourceId == R.string.default_alarm_ringtone_title) {
                     mDataModel.setAlarmRingtoneUriFromSettings(mSelectedRingtoneUri);
-                } else {
-                    mDataModel.setTimerRingtoneUri(mSelectedRingtoneUri);
                 }
             }
         }
@@ -866,12 +838,6 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
                     mDataModel.setAlarmRingtoneUriFromSettings(systemDefaultRingtoneUri);
                 }
 
-                // Reset the timer ringtone if it was just removed.
-                if (removeUri.equals(mDataModel.getTimerRingtoneUri())) {
-                    final Uri timerRingtoneUri = mDataModel.getDefaultTimerRingtoneUri();
-                    mDataModel.setTimerRingtoneUri(timerRingtoneUri);
-                }
-
                 // Remove the corresponding custom ringtone.
                 mDataModel.removeCustomRingtone(removeUri);
 
@@ -1002,12 +968,6 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
                 // Reset the default alarm ringtone if necessary
                 if (customUris.contains(mDataModel.getAlarmRingtoneUriFromSettings())) {
                     mDataModel.setAlarmRingtoneUriFromSettings(systemDefaultRingtoneUri);
-                }
-
-                // Reset the default timer ringtone if necessary
-                if (customUris.contains(mDataModel.getTimerRingtoneUri())) {
-                    final Uri timerRingtoneUri = mDataModel.getDefaultTimerRingtoneUri();
-                    mDataModel.setTimerRingtoneUri(timerRingtoneUri);
                 }
 
                 // Update the interface selection

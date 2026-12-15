@@ -29,9 +29,7 @@ import androidx.fragment.app.FragmentManager;
 
 import com.best.deskclock.R;
 import com.best.deskclock.base.AppExecutors;
-import com.best.deskclock.data.DataModel;
 import com.best.deskclock.data.SettingsDAO;
-import com.best.deskclock.data.TimerCategory;
 import com.best.deskclock.databinding.DialogMultiListPreferenceCustomBinding;
 import com.best.deskclock.provider.ClockContract;
 import com.best.deskclock.uicomponents.CustomDialog;
@@ -164,22 +162,6 @@ public class CategorySelectionDialogFragment extends DialogFragment {
     }
 
     private void loadCategoriesAndPopulate(@NonNull Typeface typeface) {
-        if (mIsTimer) {
-            List<Long> ids = new ArrayList<>();
-            List<String> names = new ArrayList<>();
-
-            ids.add(CategoryUtils.DEFAULT_CATEGORY_ID);
-            names.add(requireContext().getString(R.string.label_default));
-
-            for (TimerCategory category : DataModel.getDataModel().getTimerCategories()) {
-                ids.add(category.id());
-                names.add(category.name());
-            }
-
-            populateCheckBoxes(ids, names, typeface);
-            return;
-        }
-
         Context appContext = requireContext().getApplicationContext();
         ContentResolver cr = appContext.getContentResolver();
 

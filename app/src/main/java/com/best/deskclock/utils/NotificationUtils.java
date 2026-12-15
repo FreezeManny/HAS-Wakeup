@@ -60,19 +60,9 @@ public class NotificationUtils {
     public static final String ALARM_SNOOZE_NOTIFICATION_CHANNEL_ID = "alarmSnoozingNotification_v2";
 
     /**
-     * Notification channel containing all firing alarm and timer notifications.
+     * Notification channel containing all firing alarm notifications.
      */
     public static final String FIRING_NOTIFICATION_CHANNEL_ID = "firingAlarmsAndTimersNotification";
-
-    /**
-     * Notification channel containing all TimerModel notifications.
-     */
-    public static final String TIMER_MODEL_NOTIFICATION_CHANNEL_ID = "timerNotification_v2";
-
-    /**
-     * Notification channel containing all missed timer notifications.
-     */
-    public static final String TIMER_MISSED_NOTIFICATION_CHANNEL_ID = "timerMissedNotification";
 
     public static final String EXTRA_UPDATE_ALARM_NOTIFICATIONS = "EXTRA_UPDATE_ALARM_NOTIFICATIONS";
 
@@ -108,14 +98,6 @@ public class NotificationUtils {
 
         CHANNEL_PROPS.put(FIRING_NOTIFICATION_CHANNEL_ID, new int[]{
             R.string.firing_alarms_timers_channel, IMPORTANCE_HIGH, ENABLE_LIGHTS
-        });
-
-        CHANNEL_PROPS.put(TIMER_MODEL_NOTIFICATION_CHANNEL_ID, new int[]{
-            R.string.timer_channel, IMPORTANCE_DEFAULT, LOCKSCREEN_PUBLIC | HIDE_BADGE
-        });
-
-        CHANNEL_PROPS.put(TIMER_MISSED_NOTIFICATION_CHANNEL_ID, new int[]{
-            R.string.timer_missed_channel, IMPORTANCE_DEFAULT, LOCKSCREEN_PUBLIC
         });
     }
 

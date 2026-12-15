@@ -102,7 +102,6 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
         Preference mInterfaceCustomizationPref;
         Preference mClockSettingsPref;
         Preference mAlarmSettingsPref;
-        Preference mTimerSettingsPref;
         Preference mWidgetsSettings;
         Preference mPermissionsManagement;
         Preference mPermissionMessage;
@@ -222,7 +221,6 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
             mInterfaceCustomizationPref = findPreference(KEY_INTERFACE_CUSTOMIZATION);
             mClockSettingsPref = findPreference(KEY_CLOCK_SETTINGS);
             mAlarmSettingsPref = findPreference(KEY_ALARM_SETTINGS);
-            mTimerSettingsPref = findPreference(KEY_TIMER_SETTINGS);
             mWidgetsSettings = findPreference(KEY_WIDGETS_SETTINGS);
             mPermissionsManagement = findPreference(KEY_PERMISSIONS_MANAGEMENT);
             mPermissionMessage = findPreference(KEY_PERMISSION_MESSAGE);
@@ -279,7 +277,6 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
                 case KEY_INTERFACE_CUSTOMIZATION -> animateAndShowFragment(new InterfaceCustomizationFragment());
                 case KEY_CLOCK_SETTINGS -> animateAndShowFragment(new ClockSettingsFragment());
                 case KEY_ALARM_SETTINGS -> animateAndShowFragment(new AlarmSettingsFragment());
-                case KEY_TIMER_SETTINGS -> animateAndShowFragment(new TimerSettingsFragment());
                 case KEY_WIDGETS_SETTINGS -> animateAndShowFragment(new WidgetSettingsFragment());
                 case KEY_PERMISSION_MESSAGE, KEY_PERMISSIONS_MANAGEMENT -> animateAndShowFragment(
                     new PermissionsManagementActivity.PermissionsManagementFragment()
@@ -295,7 +292,6 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
             return switch (key) {
                 case KEY_CLOCK_SETTINGS -> SettingsDAO.isClockTabVisible(getPrefs());
                 case KEY_ALARM_SETTINGS -> SettingsDAO.isAlarmTabVisible(getPrefs());
-                case KEY_TIMER_SETTINGS -> SettingsDAO.isTimerTabVisible(getPrefs());
                 case KEY_PERMISSION_MESSAGE -> PermissionUtils.areEssentialPermissionsNotGranted(requireContext());
                 default -> super.isPreferenceVisible(pref, key);
             };
@@ -312,8 +308,6 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
             mClockSettingsPref.setOnPreferenceClickListener(this);
 
             mAlarmSettingsPref.setOnPreferenceClickListener(this);
-
-            mTimerSettingsPref.setOnPreferenceClickListener(this);
 
             mWidgetsSettings.setOnPreferenceClickListener(this);
 
@@ -386,8 +380,6 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
                 appendFileToZip(zipOutputStream, getPrefs().getString(KEY_GENERAL_FONT, null));
                 appendFileToZip(zipOutputStream, getPrefs().getString(KEY_ALARM_FONT, null));
                 appendFileToZip(zipOutputStream, getPrefs().getString(KEY_ALARM_BACKGROUND_IMAGE, null));
-                appendFileToZip(zipOutputStream, getPrefs().getString(KEY_TIMER_DURATION_FONT, null));
-                appendFileToZip(zipOutputStream, getPrefs().getString(KEY_TIMER_BACKGROUND_IMAGE, null));
                 appendFileToZip(zipOutputStream, getPrefs().getString(KEY_DIGITAL_CLOCK_FONT, null));
 
                 List<Alarm> alarms = Alarm.getAlarms(context.getContentResolver(), null);
@@ -429,8 +421,6 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
             editor.remove(KEY_GENERAL_FONT);
             editor.remove(KEY_ALARM_FONT);
             editor.remove(KEY_ALARM_BACKGROUND_IMAGE);
-            editor.remove(KEY_TIMER_DURATION_FONT);
-            editor.remove(KEY_TIMER_BACKGROUND_IMAGE);
             editor.remove(KEY_DIGITAL_CLOCK_FONT);
             editor.commit();
 
@@ -483,9 +473,6 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
         }
 
         private void applySettingsAfterRestore(@NonNull Context context) {
-            // Required to update the timer list.
-            getDataModel().loadTimers();
-
             // Required to update the tab to display.
             getUiDataModel().updateActiveTabs();
             getUiDataModel().applyDefaultTabPreference();
