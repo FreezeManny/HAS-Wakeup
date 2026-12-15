@@ -321,7 +321,6 @@ public class DeskClock extends BaseActivity implements FabContainer {
         }
 
         mFontPath = SettingsDAO.getGeneralFont(getPrefs());
-        final String digitalClockFont = SettingsDAO.getDigitalClockFont(getPrefs());
         final String alarmFont = SettingsDAO.getAlarmFont(getPrefs());
 
         mIsToolBarDisplayed = SettingsDAO.isToolbarTitleDisplayed(getPrefs());
@@ -348,7 +347,6 @@ public class DeskClock extends BaseActivity implements FabContainer {
         AppExecutors.getBackgroundPool().execute(() -> {
             mGeneralTypeface = ThemeUtils.loadFont(mFontPath);
             ThemeUtils.boldTypeface(mFontPath);
-            ThemeUtils.loadFont(digitalClockFont);
             ThemeUtils.boldTypeface(alarmFont);
 
             AppExecutors.getMainThread().post(() -> {
@@ -652,16 +650,8 @@ public class DeskClock extends BaseActivity implements FabContainer {
     }
 
     private final NavigationBarView.OnItemSelectedListener mNavigationListener = item -> {
-        UiDataModel.Tab tab = null;
-        int itemId = item.getItemId();
-        if (itemId == R.id.page_alarm) {
-            tab = UiDataModel.Tab.ALARMS;
-        } else if (itemId == R.id.page_clock) {
-            tab = UiDataModel.Tab.CLOCKS;
-        }
-
-        if (tab != null) {
-            getUiDataModel().setSelectedTab(tab);
+        if (item.getItemId() == R.id.page_alarm) {
+            getUiDataModel().setSelectedTab(UiDataModel.Tab.ALARMS);
             return true;
         }
 
@@ -720,7 +710,7 @@ public class DeskClock extends BaseActivity implements FabContainer {
                 mLastFabClickTime = elapsedRealtime;
                 currentFragment.onFabClick();
             } else {
-                LogUtils.v("Rapid FAB click ignored for Alarm/Timer to prevent double actions.");
+                LogUtils.v("Rapid FAB click ignored for Alarm to prevent double actions.");
             }
         });
 
@@ -1020,59 +1010,24 @@ public class DeskClock extends BaseActivity implements FabContainer {
         final Intent intent = getIntent();
         if (intent != null) {
             final String action = intent.getAction();
-            if (action != null) {
-                int label = intent.getIntExtra(Events.EXTRA_EVENT_LABEL, R.string.label_intent);
-                switch (action) {
-                    case ACTION_SHOW_ALARMS_FROM_NEXT_ALARM_WIDGET -> {
-                        // If the Alarm tab is hidden in the settings, re-enable it.
-                        if (!getUiDataModel().isTabVisible(UiDataModel.Tab.ALARMS)) {
-                            Set<String> visibleTabs = SettingsDAO.getVisibleTabs(getPrefs());
-                            Set<String> newTabs = new HashSet<>(visibleTabs);
-
-                            newTabs.add(VISIBLE_TAB_ALARM);
-
-                            getPrefs().edit().putStringSet(KEY_VISIBLE_TABS, newTabs).apply();
-
-                            if (getUiDataModel().updateActiveTabs()) {
-                                mFragmentTabPagerAdapter.clearCache();
-                                mFragmentTabPagerAdapter.notifyDataSetChanged();
-                                mBinding.deskClockPager.setPageTransformer(false, null);
-                                updatePageTransformer();
-                                refreshTabsVisibility(getUiDataModel().getSelectedTab(), true);
-                            }
-                        }
-
-                        // Open the app to the Alarm tab.
-                        getUiDataModel().setSelectedTab(UiDataModel.Tab.ALARMS);
-
-                        intent.setAction(null);
-                    }
-                }
+            if (ACTION_SHOW_ALARMS_FROM_NEXT_ALARM_WIDGET.equals(action)) {
+                getUiDataModel().setSelectedTab(UiDataModel.Tab.ALARMS);
+                intent.setAction(null);
             }
         }
     }
 
     /**
      * Refreshes the visibility of the tabs in the user interface based on current user preferences.
-     *
-     * <p>This method synchronizes the BottomNavigationView items and the ViewPager. If the currently active tab is hidden by the new
-     * preferences, it automatically falls back to the first available tab.</p>
      */
     private void refreshTabsVisibility(@NonNull UiDataModel.Tab oldTab, boolean tabsChanged) {
-        // Update the menu icons
         Menu menu = mBinding.deskClockBottomMenu.getMenu();
         boolean menuChanged = false;
 
         boolean showAlarm = getUiDataModel().isTabVisible(UiDataModel.Tab.ALARMS);
-        boolean showClock = getUiDataModel().isTabVisible(UiDataModel.Tab.CLOCKS);
 
         if (menu.findItem(R.id.page_alarm).isVisible() != showAlarm) {
             menu.findItem(R.id.page_alarm).setVisible(showAlarm);
-            menuChanged = true;
-        }
-
-        if (menu.findItem(R.id.page_clock).isVisible() != showClock) {
-            menu.findItem(R.id.page_clock).setVisible(showClock);
             menuChanged = true;
         }
 
@@ -1082,23 +1037,14 @@ public class DeskClock extends BaseActivity implements FabContainer {
             updateBottomNavigationVisibility();
         }
 
-        // Indicate in the menu which tab is currently active to force the Material indicator to redraw
-        // when the tabs visibility has been changed
         mBinding.deskClockBottomMenu.post(() -> {
             if (mBinding.deskClockBottomMenu.getVisibility() == View.GONE) {
                 return;
             }
 
-            UiDataModel.Tab currentTab = getUiDataModel().getSelectedTab();
-            int currentItemId = switch (currentTab) {
-                case ALARMS -> R.id.page_alarm;
-                case CLOCKS -> R.id.page_clock;
-            };
-
-            MenuItem activeItem = mBinding.deskClockBottomMenu.getMenu().findItem(currentItemId);
+            MenuItem activeItem = mBinding.deskClockBottomMenu.getMenu().findItem(R.id.page_alarm);
             if (activeItem != null) {
                 if (finalMenuChanged) {
-                    // Workaround to redraw the pill display on the current tab
                     activeItem.setChecked(false);
                     activeItem.setChecked(true);
                 } else if (!activeItem.isChecked()) {
@@ -1473,9 +1419,8 @@ public class DeskClock extends BaseActivity implements FabContainer {
             // Avoid sending events for the initial tab selection on launch and re-selecting a tab
             // after a configuration change.
             if (getDataModel().isApplicationInForeground()) {
-                switch (newSelectedTab) {
-                    case ALARMS -> Events.sendAlarmEvent(R.string.action_show, R.string.label_deskclock);
-                    case CLOCKS -> Events.sendClockEvent(R.string.action_show, R.string.label_deskclock);
+                if (newSelectedTab == UiDataModel.Tab.ALARMS) {
+                    Events.sendAlarmEvent(R.string.action_show, R.string.label_deskclock);
                 }
             }
 

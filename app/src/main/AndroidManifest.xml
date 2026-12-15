@@ -105,14 +105,6 @@
             android:theme="@style/Theme.DeskClock" />
 
         <activity
-            android:name="com.best.deskclock.worldclock.CitySelectionActivity"
-            android:excludeFromRecents="true"
-            android:label="@string/label_cities"
-            android:parentActivityName=".DeskClock"
-            android:taskAffinity=""
-            android:theme="@style/Theme.DeskClock" />
-
-        <activity
             android:name="com.best.deskclock.settings.SettingsActivity"
             android:excludeFromRecents="true"
             android:label="@string/settings"

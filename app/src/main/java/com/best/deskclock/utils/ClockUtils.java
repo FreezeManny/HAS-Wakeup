@@ -223,46 +223,6 @@ public class ClockUtils {
     }
 
     /**
-     * Clock views can call this to refresh their date.
-     **/
-    public static void updateDate(@NonNull String dateSkeleton, @NonNull String descriptionSkeleton, @NonNull View clock,
-                                  int dateSize, boolean isUppercase) {
-
-        final TextView dateDisplay = clock.findViewById(R.id.date);
-
-        if (dateDisplay == null) {
-            return;
-        }
-
-        final Locale locale = Utils.getLocaleFromContext(clock.getContext());
-        String datePattern = DateFormat.getBestDateTimePattern(locale, dateSkeleton);
-        final String descriptionPattern = DateFormat.getBestDateTimePattern(locale, descriptionSkeleton);
-
-        final Date now = new Date();
-        String formattedDate = new SimpleDateFormat(datePattern, locale).format(now);
-        CharSequence dateText = "\u2009" + FormattedTextUtils.capitalizeFirstLetter(formattedDate, locale) + "\u2009";
-
-        dateDisplay.setAllCaps(isUppercase);
-        dateDisplay.setText(dateText);
-        dateDisplay.setTextSize(TypedValue.COMPLEX_UNIT_SP, dateSize);
-        dateDisplay.setVisibility(View.VISIBLE);
-        dateDisplay.setContentDescription(new SimpleDateFormat(descriptionPattern, locale).format(now));
-    }
-
-    /**
-     * Applies a bold font to the date.
-     */
-    public static void applyBoldDateTypeface(@NonNull View clock, @NonNull Typeface boldTypeface) {
-        final TextView date = clock.findViewById(R.id.date);
-
-        if (date == null) {
-            return;
-        }
-
-        date.setTypeface(boldTypeface);
-    }
-
-    /**
      * Given a point in time, return the subsequent moment any of the time zones changes days.
      * e.g. Given 8:00pm on 1/1/2016 and time zones in LA and NY this method would return a Date for
      * midnight on 1/2/2016 in the NY timezone since it changes days first.

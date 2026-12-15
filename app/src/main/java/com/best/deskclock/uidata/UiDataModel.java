@@ -18,7 +18,6 @@ import androidx.annotation.StringRes;
 import com.best.deskclock.DeskClockApplication;
 import com.best.deskclock.R;
 import com.best.deskclock.alarms.AlarmFragment;
-import com.best.deskclock.clock.ClockFragment;
 
 import java.util.Calendar;
 
@@ -285,8 +284,7 @@ public final class UiDataModel {
      * Identifies each of the primary tabs within the application.
      */
     public enum Tab {
-        ALARMS(AlarmFragment.class, R.id.page_alarm, R.string.menu_alarm),
-        CLOCKS(ClockFragment.class, R.id.page_clock, R.string.menu_clock);
+        ALARMS(AlarmFragment.class, R.id.page_alarm, R.string.menu_alarm);
 
         private final String mFragmentClassName;
         private final int mPageResId;

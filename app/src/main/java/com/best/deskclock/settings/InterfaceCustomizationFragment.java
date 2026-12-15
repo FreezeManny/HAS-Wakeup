@@ -23,7 +23,6 @@ import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.os.LocaleListCompat;
 import androidx.core.view.HapticFeedbackConstantsCompat;
 import androidx.preference.ListPreference;
-import androidx.preference.MultiSelectListPreference;
 import androidx.preference.Preference;
 import androidx.preference.SwitchPreferenceCompat;
 
@@ -33,12 +32,10 @@ import com.best.deskclock.base.BaseSettingsScreenFragment;
 import com.best.deskclock.base.KeepAliveService;
 import com.best.deskclock.controller.Controller;
 import com.best.deskclock.data.SettingsDAO;
-import com.best.deskclock.data.WidgetDAO;
 import com.best.deskclock.uicomponents.toast.CustomToast;
 import com.best.deskclock.utils.DeviceUtils;
 import com.best.deskclock.utils.FileUtils;
 import com.best.deskclock.utils.NotificationUtils;
-import com.best.deskclock.utils.SdkUtils;
 import com.best.deskclock.utils.ThemeUtils;
 import com.best.deskclock.utils.Utils;
 import com.best.deskclock.utils.WidgetUtils;
@@ -48,7 +45,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
-import java.util.Set;
 
 public class InterfaceCustomizationFragment extends BaseSettingsScreenFragment
     implements Preference.OnPreferenceChangeListener, Preference.OnPreferenceClickListener {
@@ -66,11 +62,6 @@ public class InterfaceCustomizationFragment extends BaseSettingsScreenFragment
     ListPreference mAccentColorPref;
     SwitchPreferenceCompat mAutoNightAccentColorPref;
     ListPreference mNightAccentColorPref;
-    MultiSelectListPreference mVisibleTabsPref;
-    ListPreference mTabToDisplayPref;
-    ListPreference mTabTitleVisibilityPref;
-    SwitchPreferenceCompat mTabIndicatorPref;
-    ListPreference mTabAnimationPref;
     ListPreference mLanguageCodePref;
     SwitchPreferenceCompat mVibrationPref;
     SwitchPreferenceCompat mFadeTransitionsPref;
@@ -162,11 +153,6 @@ public class InterfaceCustomizationFragment extends BaseSettingsScreenFragment
         mToolbarTitlePref = findPreference(KEY_TOOLBAR_TITLE);
         mAutoNightAccentColorPref = findPreference(KEY_AUTO_NIGHT_ACCENT_COLOR);
         mNightAccentColorPref = findPreference(KEY_NIGHT_ACCENT_COLOR);
-        mVisibleTabsPref = findPreference(KEY_VISIBLE_TABS);
-        mTabToDisplayPref = findPreference(KEY_TAB_TO_DISPLAY);
-        mTabTitleVisibilityPref = findPreference(KEY_TAB_TITLE_VISIBILITY);
-        mTabIndicatorPref = findPreference(KEY_TAB_INDICATOR);
-        mTabAnimationPref = findPreference(KEY_TAB_ANIMATION);
         mLanguageCodePref = findPreference(KEY_LANGUAGE_CODE);
         mVibrationPref = findPreference(KEY_VIBRATIONS);
         mFadeTransitionsPref = findPreference(KEY_FADE_TRANSITIONS);
@@ -176,7 +162,6 @@ public class InterfaceCustomizationFragment extends BaseSettingsScreenFragment
 
         sortListPreference(mAccentColorPref);
         sortListPreference(mNightAccentColorPref);
-        sortListPreference(mTabAnimationPref);
         sortListPreference(mLanguageCodePref);
 
         onRefreshPreferencesState();
@@ -207,8 +192,7 @@ public class InterfaceCustomizationFragment extends BaseSettingsScreenFragment
     @Override
     public boolean onPreferenceChange(@NonNull Preference pref, @NonNull Object newValue) {
         switch (pref.getKey()) {
-            case KEY_THEME, KEY_ACCENT_COLOR, KEY_DARK_MODE, KEY_NIGHT_ACCENT_COLOR, KEY_TAB_TITLE_VISIBILITY, KEY_TAB_TO_DISPLAY,
-                 KEY_TAB_ANIMATION -> {
+            case KEY_THEME, KEY_ACCENT_COLOR, KEY_DARK_MODE, KEY_NIGHT_ACCENT_COLOR -> {
                 final ListPreference listPreference = (ListPreference) pref;
                 final int index = listPreference.findIndexOfValue((String) newValue);
                 listPreference.setSummary(listPreference.getEntries()[index]);
@@ -217,7 +201,7 @@ public class InterfaceCustomizationFragment extends BaseSettingsScreenFragment
             case KEY_VIBRATIONS -> Utils.performHapticFeedback(getView(), true, HapticFeedbackConstantsCompat.VIRTUAL_KEY);
 
             case KEY_AUTO_NIGHT_ACCENT_COLOR, KEY_CARD_BACKGROUND, KEY_CARD_BORDER, KEY_FADE_TRANSITIONS, KEY_TOOLBAR_TITLE,
-                 KEY_TAB_INDICATOR, KEY_KEEP_SCREEN_ON ->
+                 KEY_KEEP_SCREEN_ON ->
                 Utils.performHapticFeedback(getView(), isVibrationsEnabled(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
 
             case KEY_LANGUAGE_CODE -> {
@@ -233,26 +217,6 @@ public class InterfaceCustomizationFragment extends BaseSettingsScreenFragment
                 }
 
                 isLanguageChanged = true;
-            }
-
-            case KEY_VISIBLE_TABS -> {
-                @SuppressWarnings("unchecked")
-                Set<String> newSelectedTabs = (Set<String>) newValue;
-                Set<String> oldSelectedTabs = SettingsDAO.getVisibleTabs(getPrefs());
-
-                if (newSelectedTabs.isEmpty()) {
-                    // This shouldn't happen because it's impossible to uncheck all the entries for this preference.
-                    return false;
-                }
-
-                updateVisibleTabsSummary(newSelectedTabs);
-
-                updateTabToDisplayPreference(newSelectedTabs);
-
-                requireView().post(() -> {
-                    // Update the shortcuts (the ones that appear when long-pressing the app icon)
-                    Controller.getController().updateShortcuts();
-                });
             }
         }
 
@@ -299,9 +263,6 @@ public class InterfaceCustomizationFragment extends BaseSettingsScreenFragment
         return switch (key) {
             case KEY_NIGHT_ACCENT_COLOR -> !mAutoNightAccentColorPref.isChecked();
 
-            case KEY_TAB_TO_DISPLAY, KEY_TAB_TITLE_VISIBILITY, KEY_TAB_INDICATOR, KEY_TAB_ANIMATION ->
-                SettingsDAO.getVisibleTabs(getPrefs()).size() > 1;
-
             case KEY_VIBRATIONS -> mHasVibrator;
 
             default -> super.isPreferenceVisible(pref, key);
@@ -331,8 +292,6 @@ public class InterfaceCustomizationFragment extends BaseSettingsScreenFragment
     }
 
     private void setupPreferences() {
-        Set<String> visibleTabs = SettingsDAO.getVisibleTabs(getPrefs());
-
         mThemePref.setSummary(mThemePref.getEntry());
         mThemePref.setOnPreferenceChangeListener(this);
 
@@ -364,21 +323,6 @@ public class InterfaceCustomizationFragment extends BaseSettingsScreenFragment
 
         mNightAccentColorPref.setSummary(mNightAccentColorPref.getEntry());
         mNightAccentColorPref.setOnPreferenceChangeListener(this);
-
-        mTabTitleVisibilityPref.setSummary(mTabTitleVisibilityPref.getEntry());
-        mTabTitleVisibilityPref.setOnPreferenceChangeListener(this);
-
-        mTabIndicatorPref.setOnPreferenceChangeListener(this);
-
-        updateVisibleTabsSummary(visibleTabs);
-        mVisibleTabsPref.setOnPreferenceChangeListener(this);
-
-        updateTabToDisplayPreference(visibleTabs);
-        mTabToDisplayPref.setOnPreferenceChangeListener(this);
-
-        mTabAnimationPref.setSummary(mTabAnimationPref.getEntry());
-        mTabAnimationPref.setOnPreferenceChangeListener(this);
-
 
         setupLanguageCodePref();
 
@@ -469,119 +413,6 @@ public class InterfaceCustomizationFragment extends BaseSettingsScreenFragment
                 listPreference.setEntries(sortedEntries);
                 listPreference.setEntryValues(sortedValues);
             }
-        }
-    }
-
-    /**
-     * Updates the summary of the "Visible tabs" preference to reflect the currently selected tabs.
-     *
-     * <p>The summary text is dynamically generated by concatenating the names of the visible tabs in their strict visual order
-     * (e.g., "Alarm - Clock - Timer").</p>
-     *
-     * @param selectedTabs A set containing the string values of the currently visible tabs.
-     */
-    private void updateVisibleTabsSummary(@NonNull Set<String> selectedTabs) {
-        if (mVisibleTabsPref == null) return;
-
-        List<String> labels = new ArrayList<>();
-
-        if (selectedTabs.contains(VISIBLE_TAB_ALARM)) {
-            labels.add(getString(R.string.menu_alarm));
-        }
-
-        if (selectedTabs.contains(VISIBLE_TAB_CLOCK)) {
-            labels.add(getString(R.string.menu_clock));
-        }
-
-        if (selectedTabs.contains(VISIBLE_TAB_TIMER)) {
-            labels.add(getString(R.string.menu_timer));
-        }
-
-        if (selectedTabs.contains(VISIBLE_TAB_STOPWATCH)) {
-            labels.add(getString(R.string.menu_stopwatch));
-        }
-
-        String summary = String.join(" - ", labels);
-
-        mVisibleTabsPref.setSummary(summary);
-    }
-
-    /**
-     * Updates the "Tab to display" preference based on the currently visible tabs.
-     *
-     * <p>If only one tab is visible, this preference is hidden as it becomes redundant.
-     * Otherwise, it dynamically populates the available options (always including "Last tab used") and ensures they follow
-     * the standard visual order.</p>
-     *
-     * <p>If the previously selected default tab is no longer visible, it automatically falls back to
-     * the "Last tab used" option.</p>
-     *
-     * @param visibleTabs A set containing the string values of the currently visible tabs.
-     */
-    private void updateTabToDisplayPreference(@NonNull Set<String> visibleTabs) {
-        // Scenario where only one tab is visible.
-        if (visibleTabs.size() <= 1) {
-            if (!visibleTabs.isEmpty()) {
-                String singleTab = visibleTabs.iterator().next();
-                String value = switch (singleTab) {
-                    case VISIBLE_TAB_ALARM -> TAB_TO_DISPLAY_ALARM;
-                    case VISIBLE_TAB_CLOCK -> TAB_TO_DISPLAY_CLOCK;
-                    case VISIBLE_TAB_TIMER -> TAB_TO_DISPLAY_TIMER;
-                    case VISIBLE_TAB_STOPWATCH -> TAB_TO_DISPLAY_STOPWATCH;
-                    default -> DEFAULT_TAB_TO_DISPLAY;
-                };
-
-                mTabToDisplayPref.setValue(value);
-            }
-
-            return;
-        }
-
-        List<CharSequence> entries = new ArrayList<>();
-        List<CharSequence> entryValues = new ArrayList<>();
-
-        // "Last tab used" is always available
-        entries.add(getString(R.string.last_tab_used_title));
-        entryValues.add(DEFAULT_TAB_TO_DISPLAY);
-
-        // Follow the visual order (Alarm -> Clock -> Timer -> Stopwatch)
-        if (visibleTabs.contains(VISIBLE_TAB_ALARM)) {
-            entries.add(getString(R.string.menu_alarm));
-            entryValues.add(TAB_TO_DISPLAY_ALARM);
-        }
-
-        if (visibleTabs.contains(VISIBLE_TAB_CLOCK)) {
-            entries.add(getString(R.string.menu_clock));
-            entryValues.add(TAB_TO_DISPLAY_CLOCK);
-        }
-
-        if (visibleTabs.contains(VISIBLE_TAB_TIMER)) {
-            entries.add(getString(R.string.menu_timer));
-            entryValues.add(TAB_TO_DISPLAY_TIMER);
-        }
-
-        if (visibleTabs.contains(VISIBLE_TAB_STOPWATCH)) {
-            entries.add(getString(R.string.menu_stopwatch));
-            entryValues.add(TAB_TO_DISPLAY_STOPWATCH);
-        }
-
-        // Apply the new lists to mTabToDisplayPref
-        mTabToDisplayPref.setEntries(entries.toArray(new CharSequence[0]));
-        mTabToDisplayPref.setEntryValues(entryValues.toArray(new CharSequence[0]));
-
-        String currentValue = mTabToDisplayPref.getValue();
-        if (currentValue == null) {
-            currentValue = DEFAULT_TAB_TO_DISPLAY;
-        }
-
-        if (!currentValue.equals(DEFAULT_TAB_TO_DISPLAY) && !entryValues.contains(currentValue)) {
-            mTabToDisplayPref.setValue(DEFAULT_TAB_TO_DISPLAY);
-            currentValue = DEFAULT_TAB_TO_DISPLAY;
-        }
-
-        int index = mTabToDisplayPref.findIndexOfValue(currentValue);
-        if (index >= 0) {
-            mTabToDisplayPref.setSummary(mTabToDisplayPref.getEntries()[index]);
         }
     }
 

@@ -100,7 +100,6 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
         private boolean mShowBackupRestoreDialog = false;
 
         Preference mInterfaceCustomizationPref;
-        Preference mClockSettingsPref;
         Preference mAlarmSettingsPref;
         Preference mWidgetsSettings;
         Preference mPermissionsManagement;
@@ -219,7 +218,6 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
             addPreferencesFromResource(R.xml.settings);
 
             mInterfaceCustomizationPref = findPreference(KEY_INTERFACE_CUSTOMIZATION);
-            mClockSettingsPref = findPreference(KEY_CLOCK_SETTINGS);
             mAlarmSettingsPref = findPreference(KEY_ALARM_SETTINGS);
             mWidgetsSettings = findPreference(KEY_WIDGETS_SETTINGS);
             mPermissionsManagement = findPreference(KEY_PERMISSIONS_MANAGEMENT);
@@ -275,7 +273,6 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
         public boolean onPreferenceClick(@NonNull Preference pref) {
             switch (pref.getKey()) {
                 case KEY_INTERFACE_CUSTOMIZATION -> animateAndShowFragment(new InterfaceCustomizationFragment());
-                case KEY_CLOCK_SETTINGS -> animateAndShowFragment(new ClockSettingsFragment());
                 case KEY_ALARM_SETTINGS -> animateAndShowFragment(new AlarmSettingsFragment());
                 case KEY_WIDGETS_SETTINGS -> animateAndShowFragment(new WidgetSettingsFragment());
                 case KEY_PERMISSION_MESSAGE, KEY_PERMISSIONS_MANAGEMENT -> animateAndShowFragment(
@@ -290,8 +287,6 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
         @Override
         protected boolean isPreferenceVisible(@NonNull Preference pref, @NonNull String key) {
             return switch (key) {
-                case KEY_CLOCK_SETTINGS -> SettingsDAO.isClockTabVisible(getPrefs());
-                case KEY_ALARM_SETTINGS -> SettingsDAO.isAlarmTabVisible(getPrefs());
                 case KEY_PERMISSION_MESSAGE -> PermissionUtils.areEssentialPermissionsNotGranted(requireContext());
                 default -> super.isPreferenceVisible(pref, key);
             };
@@ -304,8 +299,6 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
 
         private void setupPreferences() {
             mInterfaceCustomizationPref.setOnPreferenceClickListener(this);
-
-            mClockSettingsPref.setOnPreferenceClickListener(this);
 
             mAlarmSettingsPref.setOnPreferenceClickListener(this);
 
@@ -380,7 +373,6 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
                 appendFileToZip(zipOutputStream, getPrefs().getString(KEY_GENERAL_FONT, null));
                 appendFileToZip(zipOutputStream, getPrefs().getString(KEY_ALARM_FONT, null));
                 appendFileToZip(zipOutputStream, getPrefs().getString(KEY_ALARM_BACKGROUND_IMAGE, null));
-                appendFileToZip(zipOutputStream, getPrefs().getString(KEY_DIGITAL_CLOCK_FONT, null));
 
                 List<Alarm> alarms = Alarm.getAlarms(context.getContentResolver(), null);
                 for (Alarm alarm : alarms) {
@@ -421,7 +413,6 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
             editor.remove(KEY_GENERAL_FONT);
             editor.remove(KEY_ALARM_FONT);
             editor.remove(KEY_ALARM_BACKGROUND_IMAGE);
-            editor.remove(KEY_DIGITAL_CLOCK_FONT);
             editor.commit();
 
             FileUtils.wipeAllCustomFiles(context);

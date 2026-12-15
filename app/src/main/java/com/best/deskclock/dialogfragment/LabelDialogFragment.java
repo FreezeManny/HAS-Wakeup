@@ -29,7 +29,6 @@ import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.FragmentManager;
 
 import com.best.deskclock.R;
-import com.best.deskclock.data.City;
 import com.best.deskclock.data.SettingsDAO;
 import com.best.deskclock.databinding.DialogEditTextBinding;
 import com.best.deskclock.provider.Alarm;
@@ -96,26 +95,6 @@ public class LabelDialogFragment extends DialogFragment {
     }
 
     /**
-     * Creates a new instance of {@link LabelDialogFragment} to edit or add a note for the specified city.
-     *
-     * @param cityId      the unique identifier of the city
-     * @param cityName    the name of the {@link City} to display in the dialog title
-     * @param currentNote the existing note for the city, or an empty string if none
-     */
-    @NonNull
-    public static LabelDialogFragment newInstance(@NonNull String cityId, @NonNull String cityName, @Nullable String currentNote) {
-
-        LabelDialogFragment fragment = new LabelDialogFragment();
-        Bundle args = new Bundle();
-        args.putString(ARG_CITY_ID, cityId);
-        args.putString(ARG_CITY_NAME, cityName);
-        args.putString(ARG_LABEL, currentNote);
-
-        fragment.setArguments(args);
-        return fragment;
-    }
-
-    /**
      * Displays {@link LabelDialogFragment} with the given {@code fragment}.
      */
     public static void show(@NonNull FragmentManager manager, @NonNull LabelDialogFragment fragment) {
@@ -143,7 +122,6 @@ public class LabelDialogFragment extends DialogFragment {
         boolean syncAlarmByLabel = mIsAlarm && args.getBoolean(ARG_SYNC_ALARM_BY_LABEL, false);
 
         mTimerId = args.getInt(ARG_TIMER_ID, -1);
-
         mCityId = requireArguments().getString(ARG_CITY_ID);
         String cityName = requireArguments().getString(ARG_CITY_NAME);
 

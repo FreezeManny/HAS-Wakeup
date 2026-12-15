@@ -86,7 +86,6 @@ public class BackupAndRestoreManager {
         Map<String, String> strings = new HashMap<>();
         Map<String, Integer> ints = new HashMap<>();
         Map<String, Long> longs = new HashMap<>();
-        Set<String> visibleTabs = SettingsDAO.getVisibleTabs(prefs);
 
         for (Map.Entry<String, ?> entry : settings.entrySet()) {
             if (entry.getKey() != null) {
@@ -104,7 +103,6 @@ public class BackupAndRestoreManager {
                     || key.equals(KEY_SELECTED_ALARM_RINGTONE_URI)
                     || key.equals(KEY_ALARM_FONT)
                     || key.equals(KEY_ALARM_BACKGROUND_IMAGE)
-                    || key.equals(KEY_DIGITAL_CLOCK_FONT)
                     || key.equals(KEY_ESSENTIAL_PERMISSIONS_GRANTED)) {
                     continue;
                 }
@@ -156,9 +154,6 @@ public class BackupAndRestoreManager {
 
         // Convert the Map of longs to a JSONObject
         jsonObject.put("Long settings", convertMapToJsonObject(longs));
-
-        // Convert the Map of visible tabs to a JSONArray
-        jsonObject.put("Visible tabs", new JSONArray(visibleTabs));
 
         // Convert the alarms to a JSONArray
         JSONArray alarmsArray = new JSONArray();
@@ -299,7 +294,6 @@ public class BackupAndRestoreManager {
                 && !key.equals(KEY_SELECTED_ALARM_RINGTONE_URI)
                 && !key.equals(KEY_ALARM_FONT)
                 && !key.equals(KEY_ALARM_BACKGROUND_IMAGE)
-                && !key.equals(KEY_DIGITAL_CLOCK_FONT)
                 && !key.equals(KEY_ESSENTIAL_PERMISSIONS_GRANTED)
             ) {
                 editor.remove(key);
@@ -353,15 +347,6 @@ public class BackupAndRestoreManager {
             String key = it.next();
             long value = longs.getLong(key);
             editor.putLong(key, value);
-        }
-
-        if (jsonObject.has("Visible tabs")) {
-            JSONArray visibleTabsArray = jsonObject.getJSONArray("Visible tabs");
-            Set<String> visibleTabs = new HashSet<>();
-            for (int i = 0; i < visibleTabsArray.length(); i++) {
-                visibleTabs.add(visibleTabsArray.getString(i));
-            }
-            editor.putStringSet(KEY_VISIBLE_TABS, visibleTabs);
         }
 
         editor.commit();

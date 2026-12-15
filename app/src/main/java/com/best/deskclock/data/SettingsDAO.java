@@ -26,7 +26,6 @@ import android.net.Uri;
 import androidx.annotation.NonNull;
 
 import com.best.deskclock.R;
-import com.best.deskclock.data.DataModel.CitySort;
 import com.best.deskclock.data.DataModel.ClockStyle;
 import com.best.deskclock.data.DataModel.HeadphonesButtonBehavior;
 import com.best.deskclock.data.DataModel.PowerButtonBehavior;
@@ -83,24 +82,6 @@ public final class SettingsDAO {
      */
     public static boolean isForegroundServiceEnabled(@NonNull SharedPreferences prefs) {
         return prefs.getBoolean(KEY_ENABLE_FOREGROUND_SERVICE, DEFAULT_ENABLE_FOREGROUND_SERVICE);
-    }
-
-    /**
-     * @return an enumerated value indicating the order in which cities are ordered
-     */
-    public static CitySort getCitySort(@NonNull SharedPreferences prefs) {
-        final int defaultSortOrdinal = CitySort.NAME.ordinal();
-        final int citySortOrdinal = prefs.getInt(KEY_SORT_PREFERENCE, defaultSortOrdinal);
-        return CitySort.values()[citySortOrdinal];
-    }
-
-    /**
-     * Adjust the sort order of cities.
-     */
-    static void toggleCitySort(@NonNull SharedPreferences prefs) {
-        final CitySort oldSort = getCitySort(prefs);
-        final CitySort newSort = oldSort == CitySort.NAME ? CitySort.UTC_OFFSET : CitySort.NAME;
-        prefs.edit().putInt(KEY_SORT_PREFERENCE, newSort.ordinal()).apply();
     }
 
     /**

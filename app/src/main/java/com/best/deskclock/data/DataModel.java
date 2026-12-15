@@ -25,7 +25,6 @@ import android.os.SystemClock;
 import android.text.format.DateFormat;
 
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.appcompat.app.AppCompatDelegate;
 
@@ -33,8 +32,6 @@ import com.best.deskclock.DeskClockApplication;
 import com.best.deskclock.R;
 
 import java.util.Calendar;
-import java.util.Collection;
-import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -42,36 +39,12 @@ import java.util.List;
  */
 public final class DataModel {
 
-    /**
-     * The single instance of this data model that exists for the life of the application.
-     */
     private static final DataModel sDataModel = new DataModel();
 
     private Handler mHandler;
-
-    /**
-     * The model from which city data are fetched.
-     */
-    private CityModel mCityModel;
-
-    /**
-     * The model from which alarm data are fetched.
-     */
     private AlarmModel mAlarmModel;
-
-    /**
-     * The model from which data about settings that silence alarms are fetched.
-     */
     private SilentSettingsModel mSilentSettingsModel;
-
-    /**
-     * The model from which notification data are fetched.
-     */
     private NotificationModel mNotificationModel;
-
-    /**
-     * The model from which ringtone data are fetched.
-     */
     private RingtoneModel mRingtoneModel;
 
     private DataModel() {
@@ -81,9 +54,6 @@ public final class DataModel {
         return sDataModel;
     }
 
-    /**
-     * Initializes the data model with the context and shared preferences to be used.
-     */
     public void init(@NonNull SharedPreferences prefs) {
         Context appContext = DeskClockApplication.getAppContext();
 
@@ -96,14 +66,10 @@ public final class DataModel {
 
         mNotificationModel = new NotificationModel();
         mRingtoneModel = new RingtoneModel(appContext, prefs);
-        mCityModel = new CityModel(appContext, prefs);
         mAlarmModel = new AlarmModel(prefs, mRingtoneModel);
         mSilentSettingsModel = new SilentSettingsModel(appContext, mNotificationModel);
     }
 
-    /**
-     * Convenience for {@code run(runnable, 0)}, i.e. waits indefinitely.
-     */
     public void run(@NonNull Runnable runnable) {
         try {
             run(runnable, 0);
@@ -111,12 +77,6 @@ public final class DataModel {
         }
     }
 
-    /**
-     * Posts a runnable to the main thread and blocks until the runnable executes. Used to access
-     * the data model from the main thread.
-     *
-     * @noinspection SynchronizationOnLocalVariableOrMethodParameter
-     */
     public void run(@NonNull Runnable runnable, long waitMillis) throws InterruptedException {
         if (Looper.myLooper() == Looper.getMainLooper()) {
             runnable.run();
@@ -126,7 +86,6 @@ public final class DataModel {
         final ExecutedRunnable er = new ExecutedRunnable(runnable);
         getHandler().post(er);
 
-        // Wait for the data to arrive, if it has not.
         synchronized (er) {
             if (!er.isExecuted()) {
                 er.wait(waitMillis);
@@ -134,9 +93,6 @@ public final class DataModel {
         }
     }
 
-    /**
-     * @return a handler associated with the main thread
-     */
     private synchronized Handler getHandler() {
         if (mHandler == null) {
             mHandler = new Handler(Looper.getMainLooper());
@@ -144,166 +100,52 @@ public final class DataModel {
         return mHandler;
     }
 
-    /**
-     * @return {@code true} when the application is open in the foreground; {@code false} otherwise
-     */
     public boolean isApplicationInForeground() {
         enforceMainLooper();
         return mNotificationModel.isApplicationInForeground();
     }
 
-    /**
-     * @param inForeground {@code true} to indicate the application is open in the foreground
-     */
     public void setApplicationInForeground(boolean inForeground) {
         enforceMainLooper();
 
         if (mNotificationModel.isApplicationInForeground() != inForeground) {
             mNotificationModel.setApplicationInForeground(inForeground);
-
             mSilentSettingsModel.updateSilentState();
         }
     }
 
-    /**
-     * @return a list of all cities in their display order
-     */
-    public List<City> getAllCities() {
-        enforceMainLooper();
-        return mCityModel.getAllCities();
-    }
-
-    /**
-     * @return a city representing the user's home timezone
-     */
-    public City getHomeCity() {
-        enforceMainLooper();
-        return mCityModel.getHomeCity();
-    }
-
-    /**
-     * @return a list of cities not selected for display
-     */
-    public List<City> getUnselectedCities() {
-        enforceMainLooper();
-        return mCityModel.getUnselectedCities();
-    }
-
-    /**
-     * @return a list of cities selected for display
-     */
-    public List<City> getSelectedCities() {
-        enforceMainLooper();
-        return mCityModel.getSelectedCities();
-    }
-
-    /**
-     * @param cities the new collection of cities selected for display by the user
-     */
-    public void setSelectedCities(@NonNull Collection<City> cities) {
-        enforceMainLooper();
-        mCityModel.setSelectedCities(cities);
-    }
-
-    /**
-     * Updates the order of selected cities and persists it to SharedPreferences.
-     *
-     * @param newOrder the new list of selected cities, in the desired order
-     */
-    public void updateSelectedCitiesOrder(@NonNull List<City> newOrder) {
-        enforceMainLooper();
-        mCityModel.updateSelectedCitiesOrder(newOrder);
-    }
-
-    /**
-     * @return a comparator used to locate index positions
-     */
-    @NonNull
-    public Comparator<City> getCityIndexComparator() {
-        enforceMainLooper();
-        return mCityModel.getCityIndexComparator();
-    }
-
-    /**
-     * Adjust the order in which cities are sorted.
-     */
-    public void toggleCitySort() {
-        enforceMainLooper();
-        mCityModel.toggleCitySort();
-    }
-
-    /**
-     * @param cityListener listener to be notified when the world city list changes
-     */
-    public void addCityListener(@NonNull CityListener cityListener) {
-        enforceMainLooper();
-        mCityModel.addCityListener(cityListener);
-    }
-
-    /**
-     * @param cityListener listener that no longer needs to be notified of world city list changes
-     */
-    public void removeCityListener(@NonNull CityListener cityListener) {
-        enforceMainLooper();
-        mCityModel.removeCityListener(cityListener);
-    }
-
-    /**
-     * @return the uri of the default ringtone from the settings to play for all alarms when no user selection exists
-     */
     public Uri getDefaultAlarmRingtoneUriFromSettings() {
         enforceMainLooper();
         return mAlarmModel.getDefaultAlarmRingtoneUriFromSettings();
     }
 
-    /**
-     * @return the uri of the ringtone from the settings to play for all alarms
-     */
     public Uri getAlarmRingtoneUriFromSettings() {
         enforceMainLooper();
         return mAlarmModel.getAlarmRingtoneUriFromSettings();
     }
 
-    /**
-     * @return the title of the ringtone that is played for all alarms
-     */
     public String getAlarmRingtoneTitle() {
         enforceMainLooper();
         return mAlarmModel.getAlarmRingtoneTitle();
     }
 
-    /**
-     * @param uri the uri of the ringtone from the settings to play for all alarms
-     */
     public void setAlarmRingtoneUriFromSettings(@NonNull Uri uri) {
         enforceMainLooper();
         mAlarmModel.setAlarmRingtoneUriFromSettings(uri);
     }
 
-    /**
-     * @return the current time in milliseconds
-     */
     public long currentTimeMillis() {
         return System.currentTimeMillis();
     }
 
-    /**
-     * @return milliseconds since boot, including time spent in sleep
-     */
     public long elapsedRealtime() {
         return SystemClock.elapsedRealtime();
     }
 
-    /**
-     * @return {@code true} if 24-hour time format is selected; {@code false} otherwise
-     */
     public boolean is24HourFormat() {
         return DateFormat.is24HourFormat(DeskClockApplication.getAppContext());
     }
 
-    /**
-     * @return a new calendar object initialized to the {@link #currentTimeMillis()}
-     */
     @NonNull
     public Calendar getCalendar() {
         final Calendar calendar = Calendar.getInstance();
@@ -311,104 +153,54 @@ public final class DataModel {
         return calendar;
     }
 
-    /**
-     * Ringtone titles are cached because loading them is expensive. This method
-     * <strong>must</strong> be called on a background thread and is responsible for priming the
-     * cache of ringtone titles to avoid later fetching titles on the main thread.
-     */
     public void loadRingtoneTitles() {
         enforceNotMainLooper();
         mRingtoneModel.loadRingtoneTitles();
     }
 
-    /**
-     * @param uri the uri of a ringtone
-     * @return the title of the ringtone with the {@code uri}; {@code null} if it cannot be fetched
-     */
     public String getRingtoneTitle(@NonNull Uri uri) {
         enforceMainLooper();
         return mRingtoneModel.getRingtoneTitle(uri);
     }
 
-    /**
-     * @param uri   the uri of an audio file to use as a ringtone
-     * @param title the title of the audio content at the given {@code uri}
-     */
     public Uri customRingtoneToAdd(@NonNull Uri uri, @NonNull String title) {
         enforceMainLooper();
         return mRingtoneModel.customRingtoneToAdd(uri, title);
     }
 
-    /**
-     * @param uri identifies the ringtone to remove
-     */
     public void removeCustomRingtone(@NonNull Uri uri) {
         enforceMainLooper();
         mRingtoneModel.removeCustomRingtone(uri);
     }
 
-    /**
-     * @return {@code true} if a custom ringtone with a given name and size is already present
-     * to avoid adding duplicates. {@code false} otherwise.
-     */
     public boolean isCustomRingtoneAlreadyAdded(@NonNull String name, long size) {
         return mRingtoneModel.customRingtoneAlreadyAdded(name, size) != null;
     }
 
-    /**
-     * @return all available custom ringtones
-     */
     @NonNull
     public List<CustomRingtone> getCustomRingtones() {
         enforceMainLooper();
         return mRingtoneModel.getCustomRingtones();
     }
 
-
-    /**
-     * @param silentSettingsListener to be notified when alarm-silencing settings change
-     */
     public void addSilentSettingsListener(@NonNull OnSilentSettingsListener silentSettingsListener) {
         enforceMainLooper();
         mSilentSettingsModel.addSilentSettingsListener(silentSettingsListener);
     }
 
-    /**
-     * @param silentSettingsListener to no longer be notified when alarm-silencing settings change
-     */
     public void removeSilentSettingsListener(@NonNull OnSilentSettingsListener silentSettingsListener) {
         enforceMainLooper();
         mSilentSettingsModel.removeSilentSettingsListener(silentSettingsListener);
     }
 
-    /**
-     * Indicates the display style of clocks.
-     */
     public enum ClockStyle {ANALOG, ANALOG_MATERIAL, DIGITAL}
 
-    /**
-     * Indicates the preferred sort order of cities.
-     */
-    public enum CitySort {NAME, UTC_OFFSET}
-
-    /**
-     * Indicates the preferred behavior of power button when firing alarms.
-     */
     public enum PowerButtonBehavior {NOTHING, SNOOZE, DISMISS, MUTE}
 
-    /**
-     * Indicates the preferred behavior of volume button when firing alarms.
-     */
     public enum VolumeButtonBehavior {CHANGE_VOLUME, SNOOZE, DISMISS, MUTE, NOTHING}
 
-    /**
-     * Indicates the preferred behavior of external device buttons when firing alarms.
-     */
     public enum HeadphonesButtonBehavior {NOTHING, SNOOZE, DISMISS, MUTE}
 
-    /**
-     * Indicates the reason alarms may not fire or may fire silently.
-     */
     public enum SilentSetting {
         DO_NOT_DISTURB(R.string.alarms_blocked_by_dnd, 0),
         SILENT_RINGTONE(R.string.silent_default_alarm_ringtone, R.string.change_setting_action);
@@ -451,9 +243,6 @@ public final class DataModel {
         }
     }
 
-    /**
-     * Used to execute a delegate runnable and track its completion.
-     */
     private static class ExecutedRunnable implements Runnable {
 
         private final Runnable mDelegate;
