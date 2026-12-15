@@ -27,26 +27,6 @@
             app:singleLineTitle="false"
             tools:title="@string/custom_font_title" />
 
-        <ListPreference
-            android:key="key_material_time_picker_style"
-            android:layout="@layout/settings_preference_layout"
-            android:title="@string/material_time_picker_style_title"
-            android:entries="@array/time_picker_style_entries"
-            android:entryValues="@array/time_picker_style_values"
-            android:defaultValue="analog"
-            app:iconSpaceReserved="false"
-            app:singleLineTitle="false" />
-
-        <ListPreference
-            android:key="key_material_date_picker_style"
-            android:layout="@layout/settings_preference_layout"
-            android:title="@string/date_picker_style_title"
-            android:entries="@array/date_picker_style_entries"
-            android:entryValues="@array/date_picker_style_values"
-            android:defaultValue="calendar"
-            app:iconSpaceReserved="false"
-            app:singleLineTitle="false" />
-
     </PreferenceCategory>
 
     <PreferenceCategory
@@ -54,49 +34,11 @@
         app:allowDividerAbove="false"
         app:iconSpaceReserved="false">
 
-        <Preference
-            android:key="key_default_alarm_ringtone"
-            android:layout="@layout/settings_preference_layout"
-            android:title="@string/default_alarm_ringtone_title"
-            app:iconSpaceReserved="false"
-            app:singleLineTitle="false" />
-
-        <com.best.deskclock.settings.custompreference.AutoSilenceDurationPreference
-            android:key="key_auto_silence_duration"
-            android:layout="@layout/settings_preference_layout"
-            android:title="@string/auto_silence_title"
-            app:iconSpaceReserved="false"
-            app:singleLineTitle="false" />
-
-        <com.best.deskclock.settings.custompreference.AlarmSnoozeDurationPreference
-            android:key="key_alarm_snooze_duration"
-            android:layout="@layout/settings_preference_layout"
-            android:title="@string/snooze_duration_title"
-            app:iconSpaceReserved="false"
-            app:singleLineTitle="false" />
-
-        <ListPreference
-            android:key="key_repeat_missed_alarm"
-            android:layout="@layout/settings_preference_layout"
-            android:title="@string/missed_alarm_repeat_limit_title"
-            android:entries="@array/missed_alarm_repeat_limit_entries"
-            android:entryValues="@array/missed_alarm_repeat_limit_values"
-            android:defaultValue="-1"
-            app:iconSpaceReserved="false"
-            app:singleLineTitle="false" />
-
         <com.best.deskclock.settings.custompreference.AlarmVolumePreference
             android:key="key_volume_setting"
             android:layout="@layout/settings_preference_slider_layout"
             android:title="@string/alarm_volume_title"
             android:summary="0"
-            app:iconSpaceReserved="false"
-            app:singleLineTitle="false" />
-
-        <com.best.deskclock.settings.custompreference.VolumeCrescendoDurationPreference
-            android:key="key_alarm_volume_crescendo_duration"
-            android:layout="@layout/settings_preference_layout"
-            android:title="@string/crescendo_duration_title"
             app:iconSpaceReserved="false"
             app:singleLineTitle="false" />
 
@@ -150,22 +92,6 @@
         android:title="@string/vibration_category_title"
         app:allowDividerAbove="false"
         app:iconSpaceReserved="false">
-
-        <SwitchPreferenceCompat
-            android:key="key_enable_alarm_vibrations_by_default"
-            android:layout="@layout/settings_preference_layout"
-            android:title="@string/enable_alarm_vibrations_by_default_setting_title"
-            android:summary="@string/alarm_settings_general_summary"
-            android:defaultValue="false"
-            app:iconSpaceReserved="false"
-            app:singleLineTitle="false" />
-
-        <com.best.deskclock.settings.custompreference.VibrationPatternPreference
-            android:key="key_vibration_pattern"
-            android:layout="@layout/settings_preference_layout"
-            android:title="@string/vibration_pattern_title"
-            app:iconSpaceReserved="false"
-            app:singleLineTitle="false" />
 
         <com.best.deskclock.settings.custompreference.VibrationStartDelayPreference
             android:key="key_vibration_start_delay"
@@ -253,152 +179,9 @@
     </PreferenceCategory>
 
     <PreferenceCategory
-        android:title="@string/math_challenge_category_title"
-        app:allowDividerAbove="false"
-        app:iconSpaceReserved="false">
-
-        <com.best.deskclock.settings.custompreference.AlarmMathHardnessLevelPreference
-            android:key="key_alarm_math_hardness_level"
-            android:layout="@layout/settings_preference_layout"
-            android:title="@string/math_hardness_level_title"
-            app:iconSpaceReserved="false"
-            app:singleLineTitle="false" />
-
-    </PreferenceCategory>
-
-    <PreferenceCategory
-        android:title="@string/sorting_title"
-        app:allowDividerAbove="false"
-        app:iconSpaceReserved="false">
-
-        <ListPreference
-            android:key="key_sort_alarm"
-            android:layout="@layout/settings_preference_layout"
-            android:title="@string/sort_alarm_title"
-            android:entries="@array/sort_alarm_entries"
-            android:entryValues="@array/sort_alarm_values"
-            android:defaultValue="0"
-            app:iconSpaceReserved="false"
-            app:singleLineTitle="false" />
-
-        <SwitchPreferenceCompat
-            android:key="key_display_enabled_alarms_first"
-            android:layout="@layout/settings_preference_layout"
-            android:title="@string/display_enabled_alarms_first_title"
-            android:defaultValue="false"
-            app:iconSpaceReserved="false"
-            app:singleLineTitle="false" />
-
-        <SwitchPreferenceCompat
-            android:key="key_display_locked_alarms_first"
-            android:layout="@layout/settings_preference_layout"
-            android:title="@string/display_locked_alarms_first_title"
-            android:defaultValue="false"
-            app:iconSpaceReserved="false"
-            app:singleLineTitle="false" />
-
-        <SwitchPreferenceCompat
-            android:key="key_enable_alarm_sorting_by_category"
-            android:layout="@layout/settings_preference_layout"
-            android:title="@string/enable_alarm_sorting_by_category_title"
-            android:defaultValue="false"
-            app:iconSpaceReserved="false"
-            app:singleLineTitle="false" />
-
-        <ListPreference
-            android:key="key_default_alarm_category"
-            android:layout="@layout/settings_preference_layout"
-            android:title="@string/default_alarm_category_title"
-            android:defaultValue="0"
-            app:iconSpaceReserved="false"
-            app:singleLineTitle="false" />
-
-        <SwitchPreferenceCompat
-            android:key="key_switch_to_new_category"
-            android:layout="@layout/settings_preference_layout"
-            android:title="@string/switch_to_new_category_title"
-            android:defaultValue="true"
-            app:iconSpaceReserved="false"
-            app:singleLineTitle="false" />
-
-        <SwitchPreferenceCompat
-            android:key="key_display_enabled_alarm_badge"
-            android:layout="@layout/settings_preference_layout"
-            android:title="@string/display_enabled_alarm_badge_title"
-            android:defaultValue="false"
-            app:iconSpaceReserved="false"
-            app:singleLineTitle="false" />
-
-        <SwitchPreferenceCompat
-            android:key="key_delete_alarms_with_category"
-            android:layout="@layout/settings_preference_layout"
-            android:title="@string/delete_alarms_with_category_title"
-            android:summary="@string/delete_alarms_with_category_summary"
-            android:defaultValue="false"
-            app:iconSpaceReserved="false"
-            app:singleLineTitle="false" />
-
-        <SwitchPreferenceCompat
-            android:key="key_display_category_navigation_buttons"
-            android:layout="@layout/settings_preference_layout"
-            android:title="@string/display_category_navigation_buttons_title"
-            android:defaultValue="true"
-            app:iconSpaceReserved="false"
-            app:singleLineTitle="false" />
-
-    </PreferenceCategory>
-
-    <PreferenceCategory
         android:title="@string/miscellaneous_category_title"
         app:allowDividerAbove="false"
         app:iconSpaceReserved="false">
-
-        <MultiSelectListPreference
-            android:key="key_alarm_features_to_display"
-            android:layout="@layout/settings_preference_layout"
-            android:title="@string/features_to_display_title"
-            android:entries="@array/alarm_features_to_display_entries"
-            android:entryValues="@array/alarm_features_to_display_values"
-            android:defaultValue="@array/alarm_features_to_display_default_values"
-            app:iconSpaceReserved="false"
-            app:singleLineTitle="false" />
-
-        <MultiSelectListPreference
-            android:key="key_status_icons_to_display"
-            android:layout="@layout/settings_preference_layout"
-            android:title="@string/status_icons_to_display_title"
-            android:entries="@array/status_icons_to_display_entries"
-            android:entryValues="@array/status_icons_to_display_values"
-            android:defaultValue="@array/status_icons_to_display_default_values"
-            app:iconSpaceReserved="false"
-            app:singleLineTitle="false" />
-
-        <SwitchPreferenceCompat
-            android:key="key_enable_alarm_fab_long_press"
-            android:layout="@layout/settings_preference_layout"
-            android:title="@string/enable_alarm_fab_long_press_title"
-            android:summary="@string/enable_alarm_fab_long_press_summary"
-            android:defaultValue="false"
-            app:iconSpaceReserved="false"
-            app:singleLineTitle="false" />
-
-        <ListPreference
-            android:key="key_week_start"
-            android:layout="@layout/settings_preference_layout"
-            android:title="@string/week_start_title"
-            android:entries="@array/week_start_entries"
-            android:entryValues="@array/week_start_values"
-            app:iconSpaceReserved="false"
-            app:singleLineTitle="false" />
-
-        <SwitchPreferenceCompat
-            android:key="key_display_dismiss_button"
-            android:layout="@layout/settings_preference_layout"
-            android:title="@string/display_dismiss_button_title"
-            android:summary="@string/display_dismiss_button_summary"
-            android:defaultValue="false"
-            app:iconSpaceReserved="false"
-            app:singleLineTitle="false" />
 
         <com.best.deskclock.settings.custompreference.AlarmNotificationReminderPreference
             android:key="key_alarm_notification_reminder"
@@ -408,45 +191,10 @@
             app:singleLineTitle="false" />
 
         <SwitchPreferenceCompat
-            android:key="key_display_time_remaining_until_next_alarm"
-            android:layout="@layout/settings_preference_layout"
-            android:title="@string/display_time_remaining_until_next_alarm_title"
-            android:defaultValue="false"
-            app:iconSpaceReserved="false"
-            app:singleLineTitle="false" />
-
-        <SwitchPreferenceCompat
             android:key="key_enable_alarm_proximity_sensor"
             android:layout="@layout/settings_preference_layout"
             android:title="@string/proximity_sensor_title"
             android:summary="@string/proximity_sensor_summary"
-            android:defaultValue="false"
-            app:iconSpaceReserved="false"
-            app:singleLineTitle="false" />
-
-        <SwitchPreferenceCompat
-            android:key="key_disable_DND_for_triggered_alarm"
-            android:layout="@layout/settings_preference_layout"
-            android:title="@string/disable_DND_for_triggered_alarm_title"
-            android:summary="@string/alarm_settings_general_summary"
-            android:defaultValue="false"
-            app:iconSpaceReserved="false"
-            app:singleLineTitle="false" />
-
-        <SwitchPreferenceCompat
-            android:key="key_turn_on_back_flash_for_triggered_alarm"
-            android:layout="@layout/settings_preference_layout"
-            android:title="@string/turn_on_back_flash_for_triggered_alarm_title"
-            android:summary="@string/alarm_settings_general_summary"
-            android:defaultValue="false"
-            app:iconSpaceReserved="false"
-            app:singleLineTitle="false" />
-
-        <SwitchPreferenceCompat
-            android:key="key_enable_delete_occasional_alarm_by_default"
-            android:layout="@layout/settings_preference_layout"
-            android:title="@string/enable_delete_occasional_alarm_by_default_setting_title"
-            android:summary="@string/alarm_settings_general_summary"
             android:defaultValue="false"
             app:iconSpaceReserved="false"
             app:singleLineTitle="false" />

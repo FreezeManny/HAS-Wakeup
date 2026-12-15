@@ -76,12 +76,10 @@ public class AboutFragment extends BaseSettingsScreenFragment
 
     private static final String KEY_SHOW_RESET_SETTINGS_DIALOG = "show_reset_settings_dialog";
     private static final String KEY_PENDING_LINK_DIALOG = "pending_link_dialog";
-    private static final String KEY_SHOW_KEEP_ANDROID_OPEN_DIALOG = "show_keep_android_open_dialog";
     private static final String KEY_SHOW_EXPORT_COMPLETE_DIALOG = "show_export_complete_dialog";
 
     private boolean mShowResetSettingsDialog = false;
     private String mPendingLinkDialogPrefKey = null;
-    private boolean mShowKeepAndroidOpenDialog = false;
     private boolean mShowExportCompleteDialog = false;
 
     /**
@@ -121,12 +119,8 @@ public class AboutFragment extends BaseSettingsScreenFragment
 
     CustomAboutTitlePreference mTitlePref;
     Preference mVersionPref;
-    Preference mWhatsNewPref;
-    Preference mAboutFeaturesPref;
     Preference mViewOnGitHubPref;
-    Preference mTranslatePref;
     Preference mReadLicencePref;
-    Preference mKeepAndroidOpenPref;
     PreferenceCategory mDebugCategory;
     SwitchPreferenceCompat mEnableLocalLoggingPref;
 
@@ -150,19 +144,14 @@ public class AboutFragment extends BaseSettingsScreenFragment
 
         mTitlePref = findPreference(KEY_ABOUT_TITLE);
         mVersionPref = findPreference(KEY_ABOUT_VERSION);
-        mWhatsNewPref = findPreference(KEY_ABOUT_WHATS_NEW);
-        mAboutFeaturesPref = findPreference(KEY_ABOUT_FEATURES);
         mViewOnGitHubPref = findPreference(KEY_ABOUT_VIEW_ON_GITHUB);
-        mTranslatePref = findPreference(KEY_ABOUT_TRANSLATE);
         mReadLicencePref = findPreference(KEY_ABOUT_READ_LICENCE);
-        mKeepAndroidOpenPref = findPreference(KEY_ABOUT_KEEP_ANDROID_OPEN);
         mDebugCategory = findPreference(KEY_DEBUG_CATEGORY);
         mEnableLocalLoggingPref = findPreference(KEY_ENABLE_LOCAL_LOGGING);
 
         if (savedInstanceState != null) {
             mShowResetSettingsDialog = savedInstanceState.getBoolean(KEY_SHOW_RESET_SETTINGS_DIALOG, false);
             mPendingLinkDialogPrefKey = savedInstanceState.getString(KEY_PENDING_LINK_DIALOG);
-            mShowKeepAndroidOpenDialog = savedInstanceState.getBoolean(KEY_SHOW_KEEP_ANDROID_OPEN_DIALOG, false);
             mShowExportCompleteDialog = savedInstanceState.getBoolean(KEY_SHOW_EXPORT_COMPLETE_DIALOG, false);
         }
 
@@ -175,7 +164,6 @@ public class AboutFragment extends BaseSettingsScreenFragment
 
         outState.putBoolean(KEY_SHOW_RESET_SETTINGS_DIALOG, mShowResetSettingsDialog);
         outState.putString(KEY_PENDING_LINK_DIALOG, mPendingLinkDialogPrefKey);
-        outState.putBoolean(KEY_SHOW_KEEP_ANDROID_OPEN_DIALOG, mShowKeepAndroidOpenDialog);
         outState.putBoolean(KEY_SHOW_EXPORT_COMPLETE_DIALOG, mShowExportCompleteDialog);
     }
 
@@ -237,8 +225,6 @@ public class AboutFragment extends BaseSettingsScreenFragment
             showResetSettingsDialog();
         } else if (mPendingLinkDialogPrefKey != null && (mActiveDialog == null || !mActiveDialog.isShowing())) {
             triggerLinkDialog(mPendingLinkDialogPrefKey);
-        } else if (mShowKeepAndroidOpenDialog && (mActiveDialog == null || !mActiveDialog.isShowing())) {
-            showKeepAndroidOpenDialog();
         } else if (mShowExportCompleteDialog && (mActiveDialog == null || !mActiveDialog.isShowing())) {
             showExportCompleteDialog();
         }
@@ -271,10 +257,8 @@ public class AboutFragment extends BaseSettingsScreenFragment
                 }
             }
 
-            case KEY_ABOUT_WHATS_NEW, KEY_ABOUT_FEATURES, KEY_ABOUT_VIEW_ON_GITHUB, KEY_ABOUT_TRANSLATE, KEY_ABOUT_READ_LICENCE ->
+            case KEY_ABOUT_VIEW_ON_GITHUB, KEY_ABOUT_READ_LICENCE ->
                 triggerLinkDialog(preference.getKey());
-
-            case KEY_ABOUT_KEEP_ANDROID_OPEN -> showKeepAndroidOpenDialog();
         }
 
         return true;
@@ -332,38 +316,14 @@ public class AboutFragment extends BaseSettingsScreenFragment
         String link;
 
         switch (prefKey) {
-            case KEY_ABOUT_WHATS_NEW -> {
-                String version = BuildConfig.VERSION_NAME;
-                if (BuildConfig.IS_DEBUG_BUILD) {
-                    version = version.replace("-debug", "");
-                } else if (BuildConfig.IS_NIGHTLY_BUILD) {
-                    version = version.replace(BuildConfig.VERSION_NAME, "nightly" + "-" + BuildConfig.COMMIT_NUMBER);
-                }
-                link = "https://github.com/BlackyHawky/Clock/releases/tag/" + version;
-                iconId = R.drawable.ic_about_update;
-                titleId = R.string.whats_new_title;
-                messageId = R.string.whats_new_dialog_message;
-            }
-            case KEY_ABOUT_FEATURES -> {
-                link = "https://github.com/BlackyHawky/Clock?tab=readme-ov-file#-features";
-                iconId = R.drawable.ic_about_features;
-                titleId = R.string.features_title;
-                messageId = R.string.features_dialog_message;
-            }
             case KEY_ABOUT_VIEW_ON_GITHUB -> {
-                link = "https://github.com/BlackyHawky/Clock";
+                link = "https://github.com/FreezeManny/HAS-Wakeup";
                 iconId = R.drawable.ic_about_github;
                 titleId = R.string.about_github_link;
                 messageId = R.string.github_dialog_message;
             }
-            case KEY_ABOUT_TRANSLATE -> {
-                link = "https://translate.codeberg.org/projects/clock";
-                iconId = R.drawable.ic_about_translate;
-                titleId = R.string.about_translate_link;
-                messageId = R.string.translate_dialog_message;
-            }
             case KEY_ABOUT_READ_LICENCE -> {
-                link = "https://github.com/BlackyHawky/Clock/blob/main/LICENSE";
+                link = "https://github.com/FreezeManny/HAS-Wakeup/blob/main/LICENSE";
                 iconId = R.drawable.ic_about_license;
                 titleId = R.string.license;
                 messageId = R.string.license_dialog_message;
@@ -400,16 +360,6 @@ public class AboutFragment extends BaseSettingsScreenFragment
         mActiveDialog.show();
     }
 
-    private void showKeepAndroidOpenDialog() {
-        mShowKeepAndroidOpenDialog = true;
-
-        mActiveDialog = Utils.displayKeepAndroidOpenDialog(requireContext(), true, null);
-
-        mActiveDialog.setOnDismissListener(d -> mShowKeepAndroidOpenDialog = false);
-
-        mActiveDialog.show();
-    }
-
     private void setupPreferences() {
         mTitlePref.setTitle(Utils.getStringResByBuildType(
             R.string.app_label, R.string.app_label_debug, R.string.app_label_nightly)
@@ -423,12 +373,8 @@ public class AboutFragment extends BaseSettingsScreenFragment
             mVersionPref.setOnPreferenceClickListener(this);
         }
         mVersionPref.setSummary(BuildConfig.VERSION_NAME);
-        mWhatsNewPref.setOnPreferenceClickListener(this);
-        mAboutFeaturesPref.setOnPreferenceClickListener(this);
         mViewOnGitHubPref.setOnPreferenceClickListener(this);
-        mTranslatePref.setOnPreferenceClickListener(this);
         mReadLicencePref.setOnPreferenceClickListener(this);
-        mKeepAndroidOpenPref.setOnPreferenceClickListener(this);
 
         mDebugCategory.setVisible(SettingsDAO.isDebugSettingsDisplayed(getPrefs()));
         mEnableLocalLoggingPref.setVisible(SettingsDAO.isDebugSettingsDisplayed(getPrefs()));

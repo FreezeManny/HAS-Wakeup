@@ -57,7 +57,6 @@ public class InterfaceCustomizationFragment extends BaseSettingsScreenFragment
     Preference mGeneralFontPref;
     SwitchPreferenceCompat mCardBackgroundPref;
     SwitchPreferenceCompat mCardBorderPref;
-    SwitchPreferenceCompat mToolbarTitlePref;
     ListPreference mAccentColorPref;
     SwitchPreferenceCompat mAutoNightAccentColorPref;
     ListPreference mNightAccentColorPref;
@@ -149,7 +148,6 @@ public class InterfaceCustomizationFragment extends BaseSettingsScreenFragment
         mAccentColorPref = findPreference(KEY_ACCENT_COLOR);
         mCardBackgroundPref = findPreference(KEY_CARD_BACKGROUND);
         mCardBorderPref = findPreference(KEY_CARD_BORDER);
-        mToolbarTitlePref = findPreference(KEY_TOOLBAR_TITLE);
         mAutoNightAccentColorPref = findPreference(KEY_AUTO_NIGHT_ACCENT_COLOR);
         mNightAccentColorPref = findPreference(KEY_NIGHT_ACCENT_COLOR);
         mLanguageCodePref = findPreference(KEY_LANGUAGE_CODE);
@@ -198,7 +196,7 @@ public class InterfaceCustomizationFragment extends BaseSettingsScreenFragment
 
             case KEY_VIBRATIONS -> Utils.performHapticFeedback(getView(), true, HapticFeedbackConstantsCompat.VIRTUAL_KEY);
 
-            case KEY_AUTO_NIGHT_ACCENT_COLOR, KEY_CARD_BACKGROUND, KEY_CARD_BORDER, KEY_FADE_TRANSITIONS, KEY_TOOLBAR_TITLE,
+            case KEY_AUTO_NIGHT_ACCENT_COLOR, KEY_CARD_BACKGROUND, KEY_CARD_BORDER, KEY_FADE_TRANSITIONS,
                  KEY_KEEP_SCREEN_ON ->
                 Utils.performHapticFeedback(getView(), isVibrationsEnabled(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
 
@@ -304,8 +302,6 @@ public class InterfaceCustomizationFragment extends BaseSettingsScreenFragment
         mCardBackgroundPref.setOnPreferenceChangeListener(this);
 
         mCardBorderPref.setOnPreferenceChangeListener(this);
-
-        mToolbarTitlePref.setOnPreferenceChangeListener(this);
 
         mAccentColorPref.setSummary(mAccentColorPref.getEntry());
         mAccentColorPref.setOnPreferenceChangeListener(this);

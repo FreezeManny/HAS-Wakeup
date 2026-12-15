@@ -24,31 +24,10 @@
         tools:summary="1.0" />
 
     <Preference
-        android:key="key_about_whats_new"
-        android:layout="@layout/settings_preference_layout"
-        android:title="@string/whats_new_title"
-        android:icon="@drawable/ic_about_update"
-        app:singleLineTitle="false" />
-
-    <Preference
-        android:key="key_about_features"
-        android:layout="@layout/settings_preference_layout"
-        android:title="@string/features_title"
-        android:icon="@drawable/ic_about_features"
-        app:singleLineTitle="false" />
-
-    <Preference
         android:key="key_about_view_on_github"
         android:layout="@layout/settings_preference_layout"
         android:title="@string/about_github_link"
         android:icon="@drawable/ic_about_github"
-        app:singleLineTitle="false" />
-
-    <Preference
-        android:key="key_about_translate"
-        android:layout="@layout/settings_preference_layout"
-        android:title="@string/about_translate_link"
-        android:icon="@drawable/ic_about_translate"
         app:singleLineTitle="false" />
 
     <Preference
@@ -57,13 +36,6 @@
         android:title="@string/license"
         android:summary="@string/gnu_gpl"
         android:icon="@drawable/ic_about_license"
-        app:singleLineTitle="false" />
-
-    <Preference
-        android:key="key_about_keep_android_open"
-        android:layout="@layout/settings_preference_layout"
-        android:title="@string/keep_android_open_title"
-        android:icon="@drawable/ic_about_article"
         app:singleLineTitle="false" />
 
     <PreferenceCategory
