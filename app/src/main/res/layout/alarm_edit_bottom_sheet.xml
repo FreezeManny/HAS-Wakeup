@@ -159,113 +159,7 @@
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintTop_toBottomOf="@+id/repeat_days_group"
-                    app:layout_constraintBottom_toTopOf="@+id/schedule_alarm_layout" />
-
-                <LinearLayout
-                    android:id="@+id/schedule_alarm_layout"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="10dp"
-                    android:layout_marginTop="2dp"
-                    android:minHeight="48dp"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/first_group_space">
-
-                    <com.google.android.material.textview.MaterialTextView
-                        android:id="@+id/schedule_alarm"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_weight="1"
-                        android:paddingHorizontal="10dp"
-                        android:focusable="true"
-                        android:drawableStart="@drawable/ic_calendar_clock"
-                        android:drawablePadding="10dp"
-                        android:gravity="center_vertical"
-                        android:maxLines="2"
-                        android:ellipsize="end"
-                        tools:text="@string/schedule_alarm_title" />
-
-                    <com.google.android.material.button.MaterialButton
-                        style="?attr/materialButtonOutlinedStyle"
-                        android:id="@+id/cancel_scheduled_alarm"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="10dp"
-                        android:layout_gravity="center"
-                        android:paddingStart="8dp"
-                        android:paddingEnd="10dp"
-                        android:paddingTop="0dp"
-                        android:paddingBottom="0dp"
-                        android:text="@android:string/cancel"
-                        android:textColor="?android:attr/textColorPrimary"
-                        android:includeFontPadding="false"
-                        android:visibility="gone"
-                        app:icon="@drawable/ic_calendar_cancel"
-                        app:strokeColor="?attr/colorOnSurfaceVariant"
-                        tools:visibility="visible" />
-
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/pause_alarm_layout"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="10dp"
-                    android:layout_marginTop="2dp"
-                    android:minHeight="48dp"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/schedule_alarm_layout">
-
-                    <com.google.android.material.textview.MaterialTextView
-                        android:id="@+id/pause_alarm"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_weight="1"
-                        android:paddingHorizontal="10dp"
-                        android:drawableStart="@drawable/ic_alarm_pause"
-                        android:drawablePadding="10dp"
-                        android:gravity="center_vertical"
-                        android:focusable="true"
-                        android:ellipsize="end"
-                        android:maxLines="2"
-                        tools:text="Paused May 10 - Jun 10" />
-
-                    <com.google.android.material.button.MaterialButton
-                        style="?attr/materialButtonOutlinedStyle"
-                        android:id="@+id/cancel_pause_alarm"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="10dp"
-                        android:layout_gravity="center"
-                        android:paddingStart="8dp"
-                        android:paddingEnd="10dp"
-                        android:paddingTop="0dp"
-                        android:paddingBottom="0dp"
-                        android:text="@android:string/cancel"
-                        android:textColor="?android:attr/textColorPrimary"
-                        android:includeFontPadding="false"
-                        android:visibility="gone"
-                        app:icon="@drawable/ic_cancel"
-                        app:iconTint="?attr/colorOnSurfaceVariant"
-                        app:strokeColor="?attr/colorOnSurfaceVariant"
-                        tools:visibility="visible" />
-
-                    <ImageView
-                        android:id="@+id/pause_alarm_note"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="10dp"
-                        android:layout_gravity="center_vertical"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:src="@drawable/ic_help"
-                        android:contentDescription="@null"
-                        android:visibility="gone"
-                        app:tint="?attr/colorOnSurfaceVariant"
-                        tools:visibility="visible" />
-
-                </LinearLayout>
+                    app:layout_constraintBottom_toTopOf="@+id/timezone_layout" />
 
                 <LinearLayout
                     android:id="@+id/timezone_layout"
@@ -277,7 +171,7 @@
                     android:paddingHorizontal="10dp"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/pause_alarm_layout">
+                    app:layout_constraintTop_toBottomOf="@+id/first_group_space">
 
                     <com.google.android.material.textview.MaterialTextView
                         android:id="@+id/timezone_title"
@@ -305,36 +199,17 @@
 
                 </LinearLayout>
 
-                <com.google.android.material.textview.MaterialTextView
-                    android:id="@+id/edit_label"
+                <LinearLayout
+                    android:id="@+id/alarm_category_layout"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="10dp"
                     android:layout_marginTop="10dp"
                     android:minHeight="48dp"
                     android:paddingHorizontal="10dp"
-                    android:paddingVertical="10dp"
-                    android:drawableStart="@drawable/ic_label"
-                    android:drawablePadding="10dp"
-                    android:drawableTint="?attr/colorOnSurfaceVariant"
-                    android:gravity="center_vertical"
-                    android:focusable="true"
-                    android:text="@string/add_label"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/timezone_layout" />
-
-                <LinearLayout
-                    android:id="@+id/alarm_category_layout"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="10dp"
-                    android:layout_marginTop="2dp"
-                    android:minHeight="48dp"
-                    android:paddingHorizontal="10dp"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/edit_label">
+                    app:layout_constraintTop_toBottomOf="@+id/timezone_layout">
 
                     <com.google.android.material.textview.MaterialTextView
                         android:id="@+id/category_title"
@@ -368,6 +243,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="10dp"
                     android:layout_marginTop="2dp"
+                    app:layout_goneMarginTop="10dp"
                     android:minHeight="48dp"
                     android:paddingHorizontal="10dp"
                     android:drawableStart="@drawable/ic_ringtone"

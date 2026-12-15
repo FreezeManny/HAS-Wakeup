@@ -578,8 +578,6 @@
 
     <!-- Entries listed in the MultiSelectListPreference when invoking the alarm features visibility preference. -->
     <string-array name="alarm_features_to_display_entries">
-        <item>@string/schedule_alarm_title</item>
-        <item>@string/pause_alarm_title</item>
         <item>@string/timezone_title</item>
         <item>@string/alarm_vibrate</item>
         <item>@string/vibration_pattern_title</item>
@@ -598,8 +596,6 @@
     </string-array>
     <!-- Values that are retrieved from the MultiSelectListPreference. These must match the alarm_features_to_display_entries above. -->
     <string-array name="alarm_features_to_display_values" translatable="false">
-        <item>schedule_alarm</item>
-        <item>pause_alarm</item>
         <item>time_zone</item>
         <item>alarm_vibrate</item>
         <item>vibration_pattern</item>
@@ -618,8 +614,6 @@
     </string-array>
     <!-- Default value for the MultiSelectListPreference related to the alarm features visibility preference. -->
     <string-array name="alarm_features_to_display_default_values" translatable="false">
-        <item>schedule_alarm</item>
-        <item>pause_alarm</item>
         <item>time_zone</item>
         <item>alarm_vibrate</item>
         <item>vibration_pattern</item>

@@ -11,7 +11,6 @@ import static com.best.deskclock.settings.PreferencesDefaultValues.*;
 import static com.best.deskclock.settings.PreferencesKeys.FILE_SPECIFIC_ALARM_BACKGROUND;
 import static com.best.deskclock.settings.PreferencesKeys.KEY_AUTO_SILENCE_NOTE_HIDDEN;
 import static com.best.deskclock.settings.PreferencesKeys.KEY_DELETE_ALARM_AFTER_USE_NOTE_HIDDEN;
-import static com.best.deskclock.settings.PreferencesKeys.KEY_PAUSE_ALARM_NOTE_HIDDEN;
 import static com.best.deskclock.settings.PreferencesKeys.KEY_SNOOZE_WARNING_HIDDEN;
 
 import android.app.Dialog;
@@ -40,13 +39,11 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.annotation.StringRes;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.content.res.AppCompatResources;
 import androidx.appcompat.widget.TooltipCompat;
 import androidx.core.content.IntentCompat;
 import androidx.core.os.BundleCompat;
-import androidx.core.util.Pair;
 import androidx.core.view.HapticFeedbackConstantsCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -72,10 +69,7 @@ import com.best.deskclock.dialogfragment.AlarmTaskDialogFragment;
 import com.best.deskclock.dialogfragment.AlarmVolumeDialogFragment;
 import com.best.deskclock.dialogfragment.AutoSilenceDurationDialogFragment;
 import com.best.deskclock.dialogfragment.BlurIntensityDialogFragment;
-import com.best.deskclock.dialogfragment.DatePickerDialogFragment;
-import com.best.deskclock.dialogfragment.LabelDialogFragment;
 import com.best.deskclock.dialogfragment.MaterialTimePickerDialogFragment;
-import com.best.deskclock.dialogfragment.SpinnerDatePickerDialogFragment;
 import com.best.deskclock.dialogfragment.SpinnerTimePickerDialogFragment;
 import com.best.deskclock.dialogfragment.TimeZoneDialogFragment;
 import com.best.deskclock.dialogfragment.VibrationPatternDialogFragment;
@@ -110,7 +104,6 @@ import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.color.MaterialColors;
-import com.google.android.material.datepicker.MaterialDatePicker;
 import com.google.android.material.timepicker.MaterialTimePicker;
 
 import java.io.File;
@@ -130,7 +123,6 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
     public static final String SCROLL_TO_ALARM_ID = "scroll_to_alarm_id";
     public static final String REQUEST_KEY = "alarm_saved";
 
-    private static final String KEY_SHOW_PAUSE_ALARM_NOTE_DIALOG = "show_pause_alarm_note_dialog";
     private static final String KEY_SHOW_DELETE_ALARM_AFTER_USE_NOTE_DIALOG = "show_delete_alarm_after_use_note_dialog";
     private static final String KEY_SHOW_AUTO_SILENCE_NOTE_DIALOG = "show_auto_silence_note_dialog";
     private static final String KEY_SHOW_SNOOZE_NOTE_DIALOG = "show_snooze_note_dialog";
@@ -162,13 +154,11 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
     private CharSequence mFormat24;
     private boolean mIs24HourFormat;
     private String mMaterialTimePickerStyle;
-    private String mMaterialDatePickerStyle;
     private int mFirstDayOfWeek;
     private boolean mIsNewAlarm;
     private boolean mIsDeleted;
 
     private AlertDialog mActiveDialog = null;
-    private boolean mShowPauseAlarmNoteDialog = false;
     private boolean mShowDeleteAlarmAfterUseNoteDialog = false;
     private boolean mShowAutoSilenceNoteDialog = false;
     private boolean mShowSnoozeNoteDialog = false;
@@ -294,7 +284,6 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         mFormat24 = ClockUtils.get24ModeFormat(false, false);
 
         mMaterialTimePickerStyle = SettingsDAO.getMaterialTimePickerStyle(mPrefs);
-        mMaterialDatePickerStyle = SettingsDAO.getMaterialDatePickerStyle(mPrefs);
         mFirstDayOfWeek = SettingsDAO.getFirstDayOfWeek(mPrefs);
 
         setupFragmentResultListeners();
@@ -328,7 +317,6 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
             outState.putParcelable(ARG_ALARM, mAlarm);
         }
 
-        outState.putBoolean(KEY_SHOW_PAUSE_ALARM_NOTE_DIALOG, mShowPauseAlarmNoteDialog);
         outState.putBoolean(KEY_SHOW_DELETE_ALARM_AFTER_USE_NOTE_DIALOG, mShowDeleteAlarmAfterUseNoteDialog);
         outState.putBoolean(KEY_SHOW_AUTO_SILENCE_NOTE_DIALOG, mShowAutoSilenceNoteDialog);
         outState.putString(KEY_AUTO_SILENCE_DURATION, mAutoSilenceDuration);
@@ -378,7 +366,6 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         bindCustomDragHandleTooltip();
 
         if (savedInstanceState != null) {
-            mShowPauseAlarmNoteDialog = savedInstanceState.getBoolean(KEY_SHOW_PAUSE_ALARM_NOTE_DIALOG);
             mShowDeleteAlarmAfterUseNoteDialog = savedInstanceState.getBoolean(KEY_SHOW_DELETE_ALARM_AFTER_USE_NOTE_DIALOG);
             mShowAutoSilenceNoteDialog = savedInstanceState.getBoolean(KEY_SHOW_AUTO_SILENCE_NOTE_DIALOG);
             mAutoSilenceDuration = savedInstanceState.getString(KEY_AUTO_SILENCE_DURATION);
@@ -443,12 +430,8 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         }
 
         restoreMaterialTimePickerListener();
-        restoreMaterialDatePickerListener();
-        restoreMaterialDateRangePickerListener();
 
-        if (mShowPauseAlarmNoteDialog && (mActiveDialog == null || !mActiveDialog.isShowing())) {
-            showPauseAlarmNoteDialog();
-        } else if (mShowDeleteAlarmAfterUseNoteDialog && (mActiveDialog == null || !mActiveDialog.isShowing())) {
+        if (mShowDeleteAlarmAfterUseNoteDialog && (mActiveDialog == null || !mActiveDialog.isShowing())) {
             showDeleteAlarmAfterUseNoteDialog();
         } else if (mShowAutoSilenceNoteDialog && (mActiveDialog == null || !mActiveDialog.isShowing())) {
             showAutoSilenceNoteDialog(mAutoSilenceDuration);
@@ -502,11 +485,8 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
     private void bindAllAlarmSettings() {
         bindClock();
         bindDaysOfWeekButtons();
-        bindSelectedDate();
-        bindPauseAlarm();
         bindTimeZone();
         bindFirstGroupSpace();
-        bindLabel();
         bindCategory();
         bindRingtone();
         bindVibrator();
@@ -570,7 +550,6 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
                     mAlarm.year = currentCalendar.get(Calendar.YEAR);
                     mAlarm.month = currentCalendar.get(Calendar.MONTH);
                     mAlarm.day = currentCalendar.get(Calendar.DAY_OF_MONTH);
-                    bindSelectedDate();
                 }
 
                 updateSleepDurationText();
@@ -687,117 +666,12 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
                         mAlarm.day = now.get(Calendar.DAY_OF_MONTH);
                     }
 
-                    bindSelectedDate();
-                    bindPauseAlarm();
                     bindDeleteAlarmAfterUse();
                     bindSnoozeDurationNote();
                     break;
                 }
             }
         });
-    }
-
-    private void bindSelectedDate() {
-        if (!SettingsDAO.getAlarmFeaturesToDisplay(mPrefs).contains(VISIBLE_SCHEDULE_ALARM)) {
-            mBinding.scheduleAlarmLayout.setVisibility(GONE);
-            mBinding.scheduleAlarmLayout.setOnClickListener(null);
-            mBinding.cancelScheduledAlarm.setOnClickListener(null);
-            return;
-        }
-
-        int openCalendarText = R.string.schedule_alarm_title;
-
-        mBinding.scheduleAlarmLayout.setOnClickListener(v -> DatePickerDialogFragment.show(
-            getChildFragmentManager(),
-            mAlarm,
-            mMaterialDatePickerStyle,
-            mFirstDayOfWeek,
-            mGeneralTypeface,
-            this::applyDate)
-        );
-
-        if (mAlarm.daysOfWeek.isRepeating()) {
-            clearSelectedDate(openCalendarText);
-        } else if (mAlarm.isSpecifiedDate()) {
-            if (mAlarm.isDateInThePast()) {
-                clearSelectedDate(openCalendarText);
-            } else {
-                mBinding.scheduleAlarm.setText(AlarmUtils.formatAlarmDate(requireContext(), mAlarm));
-
-                mBinding.cancelScheduledAlarm.setOnClickListener(v -> {
-                    Calendar now = Calendar.getInstance(mAlarm.getTimeZone());
-                    mAlarm.year = now.get(Calendar.YEAR);
-                    mAlarm.month = now.get(Calendar.MONTH);
-                    mAlarm.day = now.get(Calendar.DAY_OF_MONTH);
-
-                    bindSelectedDate();
-                });
-                mBinding.cancelScheduledAlarm.setVisibility(VISIBLE);
-            }
-        } else {
-            clearSelectedDate(openCalendarText);
-        }
-
-        mBinding.scheduleAlarmLayout.setVisibility(VISIBLE);
-    }
-
-    private void bindPauseAlarm() {
-        if (!SettingsDAO.getAlarmFeaturesToDisplay(mPrefs).contains(VISIBLE_PAUSE_ALARM)) {
-            mBinding.pauseAlarmLayout.setVisibility(GONE);
-            mBinding.pauseAlarmLayout.setOnClickListener(null);
-            mBinding.cancelPauseAlarm.setOnClickListener(null);
-            mBinding.pauseAlarmNote.setOnClickListener(null);
-            mBinding.pauseAlarmNote.setOnLongClickListener(null);
-            return;
-        }
-
-        boolean isRepeating = mAlarm.daysOfWeek.isRepeating();
-
-        mBinding.pauseAlarmLayout.setEnabled(isRepeating);
-        mBinding.pauseAlarm.setEnabled(isRepeating);
-
-        if (isRepeating && mAlarm.isPauseSet()) {
-            String dateRangeStr = AlarmUtils.formatPauseDateRange(requireContext(), mAlarm.pauseStartDate, mAlarm.pauseEndDate);
-
-            mBinding.pauseAlarm.setText(getString(R.string.pause_alarm_range, dateRangeStr));
-
-            mBinding.cancelPauseAlarm.setVisibility(View.VISIBLE);
-        } else {
-            mBinding.pauseAlarm.setText(R.string.pause_alarm_title);
-
-            mBinding.cancelPauseAlarm.setVisibility(View.GONE);
-        }
-
-        View.OnClickListener showMaterialDateRangePicker = v -> DatePickerDialogFragment.showMaterialDateRangePicker(
-            getChildFragmentManager(),
-            mAlarm,
-            mFirstDayOfWeek,
-            mGeneralTypeface,
-            (start, end) -> {
-                mAlarm.pauseStartDate = start;
-                mAlarm.pauseEndDate = end;
-                bindPauseAlarm();
-            }
-        );
-
-        View.OnClickListener resetPauseDate = v -> {
-            mAlarm.pauseStartDate = 0;
-            mAlarm.pauseEndDate = 0;
-            bindPauseAlarm();
-        };
-
-        mBinding.pauseAlarmLayout.setOnClickListener(isRepeating ? showMaterialDateRangePicker : null);
-
-        mBinding.cancelPauseAlarm.setOnClickListener(isRepeating ? resetPauseDate : null);
-
-        boolean isNoteHidden = mPrefs.getBoolean(KEY_PAUSE_ALARM_NOTE_HIDDEN, false);
-        boolean showNoteIcon = !isRepeating && !isNoteHidden;
-
-        mBinding.pauseAlarmNote.setVisibility(showNoteIcon ? VISIBLE : GONE);
-        mBinding.pauseAlarmNote.setOnClickListener(showNoteIcon ? v -> showPauseAlarmNoteDialog() : null);
-        mBinding.pauseAlarmNote.setOnLongClickListener(showNoteIcon ? this::showInfoTooltip : null);
-
-        mBinding.pauseAlarmLayout.setVisibility(VISIBLE);
     }
 
     private void bindTimeZone() {
@@ -830,30 +704,11 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
     }
 
     private void bindFirstGroupSpace() {
-        if (mBinding.scheduleAlarmLayout.getVisibility() == VISIBLE
-            || mBinding.pauseAlarmLayout.getVisibility() == VISIBLE
-            || mBinding.timezoneLayout.getVisibility() == VISIBLE) {
+        if (mBinding.timezoneLayout.getVisibility() == VISIBLE) {
             mBinding.firstGroupSpace.setVisibility(VISIBLE);
         } else {
             mBinding.firstGroupSpace.setVisibility(GONE);
         }
-    }
-
-    private void bindLabel() {
-        final boolean alarmLabelIsEmpty = mAlarm.label == null || mAlarm.label.isEmpty();
-
-        mBinding.editLabel.setText(alarmLabelIsEmpty ? getString(R.string.add_label) : mAlarm.label);
-
-        mBinding.editLabel.setContentDescription(alarmLabelIsEmpty
-            ? getString(R.string.no_label_specified)
-            : getString(R.string.label_description) + " " + mAlarm.label);
-
-        mBinding.editLabel.setOnClickListener(v -> {
-            Events.sendAlarmEvent(R.string.action_set_label, R.string.label_deskclock);
-
-            final LabelDialogFragment fragment = LabelDialogFragment.newInstance(mAlarm.label, mAlarm.syncByLabel);
-            LabelDialogFragment.show(getChildFragmentManager(), fragment);
-        });
     }
 
     private void bindCategory() {
@@ -1496,15 +1351,6 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
                 applyDelay(h, m);
             });
 
-        childFragmentManager.setFragmentResultListener(SpinnerDatePickerDialogFragment.REQUEST_KEY, this,
-            (requestKey, bundle) -> {
-                int year = bundle.getInt(SpinnerDatePickerDialogFragment.BUNDLE_KEY_YEAR);
-                int month = bundle.getInt(SpinnerDatePickerDialogFragment.BUNDLE_KEY_MONTH);
-                int day = bundle.getInt(SpinnerDatePickerDialogFragment.BUNDLE_KEY_DAY);
-
-                applyDate(year, month, day);
-            });
-
         childFragmentManager.setFragmentResultListener(CategorySelectionDialogFragment.REQUEST_KEY, this,
             (requestKey, result) -> {
               mAlarm.categoryIds = result.getLongArray(CategorySelectionDialogFragment.RESULT_CATEGORY_IDS);
@@ -1525,18 +1371,9 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
                     mAlarm.year = now.get(Calendar.YEAR);
                     mAlarm.month = now.get(Calendar.MONTH);
                     mAlarm.day = now.get(Calendar.DAY_OF_MONTH);
-
-                    bindSelectedDate();
                 }
 
                 bindTimeZone();
-            });
-
-        childFragmentManager.setFragmentResultListener(LabelDialogFragment.REQUEST_KEY, this,
-            (requestKey, bundle) -> {
-                mAlarm.label = bundle.getString(LabelDialogFragment.RESULT_LABEL);
-                mAlarm.syncByLabel = bundle.getBoolean(LabelDialogFragment.RESULT_SYNC, false);
-                bindLabel();
             });
 
         childFragmentManager.setFragmentResultListener(VibrationPatternDialogFragment.REQUEST_KEY, this,
@@ -1626,59 +1463,6 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         }
     }
 
-    /**
-     * Restores the positive button click listener for the single date Material picker.
-     *
-     * <p>This prevents the dialog's confirmation button from becoming unresponsive
-     * if the device is rotated while the picker is open.</p>
-     */
-    private void restoreMaterialDatePickerListener() {
-        Fragment fragment = getChildFragmentManager().findFragmentByTag(DatePickerDialogFragment.TAG_DATE_PICKER);
-
-        if (fragment instanceof MaterialDatePicker) {
-            @SuppressWarnings("unchecked")
-            MaterialDatePicker<Long> materialDatePicker = (MaterialDatePicker<Long>) fragment;
-
-            materialDatePicker.clearOnPositiveButtonClickListeners();
-
-            materialDatePicker.addOnPositiveButtonClickListener(selection -> {
-                Calendar calendar = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
-                calendar.setTimeInMillis(selection);
-
-                applyDate(
-                    calendar.get(Calendar.YEAR),
-                    calendar.get(Calendar.MONTH),
-                    calendar.get(Calendar.DAY_OF_MONTH)
-                );
-            });
-        }
-    }
-
-    /**
-     * Restores the positive button click listener for the Material date range picker.
-     *
-     * <p>This guarantees that the selected start and end dates are properly captured
-     * and processed, even if a configuration change occurs while the dialog is visible.</p>
-     */
-    private void restoreMaterialDateRangePickerListener() {
-        Fragment fragment = getChildFragmentManager().findFragmentByTag(DatePickerDialogFragment.TAG_DATE_RANGE_PICKER);
-
-        if (fragment instanceof MaterialDatePicker) {
-            @SuppressWarnings("unchecked")
-            MaterialDatePicker<Pair<Long, Long>> materialDatePicker = (MaterialDatePicker<Pair<Long, Long>>) fragment;
-
-            materialDatePicker.clearOnPositiveButtonClickListeners();
-
-            materialDatePicker.addOnPositiveButtonClickListener(selection -> {
-                if (selection.first != null && selection.second != null) {
-                    mAlarm.pauseStartDate = selection.first;
-                    mAlarm.pauseEndDate = selection.second;
-                    bindPauseAlarm();
-                }
-            });
-        }
-    }
-
     private void applyDelay(int hoursToAdd, int minutesToAdd) {
         Calendar alarmTime = Calendar.getInstance(mAlarm.getTimeZone());
         alarmTime.add(Calendar.HOUR_OF_DAY, hoursToAdd);
@@ -1715,8 +1499,6 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
             mAlarm.year = currentCalendar.get(Calendar.YEAR);
             mAlarm.month = currentCalendar.get(Calendar.MONTH);
             mAlarm.day = currentCalendar.get(Calendar.DAY_OF_MONTH);
-
-            bindSelectedDate();
         }
 
         if (isFromDelay) {
@@ -1725,26 +1507,6 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         }
 
         bindClock();
-    }
-
-    private void applyDate(int year, int month, int day) {
-        if (mAlarm.daysOfWeek.isRepeating()) {
-            mAlarm.daysOfWeek = Weekdays.NONE;
-        }
-
-        if (mAlarm.isPauseSet()) {
-            mAlarm.pauseStartDate = 0;
-            mAlarm.pauseEndDate = 0;
-        }
-
-        mAlarm.year = year;
-        mAlarm.month = month;
-        mAlarm.day = day;
-
-        bindSelectedDate();
-        bindDaysOfWeekButtons();
-        bindPauseAlarm();
-        bindDeleteAlarmAfterUse();
     }
 
     private void updateDaysOfWeekButtonVisuals(@NonNull MaterialButton dayButton, boolean isSelected) {
@@ -1764,11 +1526,6 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         dayButton.setBackgroundTintList(ColorStateList.valueOf(backgroundColor));
         dayButton.setStrokeColor(strokeColor);
         dayButton.setTextColor(textColor);
-    }
-
-    private void clearSelectedDate(@StringRes int text) {
-        mBinding.cancelScheduledAlarm.setVisibility(GONE);
-        mBinding.scheduleAlarm.setText(getString(text));
     }
 
     private void updateCategoryText(@NonNull Context appContext, @NonNull ContentResolver contentResolver, long[] categoryIds) {
@@ -2035,8 +1792,6 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
             mCardStyleConfig.isBackgroundDisplayed(),
             mCardStyleConfig.isBorderDisplayed(),
             mCardStyleConfig.isAmoledDarkMode(),
-            mBinding.scheduleAlarmLayout,
-            mBinding.pauseAlarmLayout,
             mBinding.timezoneLayout
         );
 
@@ -2046,7 +1801,6 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
             mCardStyleConfig.isBackgroundDisplayed(),
             mCardStyleConfig.isBorderDisplayed(),
             mCardStyleConfig.isAmoledDarkMode(),
-            mBinding.editLabel,
             mBinding.alarmCategoryLayout,
             mBinding.chooseRingtone
         );
@@ -2058,32 +1812,6 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         updateFourthGroup();
 
         updateFifthGroup();
-    }
-
-    private void showPauseAlarmNoteDialog() {
-        mShowPauseAlarmNoteDialog = true;
-
-        mActiveDialog = CustomDialog.create(
-            requireContext(),
-            null,
-            AppCompatResources.getDrawable(requireContext(), R.drawable.ic_help),
-            getString(R.string.info),
-            getString(R.string.pause_alarm_info_message),
-            null,
-            getString(android.R.string.ok),
-            null,
-            null,
-            null,
-            getString(R.string.do_not_show_again),
-            (d, w) -> {
-                mPrefs.edit().putBoolean(KEY_PAUSE_ALARM_NOTE_HIDDEN, true).apply();
-                bindPauseAlarm();
-            },
-            (alertDialog -> alertDialog.setOnDismissListener(d -> mShowPauseAlarmNoteDialog = false)),
-            CustomDialog.SoftInputMode.NONE
-        );
-
-        mActiveDialog.show();
     }
 
     private void showDeleteAlarmAfterUseNoteDialog() {
