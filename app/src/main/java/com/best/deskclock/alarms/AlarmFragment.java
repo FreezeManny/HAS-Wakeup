@@ -54,15 +54,12 @@ import android.widget.ImageView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.content.res.AppCompatResources;
-import androidx.appcompat.widget.SearchView;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.os.BundleCompat;
 import androidx.core.view.HapticFeedbackConstantsCompat;
-import androidx.core.view.MenuProvider;
 import androidx.core.widget.TextViewCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
-import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.LifecycleOwner;
 import androidx.loader.app.LoaderManager;
 import androidx.loader.content.Loader;
@@ -81,7 +78,6 @@ import com.best.deskclock.DeskClock;
 import com.best.deskclock.R;
 import com.best.deskclock.base.AppExecutors;
 import com.best.deskclock.base.DeskClockFragment;
-import com.best.deskclock.controller.SearchBarController;
 import com.best.deskclock.data.SettingsDAO;
 import com.best.deskclock.data.Weekdays;
 import com.best.deskclock.databinding.AlarmFragmentBinding;
@@ -105,7 +101,6 @@ import com.best.deskclock.utils.CategoryUtils;
 import com.best.deskclock.utils.LogUtils;
 import com.best.deskclock.utils.RingtoneUtils;
 import com.best.deskclock.utils.SdkUtils;
-import com.best.deskclock.utils.SearchUtils;
 import com.best.deskclock.utils.ThemeUtils;
 import com.best.deskclock.utils.Utils;
 import com.google.android.material.snackbar.Snackbar;
@@ -146,7 +141,6 @@ public final class AlarmFragment extends DeskClockFragment
 
     private String mAlarmFontPath;
     private Typeface mAlarmTypeface;
-    private Drawable mToolbarSearchIcon;
 
     // Updates "Today/Tomorrow" in the UI when midnight passes.
     private final Runnable mMidnightUpdater = new MidnightRunnable();
@@ -291,33 +285,6 @@ public final class AlarmFragment extends DeskClockFragment
         }
     };
 
-    private final SearchBarController mSearch = new SearchBarController(this, new SearchBarController.Callbacks() {
-        @Override
-        public void onSearchExpanded() {
-            updateFab(FAB_AND_BUTTONS_SHRINK_AND_EXPAND);
-            LoaderManager.getInstance(AlarmFragment.this).restartLoader(0, null, AlarmFragment.this);
-            applyToolbarTooltips();
-        }
-
-        @Override
-        public void onSearchCollapsed() {
-            updateFab(FAB_AND_BUTTONS_SHRINK_AND_EXPAND);
-
-            if (mItemAdapter != null) {
-                mItemAdapter.filter("");
-            }
-
-            LoaderManager.getInstance(AlarmFragment.this).restartLoader(0, null, AlarmFragment.this);
-        }
-
-        @Override
-        public void onQueryChanged(@NonNull String query) {
-            if (mItemAdapter != null) {
-                mItemAdapter.filter(query);
-            }
-        }
-    });
-
     /**
      * The public no-arg constructor required by all fragments.
      */
@@ -328,10 +295,6 @@ public final class AlarmFragment extends DeskClockFragment
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
-        mToolbarSearchIcon = SearchUtils.createToolbarSearchIcon(requireContext());
-
-        mSearch.restoreState(savedInstanceState);
 
         mCurrentCategoryId = savedInstanceState != null
             ? savedInstanceState.getLong(SAVE_STATE_CATEGORY_ID, CategoryUtils.DEFAULT_CATEGORY_ID)
@@ -473,28 +436,6 @@ public final class AlarmFragment extends DeskClockFragment
                 refreshUIState();
             }
         });
-
-        requireActivity().addMenuProvider(new MenuProvider() {
-            @Override
-            public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater menuInflater) {
-                mSearch.detach();
-
-                // Do not populate the menu while scrolling between tabs.
-                // This ensures the search icon disappears instantly instead of lingering during the swipe.
-                if (getActivity() instanceof DeskClock deskClock && deskClock.isScrollingTabs()) {
-                    return;
-                }
-
-                MenuItem searchItem = menu.add(0, R.id.menu_alarm_search, 0, R.string.search_alarm_title);
-
-                configureSearchBar(searchItem);
-            }
-
-            @Override
-            public boolean onMenuItemSelected(@NonNull MenuItem menuItem) {
-                return false;
-            }
-        }, getViewLifecycleOwner(), Lifecycle.State.RESUMED);
 
         AlarmItemTouchHelper callback = new AlarmItemTouchHelper(
             requireContext(), this, mBinding.alarmRecyclerView, getFontsConfig(), getScreenConfig(), getHapticsConfig());
@@ -647,25 +588,9 @@ public final class AlarmFragment extends DeskClockFragment
         // when restarting the app.
         mAlarmUpdateHandler.hideUndoBar();
 
-        // Hide side buttons and reset the search bar only if we're leaving the activity (not rotating the screen)
+        // Hide side buttons only if we're leaving the activity (not rotating the screen)
         if (!requireActivity().isChangingConfigurations()) {
             resetFabAndButtonsState();
-
-            if (mSearch.isActive() && !isAlarmBottomSheetShowing()) {
-                mSearch.reset();
-
-                if (mAreSortedByCategory) {
-                    mBinding.alarmCategoryTabsContainer.setVisibility(VISIBLE);
-                }
-
-                if (mItemAdapter != null) {
-                    mItemAdapter.filter("");
-                }
-
-                mCursorLoader = LoaderManager.getInstance(this).restartLoader(0, null, this);
-
-                requireActivity().invalidateOptionsMenu();
-            }
         }
     }
 
@@ -679,8 +604,6 @@ public final class AlarmFragment extends DeskClockFragment
     @Override
     public void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
-
-        mSearch.saveState(outState);
 
         if (mAlarmTimeClickHandler != null && mAlarmTimeClickHandler.getSelectedAlarm() != null) {
             outState.putParcelable(KEY_SELECTED_ALARM, mAlarmTimeClickHandler.getSelectedAlarm());
@@ -697,9 +620,6 @@ public final class AlarmFragment extends DeskClockFragment
         getPrefs().unregisterOnSharedPreferenceChangeListener(mPrefListener);
 
         mAreSettingsChanged = false;
-        mToolbarSearchIcon = null;
-
-        mSearch.release();
 
         mVolumeHandler.removeCallbacks(mVolumeRunnable);
 
@@ -728,10 +648,8 @@ public final class AlarmFragment extends DeskClockFragment
     @NonNull
     @Override
     public Loader<Cursor> onCreateLoader(int id, @Nullable Bundle args) {
-        boolean sortByCategory = !mSearch.isActive() && mAreSortedByCategory;
-
         return Alarm.getAlarmsCursorLoader(
-            requireContext(), mSortingPref, mAreEnabledAlarmsFirst, mAreLockedAlarmsFirst, sortByCategory, mCurrentCategoryId);
+            requireContext(), mSortingPref, mAreEnabledAlarmsFirst, mAreLockedAlarmsFirst, mAreSortedByCategory, mCurrentCategoryId);
     }
 
     @Override
@@ -817,11 +735,6 @@ public final class AlarmFragment extends DeskClockFragment
 
     @Override
     public void onUpdateFab(@NonNull ImageView fab) {
-        if (mSearch.isActive()) {
-            fab.setVisibility(INVISIBLE);
-            return;
-        }
-
         fab.setImageResource(R.drawable.ic_add);
         fab.setContentDescription(getString(R.string.button_alarms));
         fab.setVisibility(VISIBLE);
@@ -834,12 +747,6 @@ public final class AlarmFragment extends DeskClockFragment
     @Override
     public void onUpdateFabButtons(@NonNull ImageView left, @NonNull ImageView right) {
         if (mBinding == null) {
-            return;
-        }
-
-        if (mSearch.isActive()) {
-            left.setVisibility(INVISIBLE);
-            right.setVisibility(INVISIBLE);
             return;
         }
 
@@ -887,10 +794,6 @@ public final class AlarmFragment extends DeskClockFragment
 
     @Override
     public boolean canDrag() {
-        if (mSearch.isActive()) {
-            return false;
-        }
-
         return SORT_ALARM_MANUALLY.equals(mSortingPref);
     }
 
@@ -994,13 +897,13 @@ public final class AlarmFragment extends DeskClockFragment
     private void updateUIStatesAndAnimate(boolean noAlarms, boolean hasActiveAlarms) {
         // Determine the target visibility for the volume banner
         boolean isStreamLow = mIsLowAlarmVolumeWarningEnabled && RingtoneUtils.isAlarmStreamLow(requireContext());
-        boolean shouldShowBanner = hasActiveAlarms && isStreamLow && !mSearch.isActive();
+        boolean shouldShowBanner = hasActiveAlarms && isStreamLow;
         int targetBannerVisibility = shouldShowBanner ? VISIBLE : GONE;
         boolean bannerWillChange = !isAlarmVolumeDialogShowing()
             && mBinding.alarmVolumeWarningBanner.volumeWarningBanner.getVisibility() != targetBannerVisibility;
 
         // Determine the target visibility for the next alarm time text
-        boolean shouldShowNextAlarm = mIsTimeRemainingUntilNextAlarmDisplayed && hasActiveAlarms && !mSearch.isActive();
+        boolean shouldShowNextAlarm = mIsTimeRemainingUntilNextAlarmDisplayed && hasActiveAlarms;
         int targetNextAlarmVisibility = shouldShowNextAlarm ? VISIBLE : GONE;
         boolean nextAlarmWillChange = mBinding.nextAlarmTimeLayout.getVisibility() != targetNextAlarmVisibility;
 
@@ -1012,7 +915,7 @@ public final class AlarmFragment extends DeskClockFragment
         boolean headerWillChange = mBinding.alarmHeader.getVisibility() != targetHeaderVisibility;
 
         // Determine the target visibility for the tabs
-        boolean shouldShowTabs = !mSearch.isActive() && mAreSortedByCategory;
+        boolean shouldShowTabs = mAreSortedByCategory;
         int targetTabsVisibility = shouldShowTabs ? VISIBLE : GONE;
         boolean tabsWillChange = mBinding.alarmCategoryTabsContainer.getVisibility() != targetTabsVisibility
             || mBinding.addCategoryButton.getVisibility() != targetTabsVisibility;
@@ -1146,16 +1049,6 @@ public final class AlarmFragment extends DeskClockFragment
         final Fragment volumeDialog = bottomSheet.getChildFragmentManager().findFragmentByTag(AlarmVolumeDialogFragment.TAG);
 
         return volumeDialog != null && volumeDialog.isAdded();
-    }
-
-    private void configureSearchBar(@NonNull MenuItem searchItem) {
-        final SearchView searchView = SearchUtils.createSearchView(
-            requireContext(), R.string.search_alarm_title, getGeneralTypeface(), getDisplayMetrics()
-        );
-
-        SearchUtils.setupSearchMenuItem(searchItem, mToolbarSearchIcon, searchView);
-
-        mSearch.attach(searchItem, searchView, mBinding.getRoot());
     }
 
     private void setupFragmentResultListeners() {
@@ -1422,7 +1315,7 @@ public final class AlarmFragment extends DeskClockFragment
      * @param items The completely loaded and sorted list of alarms provided by the CursorLoader.
      */
     private void fetchGlobalStateAndUpdateUI(@NonNull List<AlarmItemHolder> items, long updateToken) {
-        final boolean wasSortedByCategory = !mSearch.isActive() && mAreSortedByCategory;
+        final boolean wasSortedByCategory = mAreSortedByCategory;
         final long expectedCategoryId = mCurrentCategoryId;
 
         Context appContext = requireContext().getApplicationContext();
@@ -1498,10 +1391,6 @@ public final class AlarmFragment extends DeskClockFragment
                 }
 
                 mItemAdapter.setItems(items);
-
-                if (mSearch.isActive() && !TextUtils.isEmpty(mSearch.getQuery())) {
-                    mItemAdapter.filter(mSearch.getQuery());
-                }
 
                 if (shouldAnimate) {
                     mShouldAnimateCategoryChange = false;

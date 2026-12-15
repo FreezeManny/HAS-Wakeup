@@ -37,6 +37,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.content.res.AppCompatResources;
 import androidx.appcompat.widget.TooltipCompat;
@@ -62,7 +63,9 @@ import com.best.deskclock.dialogfragment.AlarmDelayPickerDialogFragment;
 import com.best.deskclock.dialogfragment.AlarmMissedRepeatLimitDialogFragment;
 import com.best.deskclock.dialogfragment.AlarmSnoozeDurationDialogFragment;
 import com.best.deskclock.dialogfragment.AlarmVolumeDialogFragment;
+import com.best.deskclock.dialogfragment.DatePickerDialogFragment;
 import com.best.deskclock.dialogfragment.MaterialTimePickerDialogFragment;
+import com.best.deskclock.dialogfragment.SpinnerDatePickerDialogFragment;
 import com.best.deskclock.dialogfragment.SpinnerTimePickerDialogFragment;
 import com.best.deskclock.dialogfragment.VibrationPatternDialogFragment;
 import com.best.deskclock.dialogfragment.VolumeCrescendoDurationDialogFragment;
@@ -96,6 +99,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.color.MaterialColors;
+import com.google.android.material.datepicker.MaterialDatePicker;
 import com.google.android.material.timepicker.MaterialTimePicker;
 
 import java.io.File;
@@ -140,6 +144,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
     private CharSequence mFormat24;
     private boolean mIs24HourFormat;
     private String mMaterialTimePickerStyle;
+    private String mMaterialDatePickerStyle;
     private int mFirstDayOfWeek;
     private boolean mIsNewAlarm;
     private boolean mIsDeleted;
@@ -210,6 +215,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         mFormat24 = ClockUtils.get24ModeFormat(false, false);
 
         mMaterialTimePickerStyle = SettingsDAO.getMaterialTimePickerStyle(mPrefs);
+        mMaterialDatePickerStyle = SettingsDAO.getMaterialDatePickerStyle(mPrefs);
         mFirstDayOfWeek = SettingsDAO.getFirstDayOfWeek(mPrefs);
 
         setupFragmentResultListeners();
@@ -350,6 +356,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         }
 
         restoreMaterialTimePickerListener();
+        restoreMaterialDatePickerListener();
 
         if (mShowSnoozeNoteDialog && (mActiveDialog == null || !mActiveDialog.isShowing())) {
             showSnoozeNoteDialog();
@@ -401,6 +408,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
     private void bindAllAlarmSettings() {
         bindClock();
         bindDaysOfWeekButtons();
+        bindSelectedDate();
         bindCategory();
         bindRingtone();
         bindVibrator();
@@ -458,6 +466,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
                     mAlarm.year = currentCalendar.get(Calendar.YEAR);
                     mAlarm.month = currentCalendar.get(Calendar.MONTH);
                     mAlarm.day = currentCalendar.get(Calendar.DAY_OF_MONTH);
+                    bindSelectedDate();
                 }
 
                 updateSleepDurationText();
@@ -574,11 +583,49 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
                         mAlarm.day = now.get(Calendar.DAY_OF_MONTH);
                     }
 
+                    bindSelectedDate();
                     bindSnoozeDurationNote();
                     break;
                 }
             }
         });
+    }
+
+    private void bindSelectedDate() {
+        int openCalendarText = R.string.add_date_title;
+
+        mBinding.scheduleAlarmLayout.setOnClickListener(v -> DatePickerDialogFragment.show(
+            getChildFragmentManager(),
+            mAlarm,
+            mMaterialDatePickerStyle,
+            mFirstDayOfWeek,
+            mGeneralTypeface,
+            this::applyDate)
+        );
+
+        if (mAlarm.daysOfWeek.isRepeating()) {
+            clearSelectedDate(openCalendarText);
+        } else if (mAlarm.isSpecifiedDate()) {
+            if (mAlarm.isDateInThePast()) {
+                clearSelectedDate(openCalendarText);
+            } else {
+                mBinding.scheduleAlarm.setText(AlarmUtils.formatAlarmDate(requireContext(), mAlarm));
+
+                mBinding.cancelScheduledAlarm.setOnClickListener(v -> {
+                    Calendar now = Calendar.getInstance(mAlarm.getTimeZone());
+                    mAlarm.year = now.get(Calendar.YEAR);
+                    mAlarm.month = now.get(Calendar.MONTH);
+                    mAlarm.day = now.get(Calendar.DAY_OF_MONTH);
+
+                    bindSelectedDate();
+                });
+                mBinding.cancelScheduledAlarm.setVisibility(VISIBLE);
+            }
+        } else {
+            clearSelectedDate(openCalendarText);
+        }
+
+        mBinding.scheduleAlarmLayout.setVisibility(VISIBLE);
     }
 
     private void bindCategory() {
@@ -1033,6 +1080,15 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
                 mAlarm.alarmVolume = bundle.getInt(AlarmVolumeDialogFragment.RESULT_VOLUME_VALUE);
                 bindAlarmVolume();
             });
+
+        childFragmentManager.setFragmentResultListener(SpinnerDatePickerDialogFragment.REQUEST_KEY, this,
+            (requestKey, bundle) -> {
+                int year = bundle.getInt(SpinnerDatePickerDialogFragment.BUNDLE_KEY_YEAR);
+                int month = bundle.getInt(SpinnerDatePickerDialogFragment.BUNDLE_KEY_MONTH);
+                int day = bundle.getInt(SpinnerDatePickerDialogFragment.BUNDLE_KEY_DAY);
+
+                applyDate(year, month, day);
+            });
     }
 
     /**
@@ -1053,6 +1109,28 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
                 result.putInt(MaterialTimePickerDialogFragment.BUNDLE_KEY_MINUTES, materialTimePicker.getMinute());
 
                 getChildFragmentManager().setFragmentResult(MaterialTimePickerDialogFragment.REQUEST_KEY, result);
+            });
+        }
+    }
+
+    private void restoreMaterialDatePickerListener() {
+        Fragment fragment = getChildFragmentManager().findFragmentByTag(DatePickerDialogFragment.TAG_DATE_PICKER);
+
+        if (fragment instanceof MaterialDatePicker) {
+            @SuppressWarnings("unchecked")
+            MaterialDatePicker<Long> materialDatePicker = (MaterialDatePicker<Long>) fragment;
+
+            materialDatePicker.clearOnPositiveButtonClickListeners();
+
+            materialDatePicker.addOnPositiveButtonClickListener(selection -> {
+                Calendar calendar = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
+                calendar.setTimeInMillis(selection);
+
+                applyDate(
+                    calendar.get(Calendar.YEAR),
+                    calendar.get(Calendar.MONTH),
+                    calendar.get(Calendar.DAY_OF_MONTH)
+                );
             });
         }
     }
@@ -1093,6 +1171,8 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
             mAlarm.year = currentCalendar.get(Calendar.YEAR);
             mAlarm.month = currentCalendar.get(Calendar.MONTH);
             mAlarm.day = currentCalendar.get(Calendar.DAY_OF_MONTH);
+
+            bindSelectedDate();
         }
 
         if (isFromDelay) {
@@ -1100,6 +1180,25 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         }
 
         bindClock();
+    }
+
+    private void applyDate(int year, int month, int day) {
+        if (mAlarm.daysOfWeek.isRepeating()) {
+            mAlarm.daysOfWeek = Weekdays.NONE;
+        }
+
+        mAlarm.year = year;
+        mAlarm.month = month;
+        mAlarm.day = day;
+
+        bindSelectedDate();
+        bindDaysOfWeekButtons();
+        bindSnoozeDurationNote();
+    }
+
+    private void clearSelectedDate(@StringRes int text) {
+        mBinding.cancelScheduledAlarm.setVisibility(GONE);
+        mBinding.scheduleAlarm.setText(getString(text));
     }
 
     private void updateDaysOfWeekButtonVisuals(@NonNull MaterialButton dayButton, boolean isSelected) {
@@ -1363,6 +1462,15 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
     }
 
     private void updateAllGroupBackgrounds() {
+        ThemeUtils.applyExpressiveBackgroundsToGroup(
+            requireContext(),
+            mDisplayMetrics,
+            mCardStyleConfig.isBackgroundDisplayed(),
+            mCardStyleConfig.isBorderDisplayed(),
+            mCardStyleConfig.isAmoledDarkMode(),
+            mBinding.scheduleAlarmLayout
+        );
+
         ThemeUtils.applyExpressiveBackgroundsToGroup(
             requireContext(),
             mDisplayMetrics,

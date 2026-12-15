@@ -122,6 +122,8 @@
     <string name="button_alarms_with_delay">Add alarm with delay</string>
     <!-- Label title in the alarm editing panel to schedule alarm -->
     <string name="schedule_alarm_title">Schedule alarm</string>
+    <!-- Label title in the sleep schedule editing panel to pick a specific date -->
+    <string name="add_date_title">Add date</string>
     <!-- Label title in the alarm editing panel to pause alarm -->
     <string name="pause_alarm_title">Pause alarm</string>
     <!-- Label title in the alarm editing panel when the pause is set -->
