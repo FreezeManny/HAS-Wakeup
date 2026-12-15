@@ -315,6 +315,8 @@
     <string name="fix_alarm_volume">Fix</string>
     <!-- Text to display when do-not-disturb is blocking alarms. [CHAR LIMIT=60] -->
     <string name="alarms_blocked_by_dnd">Device is set to total silence</string>
+    <!-- Text of dialog box to edit minutes to the alarm snooze duration. -->
+    <string name="alarm_snooze_minutes_warning_box_text">Enter a value from 1 to 120 minutes</string>
     <!-- Text of dialog box to edit days to the alarm snooze duration. -->
     <string name="alarm_days_warning_box_text">Enter a value from 0 to 31 days</string>
     <!-- Text of dialog box to edit hours to set a new duration to an existing timer. -->
