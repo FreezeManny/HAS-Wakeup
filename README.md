@@ -7,6 +7,7 @@ It combines modern design, powerful features, and transparency — giving you fu
 
 - [Download](#-download)
 - [Features](#-features)
+- [Development](#-development)
 - [Common Issues](#-common-issues)
 - [Contributing](#-contributing)
 - [License](#-license)
@@ -67,6 +68,41 @@ It combines modern design, powerful features, and transparency — giving you fu
 > Some extra features may not work on certain devices:
 > - **Direct Boot support**: see the discussion [here](https://github.com/BlackyHawky/Clock/issues/396).
 > - **Power‑off alarm on Snapdragon devices**: may fail even if the _"com.qualcomm.qti.poweroffalarm"_ system app is present. See the discussion [here](https://github.com/BlackyHawky/Clock/issues/88).
+
+# 🛠️ Development
+
+This repository includes an Android [devcontainer](.devcontainer/devcontainer.json) with JDK 21, the Android SDK, `adb`, and persistent volumes for `.android` keys/keystore, Gradle cache, and general cache.
+
+### 1. Start and enter the devcontainer
+```bash
+devcontainer up --workspace-folder .
+devcontainer exec --workspace-folder . bash
+```
+
+### 2. Build, install & launch on a connected Android phone (USB)
+Make sure **USB debugging** is enabled on your phone and plugged in via USB. Inside the container:
+```bash
+adb devices
+./gradlew installDebug
+adb shell am start -n com.best.deskclock.debug/com.best.deskclock.DeskClock
+```
+
+### 3. View live app logs
+```bash
+adb logcat --pid=$(adb shell pidof -s com.best.deskclock.debug)
+```
+
+### Troubleshooting ADB in the container
+- **Host `adb` conflict:** only one `adb` server can own a USB device at a time. If `adb devices` is empty inside the container, stop the host server first:
+  ```bash
+  adb kill-server   # run on host
+  ```
+- **Wireless debugging (no USB cable):** enable *Settings → Developer options → Wireless debugging* on the phone, then inside the container run:
+  ```bash
+  adb pair <phone-ip>:<pair-port>        # one-time pairing with the 6-digit code
+  adb connect <phone-ip>:<connect-port>
+  ```
+  After connecting, `./gradlew installDebug` installs over Wi-Fi as usual.
 
 # 🐞 Common Issues
 
