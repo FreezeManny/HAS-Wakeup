@@ -152,6 +152,22 @@
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintTop_toBottomOf="@+id/sleep_duration_text" />
 
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/schedule_conflict_hint"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="18dp"
+                    android:layout_marginTop="6dp"
+                    android:gravity="center"
+                    android:textSize="13sp"
+                    android:textColor="?attr/colorTertiary"
+                    android:visibility="gone"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toBottomOf="@+id/repeat_days_group"
+                    tools:text="Overrides your recurring schedule for this date"
+                    tools:visibility="visible" />
+
                 <LinearLayout
                     android:id="@+id/schedule_alarm_layout"
                     android:layout_width="0dp"
@@ -161,7 +177,7 @@
                     android:minHeight="48dp"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/repeat_days_group">
+                    app:layout_constraintTop_toBottomOf="@+id/schedule_conflict_hint">
 
                     <com.google.android.material.textview.MaterialTextView
                         android:id="@+id/schedule_alarm"

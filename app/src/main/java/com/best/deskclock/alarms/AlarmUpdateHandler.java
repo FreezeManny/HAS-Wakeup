@@ -24,15 +24,18 @@ import com.best.deskclock.data.SettingsDAO;
 import com.best.deskclock.events.Events;
 import com.best.deskclock.provider.Alarm;
 import com.best.deskclock.provider.AlarmInstance;
+import com.best.deskclock.uicomponents.toast.CustomToast;
 import com.best.deskclock.uicomponents.toast.SnackbarManager;
 import com.best.deskclock.utils.AlarmUtils;
 import com.best.deskclock.utils.FileUtils;
 import com.best.deskclock.utils.LogUtils;
+import com.best.deskclock.utils.ThemeUtils;
 import com.best.deskclock.utils.Utils;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.util.Calendar;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
@@ -79,9 +82,18 @@ public final class AlarmUpdateHandler {
      *                 with its generated database ID. Can be null.
      */
     public void asyncAddAlarm(@Nullable Alarm alarm, boolean showSnackbar, @Nullable OnAlarmSavedListener listener) {
+        asyncAddAlarm(alarm, showSnackbar, true, listener);
+    }
+
+    /**
+     * Adds a new alarm on the background, optionally reconciling single-wakeup-per-day conflicts.
+     */
+    public void asyncAddAlarm(@Nullable Alarm alarm, boolean showSnackbar, boolean reconcileConflicts,
+                              @Nullable OnAlarmSavedListener listener) {
         AppExecutors.getDiskIO().execute(() -> {
             AlarmInstance instance = null;
             Alarm newAlarm = null;
+            SleepScheduleConflictResolver.ReconcileResult reconcileResult = null;
 
             if (alarm != null) {
                 Events.sendAlarmEvent(R.string.action_create, R.string.label_deskclock);
@@ -95,19 +107,25 @@ public final class AlarmUpdateHandler {
                     mScrollHandler.setSmoothScrollStableId(newAlarm.id);
                 }
 
-                // Create and add instance to db
-                if (newAlarm.enabled) {
+                // Create and add instance to db (skipped for unsaved editor drafts until save)
+                if (newAlarm.enabled && reconcileConflicts) {
                     instance = setupAlarmInstance(newAlarm);
+                    reconcileResult = SleepScheduleConflictResolver.reconcile(mAppContext, mPrefs, newAlarm);
                 }
             }
 
             final AlarmInstance finalInstance = instance;
             final Alarm finalNewAlarm = newAlarm;
+            final SleepScheduleConflictResolver.ReconcileResult finalReconcile = reconcileResult;
 
             AppExecutors.getMainThread().post(() -> {
                 if (showSnackbar && finalInstance != null && mSnackbarAnchor != null) {
                     LogUtils.v("Alarm created: " + finalInstance);
                     AlarmUtils.popAlarmSetSnackbar(mSnackbarAnchor, mFont, finalInstance.getAlarmTime().getTimeInMillis());
+                }
+
+                if (finalReconcile != null && finalReconcile.disabledCount > 0) {
+                    showConflictDisabledToast();
                 }
 
                 if (listener != null && finalNewAlarm != null) {
@@ -191,6 +209,8 @@ public final class AlarmUpdateHandler {
             AlarmStateManager.deleteAllInstances(mAppContext, mPrefs, alarm.id);
 
             final AlarmInstance finalInstance = alarm.enabled ? setupAlarmInstance(alarm) : null;
+            final SleepScheduleConflictResolver.ReconcileResult reconcileResult =
+                SleepScheduleConflictResolver.reconcile(mAppContext, mPrefs, alarm);
             Long tempTime = null;
 
             if (popToast && finalInstance != null) {
@@ -208,10 +228,15 @@ public final class AlarmUpdateHandler {
 
             final Long timeToDisplay = tempTime;
 
-            if (timeToDisplay != null && mSnackbarAnchor != null) {
-                AppExecutors.getMainThread().post(() ->
-                    AlarmUtils.popAlarmSetSnackbar(mSnackbarAnchor, mFont, timeToDisplay)
-                );
+            if ((timeToDisplay != null && mSnackbarAnchor != null) || reconcileResult.disabledCount > 0) {
+                AppExecutors.getMainThread().post(() -> {
+                    if (timeToDisplay != null && mSnackbarAnchor != null) {
+                        AlarmUtils.popAlarmSetSnackbar(mSnackbarAnchor, mFont, timeToDisplay);
+                    }
+                    if (reconcileResult.disabledCount > 0) {
+                        showConflictDisabledToast();
+                    }
+                });
             }
 
         });
@@ -231,6 +256,10 @@ public final class AlarmUpdateHandler {
             }
             AlarmStateManager.deleteAllInstances(mAppContext, mPrefs, alarm.id);
             final boolean deleted = Alarm.deleteAlarm(mAppContext.getContentResolver(), alarm.id);
+            if (deleted) {
+                // Re-sync repeating schedules in case the deleted schedule was a specific-date override.
+                SleepScheduleConflictResolver.reconcile(mAppContext, mPrefs, null);
+            }
 
             AppExecutors.getMainThread().post(() -> {
                 if (deleted) {
@@ -401,10 +430,24 @@ public final class AlarmUpdateHandler {
         SnackbarManager.show(snackbar, mFont);
     }
 
+    private void showConflictDisabledToast() {
+        int accentStyle = ThemeUtils.getAccentStyle(
+            mAppContext,
+            SettingsDAO.isAutoNightAccentColorEnabled(mPrefs),
+            SettingsDAO.getAccentColor(mPrefs),
+            SettingsDAO.getNightAccentColor(mPrefs)
+        );
+        CustomToast.show(mAppContext, accentStyle, mFont, R.string.schedule_conflict_disabled_toast);
+    }
+
     @NonNull
     private AlarmInstance setupAlarmInstance(@NonNull Alarm alarm) {
         final ContentResolver cr = mAppContext.getContentResolver();
-        AlarmInstance newInstance = alarm.createInstanceAfter(Calendar.getInstance(alarm.getTimeZone()));
+        final Calendar now = Calendar.getInstance(alarm.getTimeZone());
+        final Set<Integer> overriddenDates = alarm.daysOfWeek.isRepeating()
+            ? SleepScheduleConflictResolver.queryOverriddenDateKeys(cr, now)
+            : java.util.Collections.emptySet();
+        AlarmInstance newInstance = alarm.createInstanceAfter(now, overriddenDates);
         newInstance.addInstance(cr);
         // Register instance to state manager
         AlarmStateManager.registerInstance(mAppContext, mPrefs, newInstance, true);

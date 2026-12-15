@@ -124,6 +124,11 @@
     <string name="schedule_alarm_title">Schedule alarm</string>
     <!-- Label title in the sleep schedule editing panel to pick a specific date -->
     <string name="add_date_title">Add date</string>
+    <!-- Conflict hints shown in the sleep schedule editor -->
+    <string name="schedule_conflict_repeating_hint">Turns off another active schedule on overlapping day(s)</string>
+    <string name="schedule_conflict_date_override_hint">Overrides your recurring schedule for this date</string>
+    <string name="schedule_conflict_date_replace_hint">Turns off another active schedule on this date</string>
+    <string name="schedule_conflict_disabled_toast">Conflicting sleep schedule turned off</string>
     <!-- Label title in the alarm editing panel to pause alarm -->
     <string name="pause_alarm_title">Pause alarm</string>
     <!-- Label title in the alarm editing panel when the pause is set -->
