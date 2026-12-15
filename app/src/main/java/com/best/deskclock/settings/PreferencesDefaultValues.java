@@ -154,14 +154,10 @@ public class PreferencesDefaultValues {
         VISIBLE_VIBRATION_PATTERN,
         VISIBLE_ALARM_FLASH,
         VISIBLE_DISABLE_DND,
-        VISIBLE_AUTO_SILENCE,
         VISIBLE_SNOOZE_DURATION,
         VISIBLE_MISSED_ALARM_REPEAT_LIMIT,
-        VISIBLE_MATH_HARDNESS_LEVEL,
         VISIBLE_CRESCENDO_DURATION,
         VISIBLE_VOLUME,
-        VISIBLE_TASK,
-        VISIBLE_BACKGROUND_IMAGE,
         VISIBLE_LOCK
     );
     public static final String VISIBLE_SYNC_ALARM_ICON = "sync_alarm_icon";

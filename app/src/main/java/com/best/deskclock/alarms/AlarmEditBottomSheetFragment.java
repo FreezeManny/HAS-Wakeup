@@ -9,7 +9,6 @@ import static androidx.core.util.TypedValueCompat.dpToPx;
 import static com.best.deskclock.DeskClockApplication.getDefaultSharedPreferences;
 import static com.best.deskclock.settings.PreferencesDefaultValues.*;
 import static com.best.deskclock.settings.PreferencesKeys.FILE_SPECIFIC_ALARM_BACKGROUND;
-import static com.best.deskclock.settings.PreferencesKeys.KEY_AUTO_SILENCE_NOTE_HIDDEN;
 import static com.best.deskclock.settings.PreferencesKeys.KEY_SNOOZE_WARNING_HIDDEN;
 
 import android.app.Dialog;
@@ -60,13 +59,9 @@ import com.best.deskclock.databinding.AlarmEditBottomSheetBinding;
 import com.best.deskclock.databinding.DeskClockBinding;
 import com.best.deskclock.dialogfragment.CategorySelectionDialogFragment;
 import com.best.deskclock.dialogfragment.AlarmDelayPickerDialogFragment;
-import com.best.deskclock.dialogfragment.AlarmMathHardnessLevelDialogFragment;
 import com.best.deskclock.dialogfragment.AlarmMissedRepeatLimitDialogFragment;
 import com.best.deskclock.dialogfragment.AlarmSnoozeDurationDialogFragment;
-import com.best.deskclock.dialogfragment.AlarmTaskDialogFragment;
 import com.best.deskclock.dialogfragment.AlarmVolumeDialogFragment;
-import com.best.deskclock.dialogfragment.AutoSilenceDurationDialogFragment;
-import com.best.deskclock.dialogfragment.BlurIntensityDialogFragment;
 import com.best.deskclock.dialogfragment.MaterialTimePickerDialogFragment;
 import com.best.deskclock.dialogfragment.SpinnerTimePickerDialogFragment;
 import com.best.deskclock.dialogfragment.VibrationPatternDialogFragment;
@@ -120,9 +115,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
     public static final String SCROLL_TO_ALARM_ID = "scroll_to_alarm_id";
     public static final String REQUEST_KEY = "alarm_saved";
 
-    private static final String KEY_SHOW_AUTO_SILENCE_NOTE_DIALOG = "show_auto_silence_note_dialog";
     private static final String KEY_SHOW_SNOOZE_NOTE_DIALOG = "show_snooze_note_dialog";
-    private static final String KEY_AUTO_SILENCE_DURATION = "auto_silence_duration";
     private static final String KEY_EDITING_BEDTIME = "editing_bedtime";
 
     private AlarmEditBottomSheetBinding mBinding;
@@ -152,9 +145,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
     private boolean mIsDeleted;
 
     private AlertDialog mActiveDialog = null;
-    private boolean mShowAutoSilenceNoteDialog = false;
     private boolean mShowSnoozeNoteDialog = false;
-    private String mAutoSilenceDuration = null;
 
     @NonNull
     public static AlarmEditBottomSheetFragment newInstance(@NonNull Alarm alarm, long alarmId, boolean isNewAlarm) {
@@ -185,60 +176,6 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
             }
         }
     );
-
-    private final ActivityResultLauncher<Intent> mImagePickerLauncher =
-        registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
-            if (result.getResultCode() != RESULT_OK) {
-                return;
-            }
-
-            Intent intent = result.getData();
-            final Uri sourceUri = intent == null ? null : intent.getData();
-            if (sourceUri == null) {
-                return;
-            }
-
-            final Context appContext = requireContext().getApplicationContext();
-
-            // Take persistent permission
-            appContext.getContentResolver().takePersistableUriPermission(sourceUri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
-
-            String safeTitle = FileUtils.toSafeFileName(
-                FILE_SPECIFIC_ALARM_BACKGROUND + "_" + mAlarm.id + "_" + Utils.currentTimeMillis()
-            );
-            String oldImagePath = mAlarm.backgroundImage;
-
-            AppExecutors.getBackgroundPool().execute(() -> {
-                // Delete the old image if it exists
-                FileUtils.clearFile(oldImagePath);
-
-                // Copy the new image to the device's protected storage
-                Uri copiedUri = FileUtils.copyFileToDeviceProtectedStorage(appContext, sourceUri, safeTitle);
-
-                // Save the new path
-                if (copiedUri != null) {
-                    mAlarm.backgroundImage = copiedUri.getPath();
-                }
-
-                AppExecutors.getMainThread().post(() -> {
-                    if (copiedUri != null) {
-                        CustomToast.show(appContext, mAccentStyle, mGeneralTypeface, R.string.background_image_toast_message_selected);
-                    } else {
-                        CustomToast.show(appContext, mAccentStyle, mGeneralTypeface, R.string.image_message_error);
-                    }
-
-                    if (!isAdded() || mBinding == null) {
-                        return;
-                    }
-
-                    if (copiedUri != null) {
-                        bindAlarmBackgroundImage();
-                        bindBlurIntensity();
-                        updateFourthGroup();
-                    }
-                });
-            });
-        });
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -306,8 +243,6 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
             outState.putParcelable(ARG_ALARM, mAlarm);
         }
 
-        outState.putBoolean(KEY_SHOW_AUTO_SILENCE_NOTE_DIALOG, mShowAutoSilenceNoteDialog);
-        outState.putString(KEY_AUTO_SILENCE_DURATION, mAutoSilenceDuration);
         outState.putBoolean(KEY_SHOW_SNOOZE_NOTE_DIALOG, mShowSnoozeNoteDialog);
         outState.putBoolean(KEY_EDITING_BEDTIME, mEditingBedtime);
     }
@@ -354,8 +289,6 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         bindCustomDragHandleTooltip();
 
         if (savedInstanceState != null) {
-            mShowAutoSilenceNoteDialog = savedInstanceState.getBoolean(KEY_SHOW_AUTO_SILENCE_NOTE_DIALOG);
-            mAutoSilenceDuration = savedInstanceState.getString(KEY_AUTO_SILENCE_DURATION);
             mShowSnoozeNoteDialog = savedInstanceState.getBoolean(KEY_SHOW_SNOOZE_NOTE_DIALOG);
             mEditingBedtime = savedInstanceState.getBoolean(KEY_EDITING_BEDTIME, false);
         }
@@ -418,9 +351,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
 
         restoreMaterialTimePickerListener();
 
-        if (mShowAutoSilenceNoteDialog && (mActiveDialog == null || !mActiveDialog.isShowing())) {
-            showAutoSilenceNoteDialog(mAutoSilenceDuration);
-        } else if (mShowSnoozeNoteDialog && (mActiveDialog == null || !mActiveDialog.isShowing())) {
+        if (mShowSnoozeNoteDialog && (mActiveDialog == null || !mActiveDialog.isShowing())) {
             showSnoozeNoteDialog();
         }
     }
@@ -476,17 +407,12 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         bindVibrationPattern();
         bindFlash();
         bindDisableDND();
-        bindAutoSilenceValue();
         bindSnoozeDurationValue();
         bindSnoozeDurationNote();
         bindMissedAlarmRepeatLimit();
-        bindAlarmHardnessLevel();
         bindCrescendoDuration();
         bindAlarmVolume();
-        bindAlarmTask();
         bindThirdGroupSpace();
-        bindAlarmBackgroundImage();
-        bindBlurIntensity();
         bindLockAlarm();
         bindDeleteButton();
         bindDuplicateButton();
@@ -823,64 +749,6 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         mBinding.dndOnOff.setVisibility(VISIBLE);
     }
 
-    private void bindAutoSilenceValue() {
-        if (!SettingsDAO.getAlarmFeaturesToDisplay(mPrefs).contains(VISIBLE_AUTO_SILENCE)) {
-            mBinding.autoSilenceDurationLayout.setVisibility(GONE);
-            mBinding.autoSilenceDurationLayout.setOnClickListener(null);
-            mBinding.autoSilenceNote.setOnClickListener(null);
-            mBinding.autoSilenceNote.setOnLongClickListener(null);
-            return;
-        }
-
-        int autoSilenceDuration = mAlarm.autoSilenceDuration;
-        boolean hasMathMission = !mAlarm.mathHardnessLevel.equals(DEFAULT_MATH_HARDNESS_LEVEL);
-
-        mBinding.autoSilenceDurationLayout.setEnabled(!hasMathMission);
-        mBinding.autoSilenceDurationTitle.setEnabled(!hasMathMission);
-        mBinding.autoSilenceDurationValue.setEnabled(!hasMathMission);
-
-        boolean isNoteHidden = mPrefs.getBoolean(KEY_AUTO_SILENCE_NOTE_HIDDEN, false);
-        boolean showNoteIcon = hasMathMission && !isNoteHidden;
-
-        mBinding.autoSilenceDurationValue.setVisibility(showNoteIcon ? GONE : VISIBLE);
-        mBinding.autoSilenceNote.setVisibility(showNoteIcon ? VISIBLE : GONE);
-
-        if (hasMathMission) {
-            String noteText;
-
-            if (autoSilenceDuration == TIMEOUT_NEVER) {
-                noteText = getString(R.string.label_never);
-            } else {
-                int m = Math.max(Math.max(autoSilenceDuration, 0), DEFAULT_AUTO_SILENCE_DURATION) / 60;
-                noteText = getResources().getQuantityString(R.plurals.minutes_short, m, m);
-            }
-
-            mBinding.autoSilenceNote.setOnClickListener(showNoteIcon ? v -> showAutoSilenceNoteDialog(noteText) : null);
-            mBinding.autoSilenceNote.setOnLongClickListener(showNoteIcon ? this::showInfoTooltip : null);
-
-            if (!showNoteIcon) {
-                mBinding.autoSilenceDurationValue.setText(noteText);
-            }
-
-            mBinding.autoSilenceDurationLayout.setOnClickListener(null);
-        } else {
-            mBinding.autoSilenceDurationValue.setText(Utils.formatAutoSilenceDurationText(requireContext(), autoSilenceDuration));
-            mBinding.autoSilenceNote.setOnClickListener(null);
-            mBinding.autoSilenceNote.setOnLongClickListener(null);
-
-            mBinding.autoSilenceDurationLayout.setOnClickListener(v -> {
-                Events.sendAlarmEvent(R.string.action_set_auto_silence_duration, R.string.label_deskclock);
-
-                final AutoSilenceDurationDialogFragment fragment =
-                    AutoSilenceDurationDialogFragment.newInstance(mAlarm.autoSilenceDuration);
-
-                AutoSilenceDurationDialogFragment.show(getChildFragmentManager(), fragment);
-            });
-        }
-
-        mBinding.autoSilenceDurationLayout.setVisibility(VISIBLE);
-    }
-
     private void bindSnoozeDurationValue() {
         if (!SettingsDAO.getAlarmFeaturesToDisplay(mPrefs).contains(VISIBLE_SNOOZE_DURATION)) {
             mBinding.snoozeDurationLayout.setVisibility(GONE);
@@ -956,32 +824,6 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         mBinding.missedAlarmRepeatLimitLayout.setVisibility(VISIBLE);
     }
 
-    private void bindAlarmHardnessLevel() {
-        if (!SettingsDAO.getAlarmFeaturesToDisplay(mPrefs).contains(VISIBLE_MATH_HARDNESS_LEVEL)) {
-            mBinding.mathHardnessLevelLayout.setVisibility(GONE);
-            mBinding.mathHardnessLevelLayout.setOnClickListener(null);
-            return;
-        }
-
-        String mathHardnessLevelText = mAlarm.mathHardnessLevel;
-        switch (mathHardnessLevelText) {
-            case MATH_HARDNESS_LEVEL_EASY -> mBinding.mathHardnessLevelValue.setText(getString(R.string.math_hardness_level_easy));
-            case MATH_HARDNESS_LEVEL_NORMAL -> mBinding.mathHardnessLevelValue.setText(getString(R.string.math_hardness_level_normal));
-            case MATH_HARDNESS_LEVEL_HARD -> mBinding.mathHardnessLevelValue.setText(getString(R.string.math_hardness_level_hard));
-            default -> mBinding.mathHardnessLevelValue.setText(getString(R.string.label_off));
-        }
-
-        mBinding.mathHardnessLevelLayout.setOnClickListener(v -> {
-            Events.sendAlarmEvent(R.string.action_set_math_hardness_level, R.string.label_deskclock);
-
-            final AlarmMathHardnessLevelDialogFragment fragment =
-                AlarmMathHardnessLevelDialogFragment.newInstance(mAlarm.mathHardnessLevel);
-            AlarmMathHardnessLevelDialogFragment.show(getChildFragmentManager(), fragment);
-        });
-
-        mBinding.mathHardnessLevelLayout.setVisibility(VISIBLE);
-    }
-
     private void bindCrescendoDuration() {
         if (!SettingsDAO.getAlarmFeaturesToDisplay(mPrefs).contains(VISIBLE_CRESCENDO_DURATION)) {
             mBinding.crescendoDurationLayout.setVisibility(GONE);
@@ -1038,121 +880,15 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         mBinding.alarmVolumeLayout.setVisibility(VISIBLE);
     }
 
-    private void bindAlarmTask() {
-        if (!SettingsDAO.getAlarmFeaturesToDisplay(mPrefs).contains(VISIBLE_TASK)) {
-            mBinding.taskLayout.setVisibility(GONE);
-            mBinding.taskLayout.setOnClickListener(null);
-            return;
-        }
-
-        if (!TextUtils.isEmpty(mAlarm.taskName)) {
-            mBinding.taskValue.setText(mAlarm.taskName);
-        } else if (!TextUtils.isEmpty(mAlarm.taskUrl)) {
-            mBinding.taskValue.setText(mAlarm.taskUrl);
-        } else {
-            mBinding.taskValue.setText(R.string.label_off);
-        }
-
-        mBinding.taskLayout.setOnClickListener(v -> {
-            Events.sendAlarmEvent(R.string.action_set_alarm_task, R.string.label_deskclock);
-
-            final AlarmTaskDialogFragment fragment = AlarmTaskDialogFragment.newInstance(mAlarm.taskName, mAlarm.taskUrl);
-            AlarmTaskDialogFragment.show(getChildFragmentManager(), fragment);
-        });
-
-        mBinding.taskLayout.setVisibility(VISIBLE);
-    }
-
     private void bindThirdGroupSpace() {
-        if (mBinding.autoSilenceDurationLayout.getVisibility() == VISIBLE
-            || mBinding.snoozeDurationLayout.getVisibility() == VISIBLE
+        if (mBinding.snoozeDurationLayout.getVisibility() == VISIBLE
             || mBinding.missedAlarmRepeatLimitLayout.getVisibility() == VISIBLE
-            || mBinding.mathHardnessLevelLayout.getVisibility() == VISIBLE
             || mBinding.crescendoDurationLayout.getVisibility() == VISIBLE
-            || mBinding.alarmVolumeLayout.getVisibility() == VISIBLE
-            || mBinding.taskLayout.getVisibility() == VISIBLE) {
+            || mBinding.alarmVolumeLayout.getVisibility() == VISIBLE) {
             mBinding.thirdGroupSpace.setVisibility(VISIBLE);
         } else {
             mBinding.thirdGroupSpace.setVisibility(GONE);
         }
-    }
-
-    private void bindAlarmBackgroundImage() {
-        if (!SettingsDAO.getAlarmFeaturesToDisplay(mPrefs).contains(VISIBLE_BACKGROUND_IMAGE)) {
-            mBinding.alarmBackgroundImageLayout.setVisibility(GONE);
-            mBinding.alarmBackgroundImageLayout.setOnClickListener(null);
-            mBinding.alarmBackgroundImageButton.setOnClickListener(null);
-            return;
-        }
-
-        mBinding.alarmBackgroundImageLayout.setOnClickListener(v -> {
-            Events.sendAlarmEvent(R.string.action_set_background_image, R.string.label_deskclock);
-            FileUtils.selectFile(mImagePickerLauncher, false);
-        });
-
-        mBinding.alarmBackgroundImageLayout.setVisibility(VISIBLE);
-
-        if (TextUtils.isEmpty(mAlarm.backgroundImage)) {
-            mBinding.alarmBackgroundImageButton.setVisibility(GONE);
-            mBinding.alarmBackgroundImageButton.setOnClickListener(null);
-        } else {
-            mBinding.alarmBackgroundImageButton.setOnClickListener(v -> {
-                Utils.performHapticFeedback(v, mIsVibrationEnabled, HapticFeedbackConstantsCompat.VIRTUAL_KEY);
-
-                final Context appContext = requireContext().getApplicationContext();
-                final int style = mAccentStyle;
-                final Typeface font = mGeneralTypeface;
-
-                FileUtils.deleteCustomFile(appContext, style, font, mAlarm.backgroundImage, false);
-                mAlarm.backgroundImage = DEFAULT_ALARM_BACKGROUND_IMAGE;
-                bindAlarmBackgroundImage();
-                bindBlurIntensity();
-                updateFourthGroup();
-            });
-
-            mBinding.alarmBackgroundImageButton.setVisibility(VISIBLE);
-        }
-    }
-
-    private void bindBlurIntensity() {
-        final boolean hasGlobalImage = !TextUtils.isEmpty(SettingsDAO.getAlarmBackgroundImage(mPrefs));
-        final boolean hasSpecificImage = !TextUtils.isEmpty(mAlarm.backgroundImage);
-
-        if (SdkUtils.isBeforeAndroid12()
-            || !SettingsDAO.getAlarmFeaturesToDisplay(mPrefs).contains(VISIBLE_BACKGROUND_IMAGE)
-            || (!hasGlobalImage && !hasSpecificImage)) {
-            mBinding.alarmBlurIntensityLayout.setVisibility(GONE);
-            mBinding.alarmBlurIntensityLayout.setOnClickListener(null);
-            return;
-        }
-
-        int blurIntensity = mAlarm.blurIntensity;
-
-        if (blurIntensity == DEFAULT_BLUR_INTENSITY) {
-            mBinding.alarmBlurIntensityValue.setText(R.string.label_none);
-        } else {
-            mBinding.alarmBlurIntensityValue.setText(String.valueOf(blurIntensity));
-        }
-
-        Drawable icon = AppCompatResources.getDrawable(requireContext(), blurIntensity == DEFAULT_BLUR_INTENSITY
-            ? R.drawable.ic_blur_off
-            : blurIntensity < 50
-              ? R.drawable.ic_blur_decrease
-              : R.drawable.ic_blur_increase
-        );
-
-        if (icon != null) {
-            mBinding.alarmBlurIntensityTitle.setCompoundDrawablesRelativeWithIntrinsicBounds(icon, null, null, null);
-        }
-
-        mBinding.alarmBlurIntensityLayout.setOnClickListener(v -> {
-            Events.sendAlarmEvent(R.string.action_set_blur_intensity, R.string.label_deskclock);
-
-            final BlurIntensityDialogFragment fragment = BlurIntensityDialogFragment.newInstance(mAlarm.blurIntensity);
-            BlurIntensityDialogFragment.show(getChildFragmentManager(), fragment);
-        });
-
-        mBinding.alarmBlurIntensityLayout.setVisibility(VISIBLE);
     }
 
     private void bindLockAlarm() {
@@ -1271,14 +1007,6 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
                 }
             });
 
-        childFragmentManager.setFragmentResultListener(AutoSilenceDurationDialogFragment.REQUEST_KEY, this,
-            (requestKey, bundle) -> {
-                mAlarm.autoSilenceDuration = bundle.getInt(AutoSilenceDurationDialogFragment.AUTO_SILENCE_DURATION_VALUE);
-                bindAutoSilenceValue();
-                bindMissedAlarmRepeatLimit();
-                updateThirdGroup();
-            });
-
         childFragmentManager.setFragmentResultListener(AlarmSnoozeDurationDialogFragment.REQUEST_KEY, this,
             (requestKey, bundle) -> {
                 mAlarm.snoozeDuration = bundle.getInt(AlarmSnoozeDurationDialogFragment.ALARM_SNOOZE_DURATION_VALUE);
@@ -1294,13 +1022,6 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
                 bindMissedAlarmRepeatLimit();
             });
 
-        childFragmentManager.setFragmentResultListener(AlarmMathHardnessLevelDialogFragment.REQUEST_KEY, this,
-            (requestKey, bundle) -> {
-                mAlarm.mathHardnessLevel = bundle.getString(AlarmMathHardnessLevelDialogFragment.RESULT_MATH_HARDNESS_LEVEL);
-                bindAlarmHardnessLevel();
-                bindAutoSilenceValue();
-            });
-
         childFragmentManager.setFragmentResultListener(VolumeCrescendoDurationDialogFragment.REQUEST_KEY, this,
             (requestKey, bundle) -> {
                 mAlarm.crescendoDuration = bundle.getInt(VolumeCrescendoDurationDialogFragment.VOLUME_CRESCENDO_DURATION_VALUE);
@@ -1311,19 +1032,6 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
             (requestKey, bundle) -> {
                 mAlarm.alarmVolume = bundle.getInt(AlarmVolumeDialogFragment.RESULT_VOLUME_VALUE);
                 bindAlarmVolume();
-            });
-
-        childFragmentManager.setFragmentResultListener(AlarmTaskDialogFragment.REQUEST_KEY, this,
-            (requestKey, bundle) -> {
-                mAlarm.taskName = bundle.getString(AlarmTaskDialogFragment.RESULT_NAME);
-                mAlarm.taskUrl = bundle.getString(AlarmTaskDialogFragment.RESULT_URL);
-                bindAlarmTask();
-            });
-
-        childFragmentManager.setFragmentResultListener(BlurIntensityDialogFragment.REQUEST_KEY, this,
-            (requestKey, bundle) -> {
-                mAlarm.blurIntensity = bundle.getInt(BlurIntensityDialogFragment.RESULT_BLUR_INTENSITY_VALUE);
-                bindBlurIntensity();
             });
     }
 
@@ -1636,25 +1344,10 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
             mCardStyleConfig.isBackgroundDisplayed(),
             mCardStyleConfig.isBorderDisplayed(),
             mCardStyleConfig.isAmoledDarkMode(),
-            mBinding.autoSilenceDurationLayout,
             mBinding.snoozeDurationLayout,
             mBinding.missedAlarmRepeatLimitLayout,
-            mBinding.mathHardnessLevelLayout,
             mBinding.crescendoDurationLayout,
-            mBinding.alarmVolumeLayout,
-            mBinding.taskLayout
-        );
-    }
-
-    private void updateFourthGroup() {
-        ThemeUtils.applyExpressiveBackgroundsToGroup(
-            requireContext(),
-            mDisplayMetrics,
-            mCardStyleConfig.isBackgroundDisplayed(),
-            mCardStyleConfig.isBorderDisplayed(),
-            mCardStyleConfig.isAmoledDarkMode(),
-            mBinding.alarmBackgroundImageLayout,
-            mBinding.alarmBlurIntensityLayout
+            mBinding.alarmVolumeLayout
         );
     }
 
@@ -1684,39 +1377,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
 
         updateThirdGroup();
 
-        updateFourthGroup();
-
         updateFifthGroup();
-    }
-
-    private void showAutoSilenceNoteDialog(@NonNull String silenceAfterDuration) {
-        mShowAutoSilenceNoteDialog = true;
-        mAutoSilenceDuration = silenceAfterDuration;
-
-        mActiveDialog = CustomDialog.create(
-            requireContext(),
-            null,
-            AppCompatResources.getDrawable(requireContext(), R.drawable.ic_help),
-            getString(R.string.info),
-            getString(R.string.auto_silence_info_message, silenceAfterDuration),
-            null,
-            getString(android.R.string.ok),
-            null,
-            null,
-            null,
-            getString(R.string.do_not_show_again),
-            (d, w) -> {
-                mPrefs.edit().putBoolean(KEY_AUTO_SILENCE_NOTE_HIDDEN, true).apply();
-                bindAutoSilenceValue();
-            },
-            (alertDialog -> alertDialog.setOnDismissListener(d -> {
-                mShowAutoSilenceNoteDialog = false;
-                mAutoSilenceDuration = null;
-            })),
-            CustomDialog.SoftInputMode.NONE
-        );
-
-        mActiveDialog.show();
     }
 
     private void showSnoozeNoteDialog() {
