@@ -1669,7 +1669,7 @@ public final class AlarmFragment extends DeskClockFragment
         alarm.vibrate = SettingsDAO.areAlarmVibrationsEnabledByDefault(getPrefs());
         alarm.vibrationPattern = SettingsDAO.getVibrationPattern(getPrefs());
         alarm.flash = SettingsDAO.shouldTurnOnBackFlashForTriggeredAlarm(getPrefs());
-        alarm.deleteAfterUse = SettingsDAO.isOccasionalAlarmDeletedByDefault(getPrefs());
+        alarm.deleteAfterUse = false;
         alarm.autoSilenceDuration = SettingsDAO.getAlarmTimeout(getPrefs());
         alarm.snoozeDuration = SettingsDAO.getSnoozeLength(getPrefs());
         alarm.missedAlarmRepeatLimit = SettingsDAO.getMissedAlarmRepeatLimit(getPrefs());

@@ -10,7 +10,6 @@ import static com.best.deskclock.DeskClockApplication.getDefaultSharedPreference
 import static com.best.deskclock.settings.PreferencesDefaultValues.*;
 import static com.best.deskclock.settings.PreferencesKeys.FILE_SPECIFIC_ALARM_BACKGROUND;
 import static com.best.deskclock.settings.PreferencesKeys.KEY_AUTO_SILENCE_NOTE_HIDDEN;
-import static com.best.deskclock.settings.PreferencesKeys.KEY_DELETE_ALARM_AFTER_USE_NOTE_HIDDEN;
 import static com.best.deskclock.settings.PreferencesKeys.KEY_SNOOZE_WARNING_HIDDEN;
 
 import android.app.Dialog;
@@ -55,7 +54,6 @@ import com.best.deskclock.R;
 import com.best.deskclock.base.AppExecutors;
 import com.best.deskclock.data.DataModel;
 import com.best.deskclock.data.SettingsDAO;
-import com.best.deskclock.data.TimeZones;
 import com.best.deskclock.data.Weekdays;
 import com.best.deskclock.data.WidgetDAO;
 import com.best.deskclock.databinding.AlarmEditBottomSheetBinding;
@@ -71,7 +69,6 @@ import com.best.deskclock.dialogfragment.AutoSilenceDurationDialogFragment;
 import com.best.deskclock.dialogfragment.BlurIntensityDialogFragment;
 import com.best.deskclock.dialogfragment.MaterialTimePickerDialogFragment;
 import com.best.deskclock.dialogfragment.SpinnerTimePickerDialogFragment;
-import com.best.deskclock.dialogfragment.TimeZoneDialogFragment;
 import com.best.deskclock.dialogfragment.VibrationPatternDialogFragment;
 import com.best.deskclock.dialogfragment.VolumeCrescendoDurationDialogFragment;
 import com.best.deskclock.events.Events;
@@ -123,7 +120,6 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
     public static final String SCROLL_TO_ALARM_ID = "scroll_to_alarm_id";
     public static final String REQUEST_KEY = "alarm_saved";
 
-    private static final String KEY_SHOW_DELETE_ALARM_AFTER_USE_NOTE_DIALOG = "show_delete_alarm_after_use_note_dialog";
     private static final String KEY_SHOW_AUTO_SILENCE_NOTE_DIALOG = "show_auto_silence_note_dialog";
     private static final String KEY_SHOW_SNOOZE_NOTE_DIALOG = "show_snooze_note_dialog";
     private static final String KEY_AUTO_SILENCE_DURATION = "auto_silence_duration";
@@ -147,9 +143,6 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
     private Alarm mOriginalAlarm;
     private AlarmUpdateHandler mAlarmUpdateHandler;
 
-    private Drawable mDeleteAlarmAfterUseDrawableStart;
-    private Drawable mDeleteAlarmAfterUseDrawableEnd;
-
     private CharSequence mFormat12;
     private CharSequence mFormat24;
     private boolean mIs24HourFormat;
@@ -159,7 +152,6 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
     private boolean mIsDeleted;
 
     private AlertDialog mActiveDialog = null;
-    private boolean mShowDeleteAlarmAfterUseNoteDialog = false;
     private boolean mShowAutoSilenceNoteDialog = false;
     private boolean mShowSnoozeNoteDialog = false;
     private String mAutoSilenceDuration = null;
@@ -277,9 +269,6 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         mUiDataModel = UiDataModel.getUiDataModel();
         mDisplayMetrics = getResources().getDisplayMetrics();
 
-        mDeleteAlarmAfterUseDrawableStart = AppCompatResources.getDrawable(requireContext(), R.drawable.ic_clear);
-        mDeleteAlarmAfterUseDrawableEnd = AppCompatResources.getDrawable(requireContext(), R.drawable.ic_selector_checkbox);
-
         mFormat12 = ClockUtils.get12ModeFormat(false, 0.5f, mAlarmBoldTypeface, "sans-serif", Typeface.BOLD, false);
         mFormat24 = ClockUtils.get24ModeFormat(false, false);
 
@@ -317,7 +306,6 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
             outState.putParcelable(ARG_ALARM, mAlarm);
         }
 
-        outState.putBoolean(KEY_SHOW_DELETE_ALARM_AFTER_USE_NOTE_DIALOG, mShowDeleteAlarmAfterUseNoteDialog);
         outState.putBoolean(KEY_SHOW_AUTO_SILENCE_NOTE_DIALOG, mShowAutoSilenceNoteDialog);
         outState.putString(KEY_AUTO_SILENCE_DURATION, mAutoSilenceDuration);
         outState.putBoolean(KEY_SHOW_SNOOZE_NOTE_DIALOG, mShowSnoozeNoteDialog);
@@ -366,7 +354,6 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         bindCustomDragHandleTooltip();
 
         if (savedInstanceState != null) {
-            mShowDeleteAlarmAfterUseNoteDialog = savedInstanceState.getBoolean(KEY_SHOW_DELETE_ALARM_AFTER_USE_NOTE_DIALOG);
             mShowAutoSilenceNoteDialog = savedInstanceState.getBoolean(KEY_SHOW_AUTO_SILENCE_NOTE_DIALOG);
             mAutoSilenceDuration = savedInstanceState.getString(KEY_AUTO_SILENCE_DURATION);
             mShowSnoozeNoteDialog = savedInstanceState.getBoolean(KEY_SHOW_SNOOZE_NOTE_DIALOG);
@@ -431,9 +418,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
 
         restoreMaterialTimePickerListener();
 
-        if (mShowDeleteAlarmAfterUseNoteDialog && (mActiveDialog == null || !mActiveDialog.isShowing())) {
-            showDeleteAlarmAfterUseNoteDialog();
-        } else if (mShowAutoSilenceNoteDialog && (mActiveDialog == null || !mActiveDialog.isShowing())) {
+        if (mShowAutoSilenceNoteDialog && (mActiveDialog == null || !mActiveDialog.isShowing())) {
             showAutoSilenceNoteDialog(mAutoSilenceDuration);
         } else if (mShowSnoozeNoteDialog && (mActiveDialog == null || !mActiveDialog.isShowing())) {
             showSnoozeNoteDialog();
@@ -485,15 +470,12 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
     private void bindAllAlarmSettings() {
         bindClock();
         bindDaysOfWeekButtons();
-        bindTimeZone();
-        bindFirstGroupSpace();
         bindCategory();
         bindRingtone();
         bindVibrator();
         bindVibrationPattern();
         bindFlash();
         bindDisableDND();
-        bindDeleteAlarmAfterUse();
         bindAutoSilenceValue();
         bindSnoozeDurationValue();
         bindSnoozeDurationNote();
@@ -666,49 +648,11 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
                         mAlarm.day = now.get(Calendar.DAY_OF_MONTH);
                     }
 
-                    bindDeleteAlarmAfterUse();
                     bindSnoozeDurationNote();
                     break;
                 }
             }
         });
-    }
-
-    private void bindTimeZone() {
-        if (!SettingsDAO.getAlarmFeaturesToDisplay(mPrefs).contains(VISIBLE_TIME_ZONE)) {
-            mBinding.timezoneLayout.setVisibility(GONE);
-            mBinding.timezoneLayout.setOnClickListener(null);
-            return;
-        }
-
-        if (TextUtils.isEmpty(mAlarm.timeZone)) {
-            mBinding.timezoneValue.setText(getString(R.string.label_default));
-        } else {
-            long currentTime = Utils.currentTimeMillis();
-            boolean isFlagEnabled = SettingsDAO.isCityFlagEnabled(mPrefs);
-
-            TimeZones timeZones = SettingsDAO.getTimeZones(requireContext(), currentTime, isFlagEnabled);
-            CharSequence displayName = timeZones.getTimeZoneName(mAlarm.timeZone);
-
-            mBinding.timezoneValue.setText(displayName != null ? displayName : mAlarm.timeZone);
-        }
-
-        mBinding.timezoneLayout.setOnClickListener(v -> {
-            Events.sendAlarmEvent(R.string.action_set_timezone, R.string.label_deskclock);
-
-            final TimeZoneDialogFragment fragment = TimeZoneDialogFragment.newInstance(mAlarm.timeZone);
-            TimeZoneDialogFragment.show(getChildFragmentManager(), fragment);
-        });
-
-        mBinding.timezoneLayout.setVisibility(VISIBLE);
-    }
-
-    private void bindFirstGroupSpace() {
-        if (mBinding.timezoneLayout.getVisibility() == VISIBLE) {
-            mBinding.firstGroupSpace.setVisibility(VISIBLE);
-        } else {
-            mBinding.firstGroupSpace.setVisibility(GONE);
-        }
     }
 
     private void bindCategory() {
@@ -858,46 +802,6 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         });
 
         mBinding.flashOnOff.setVisibility(VISIBLE);
-    }
-
-    private void bindDeleteAlarmAfterUse() {
-        if (!SettingsDAO.getAlarmFeaturesToDisplay(mPrefs).contains(VISIBLE_DELETE_OCCASIONAL_ALARM)) {
-            mBinding.deleteAlarmAfterUseLayout.setVisibility(GONE);
-            mBinding.deleteAlarmAfterUse.setOnCheckedChangeListener(null);
-            mBinding.deleteAlarmAfterUseNote.setOnClickListener(null);
-            mBinding.deleteAlarmAfterUseNote.setOnLongClickListener(null);
-            return;
-        }
-
-        final boolean isRepeating = mAlarm.daysOfWeek.isRepeating();
-        final boolean isNoteHidden = mPrefs.getBoolean(KEY_DELETE_ALARM_AFTER_USE_NOTE_HIDDEN, false);
-        final boolean showNoteIcon = isRepeating && !isNoteHidden;
-
-        mBinding.deleteAlarmAfterUseNote.setVisibility(showNoteIcon ? VISIBLE : GONE);
-        mBinding.deleteAlarmAfterUseNote.setOnClickListener(showNoteIcon ? v -> showDeleteAlarmAfterUseNoteDialog() : null);
-        mBinding.deleteAlarmAfterUseNote.setOnLongClickListener(showNoteIcon ? this::showInfoTooltip : null);
-
-        mBinding.deleteAlarmAfterUse.setCompoundDrawablesRelativeWithIntrinsicBounds(
-            mDeleteAlarmAfterUseDrawableStart,
-            null,
-            showNoteIcon ? null : mDeleteAlarmAfterUseDrawableEnd,
-            null
-        );
-
-        mBinding.deleteAlarmAfterUseLayout.setEnabled(!isRepeating);
-        mBinding.deleteAlarmAfterUse.setEnabled(!isRepeating);
-
-        mBinding.deleteAlarmAfterUseLayout.setOnClickListener(v -> mBinding.deleteAlarmAfterUse.toggle());
-
-        mBinding.deleteAlarmAfterUse.setOnCheckedChangeListener(null);
-        mBinding.deleteAlarmAfterUse.setChecked(!isRepeating && mAlarm.deleteAfterUse);
-
-        mBinding.deleteAlarmAfterUse.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            Utils.performHapticFeedback(buttonView, mIsVibrationEnabled, HapticFeedbackConstantsCompat.VIRTUAL_KEY);
-            mAlarm.deleteAfterUse = isChecked;
-        });
-
-        mBinding.deleteAlarmAfterUseLayout.setVisibility(VISIBLE);
     }
 
     private void bindDisableDND() {
@@ -1358,24 +1262,6 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
                 bindCategory();
             });
 
-        childFragmentManager.setFragmentResultListener(TimeZoneDialogFragment.REQUEST_KEY, this,
-            (requestKey, bundle) -> {
-                boolean wasNotSpecified = !mAlarm.isSpecifiedDate();
-
-                mAlarm.timeZone = bundle.getString(TimeZoneDialogFragment.RESULT_TIMEZONE, "");
-
-                // If the alarm has no specified date or if the date is outdated,
-                // its year, month, and day are updated to match "Today" in the new country.
-                if (wasNotSpecified || mAlarm.isDateInThePast()) {
-                    Calendar now = Calendar.getInstance(mAlarm.getTimeZone());
-                    mAlarm.year = now.get(Calendar.YEAR);
-                    mAlarm.month = now.get(Calendar.MONTH);
-                    mAlarm.day = now.get(Calendar.DAY_OF_MONTH);
-                }
-
-                bindTimeZone();
-            });
-
         childFragmentManager.setFragmentResultListener(VibrationPatternDialogFragment.REQUEST_KEY, this,
             (requestKey, bundle) -> {
                 String selectedPattern = bundle.getString(VibrationPatternDialogFragment.RESULT_PATTERN_KEY);
@@ -1503,7 +1389,6 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
 
         if (isFromDelay) {
             bindDaysOfWeekButtons();
-            bindDeleteAlarmAfterUse();
         }
 
         bindClock();
@@ -1740,7 +1625,6 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
             mBinding.vibrateOnOff,
             mBinding.vibrationPatternLayout,
             mBinding.flashOnOff,
-            mBinding.deleteAlarmAfterUseLayout,
             mBinding.dndOnOff
         );
     }
@@ -1792,15 +1676,6 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
             mCardStyleConfig.isBackgroundDisplayed(),
             mCardStyleConfig.isBorderDisplayed(),
             mCardStyleConfig.isAmoledDarkMode(),
-            mBinding.timezoneLayout
-        );
-
-        ThemeUtils.applyExpressiveBackgroundsToGroup(
-            requireContext(),
-            mDisplayMetrics,
-            mCardStyleConfig.isBackgroundDisplayed(),
-            mCardStyleConfig.isBorderDisplayed(),
-            mCardStyleConfig.isAmoledDarkMode(),
             mBinding.alarmCategoryLayout,
             mBinding.chooseRingtone
         );
@@ -1812,32 +1687,6 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         updateFourthGroup();
 
         updateFifthGroup();
-    }
-
-    private void showDeleteAlarmAfterUseNoteDialog() {
-        mShowDeleteAlarmAfterUseNoteDialog = true;
-
-        mActiveDialog = CustomDialog.create(
-            requireContext(),
-            null,
-            AppCompatResources.getDrawable(requireContext(), R.drawable.ic_help),
-            getString(R.string.info),
-            getString(R.string.delete_occasional_alarm_after_use_info_message),
-            null,
-            getString(android.R.string.ok),
-            null,
-            null,
-            null,
-            getString(R.string.do_not_show_again),
-            (d, w) -> {
-                mPrefs.edit().putBoolean(KEY_DELETE_ALARM_AFTER_USE_NOTE_HIDDEN, true).apply();
-                bindDeleteAlarmAfterUse();
-            },
-            (alertDialog -> alertDialog.setOnDismissListener(d -> mShowDeleteAlarmAfterUseNoteDialog = false)),
-            CustomDialog.SoftInputMode.NONE
-        );
-
-        mActiveDialog.show();
     }
 
     private void showAutoSilenceNoteDialog(@NonNull String silenceAfterDuration) {

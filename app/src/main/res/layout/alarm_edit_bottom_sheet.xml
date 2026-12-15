@@ -152,53 +152,6 @@
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintTop_toBottomOf="@+id/sleep_duration_text" />
 
-                <Space
-                    android:id="@+id/first_group_space"
-                    android:layout_width="0dp"
-                    android:layout_height="8dp"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/repeat_days_group"
-                    app:layout_constraintBottom_toTopOf="@+id/timezone_layout" />
-
-                <LinearLayout
-                    android:id="@+id/timezone_layout"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="10dp"
-                    android:layout_marginTop="2dp"
-                    android:minHeight="48dp"
-                    android:paddingHorizontal="10dp"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/first_group_space">
-
-                    <com.google.android.material.textview.MaterialTextView
-                        android:id="@+id/timezone_title"
-                        android:layout_width="wrap_content"
-                        android:layout_height="match_parent"
-                        android:drawableStart="@drawable/ic_globe_clock"
-                        android:paddingStart="@null"
-                        android:paddingEnd="10dp"
-                        android:drawablePadding="10dp"
-                        android:gravity="center_vertical"
-                        android:focusable="true"
-                        android:ellipsize="end"
-                        android:maxLines="1"
-                        android:text="@string/timezone_title" />
-
-                    <com.google.android.material.textview.MaterialTextView
-                        android:id="@+id/timezone_value"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_weight="1"
-                        android:gravity="end|center_vertical"
-                        android:focusable="true"
-                        android:maxLines="3"
-                        tools:text="Default" />
-
-                </LinearLayout>
-
                 <LinearLayout
                     android:id="@+id/alarm_category_layout"
                     android:layout_width="0dp"
@@ -209,7 +162,7 @@
                     android:paddingHorizontal="10dp"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/timezone_layout">
+                    app:layout_constraintTop_toBottomOf="@+id/repeat_days_group">
 
                     <com.google.android.material.textview.MaterialTextView
                         android:id="@+id/category_title"
@@ -338,57 +291,13 @@
                     tools:ignore="RtlSymmetry"
                     tools:checked="false" />
 
-                <LinearLayout
-                    android:id="@+id/delete_alarm_after_use_layout"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="10dp"
-                    android:layout_marginTop="2dp"
-                    android:minHeight="48dp"
-                    android:paddingHorizontal="10dp"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/flash_on_off"
-                    app:layout_goneMarginTop="10dp">
-
-                    <com.google.android.material.checkbox.MaterialCheckBox
-                        android:id="@+id/delete_alarm_after_use"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_weight="1"
-                        android:background="@null"
-                        android:button="@null"
-                        android:clickable="false"
-                        android:focusable="false"
-                        android:drawablePadding="10dp"
-                        android:text="@string/delete_occasional_alarm_after_use_title"
-                        android:textColor="?android:attr/textColorPrimary"
-                        tools:ignore="RtlSymmetry"
-                        tools:drawableStart="@drawable/ic_clear"
-                        tools:drawableEnd="@drawable/ic_selector_checkbox"
-                        tools:checked="true" />
-
-                    <ImageView
-                        android:id="@+id/delete_alarm_after_use_note"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="10dp"
-                        android:layout_gravity="center_vertical"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:src="@drawable/ic_help"
-                        android:contentDescription="@null"
-                        android:visibility="gone"
-                        app:tint="?attr/colorOnSurfaceVariant"
-                        tools:visibility="visible" />
-
-                </LinearLayout>
-
                 <com.google.android.material.checkbox.MaterialCheckBox
                     android:id="@+id/dnd_on_off"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="10dp"
                     android:layout_marginTop="2dp"
+                    app:layout_goneMarginTop="10dp"
                     android:minHeight="48dp"
                     android:paddingHorizontal="10dp"
                     android:button="@null"
@@ -399,7 +308,7 @@
                     android:textColor="?android:attr/textColorPrimary"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/delete_alarm_after_use_layout"
+                    app:layout_constraintTop_toBottomOf="@+id/flash_on_off"
                     tools:ignore="RtlSymmetry"
                     tools:checked="true" />
 

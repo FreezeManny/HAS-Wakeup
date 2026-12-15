@@ -150,11 +150,9 @@ public class PreferencesDefaultValues {
     public static final String VISIBLE_BACKGROUND_IMAGE = "background_image";
     public static final String VISIBLE_LOCK = "lock";
     public static final Set<String> DEFAULT_ALARM_FEATURES_TO_DISPLAY = Set.of(
-        VISIBLE_TIME_ZONE,
         VISIBLE_ALARM_VIBRATE,
         VISIBLE_VIBRATION_PATTERN,
         VISIBLE_ALARM_FLASH,
-        VISIBLE_DELETE_OCCASIONAL_ALARM,
         VISIBLE_DISABLE_DND,
         VISIBLE_AUTO_SILENCE,
         VISIBLE_SNOOZE_DURATION,
