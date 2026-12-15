@@ -18,6 +18,7 @@
     <!-- Label "Default" -->
     <string name="label_default">Default</string>
     <!-- Label "Off" -->
+    <string name="label_on">On</string>
     <string name="label_off">Off</string>
     <!-- Label "Never" -->
     <string name="label_never">Never</string>
@@ -126,8 +127,8 @@
     <string name="add_date_title">Add date</string>
     <!-- Row title on the single sleep schedule screen to open sound/vibration/volume options -->
     <string name="sleep_schedule_alarm_options">Wakeup options</string>
-    <!-- Time remaining subtitle on the single sleep schedule card (e.g. "Wakeup in 8 hours and 15 minutes") -->
-    <string name="sleep_schedule_alarm_in">Wakeup in %s</string>
+    <!-- Time remaining banner at the top of the screen (e.g. "Alarm in 8 hours and 15 minutes") -->
+    <string name="alarm_in_countdown">Alarm in %s</string>
     <!-- Label title in the alarm editing panel to pause alarm -->
     <string name="pause_alarm_title">Pause alarm</string>
     <!-- Label title in the alarm editing panel when the pause is set -->

@@ -586,7 +586,6 @@
         <item>@string/missed_alarm_repeat_limit_title</item>
         <item>@string/crescendo_duration_title</item>
         <item>@string/alarm_volume_title</item>
-        <item>@string/label_lock</item>
     </string-array>
     <!-- Values that are retrieved from the MultiSelectListPreference. These must match the alarm_features_to_display_entries above. -->
     <string-array name="alarm_features_to_display_values" translatable="false">
@@ -598,7 +597,6 @@
         <item>missed_alarm_repeat_limit</item>
         <item>crescendo_duration</item>
         <item>volume</item>
-        <item>lock</item>
     </string-array>
     <!-- Default value for the MultiSelectListPreference related to the alarm features visibility preference. -->
     <string-array name="alarm_features_to_display_default_values" translatable="false">
@@ -610,7 +608,6 @@
         <item>missed_alarm_repeat_limit</item>
         <item>crescendo_duration</item>
         <item>volume</item>
-        <item>lock</item>
     </string-array>
 
     <!-- Entries listed in the MultiSelectListPreference when invoking the timer features visibility preference. -->

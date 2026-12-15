@@ -284,7 +284,7 @@ public final class UiDataModel {
      * Identifies each of the primary tabs within the application.
      */
     public enum Tab {
-        ALARMS(AlarmFragment.class, R.id.page_alarm, R.string.menu_alarm);
+        ALARMS(AlarmFragment.class, R.id.page_alarm, R.string.app_label);
 
         private final String mFragmentClassName;
         private final int mPageResId;

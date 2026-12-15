@@ -301,25 +301,11 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
 
         ThemeUtils.applyFontToTextViews(mBinding.getRoot(), mGeneralTypeface);
 
-        if (mAlarm.lock) {
-            mBinding.alarmEditContentView.setVisibility(View.GONE);
-            mBinding.alarmButtonGroup.setVisibility(View.GONE);
+        mAlarm.lock = false;
+        mBinding.alarmEditContentView.setVisibility(View.VISIBLE);
+        mBinding.alarmButtonGroup.setVisibility(View.VISIBLE);
 
-            mBinding.alarmLockView.setVisibility(View.VISIBLE);
-            mBinding.alarmLockButtonGroup.setVisibility(View.VISIBLE);
-
-            bindUnlockAlarm();
-            bindLockDuplicateButton();
-            bindLockPreviewButton();
-        } else {
-            mBinding.alarmLockView.setVisibility(View.GONE);
-            mBinding.alarmLockButtonGroup.setVisibility(View.GONE);
-
-            mBinding.alarmEditContentView.setVisibility(View.VISIBLE);
-            mBinding.alarmButtonGroup.setVisibility(View.VISIBLE);
-
-            bindAllAlarmSettings();
-        }
+        bindAllAlarmSettings();
 
         dialog.setOnShowListener(dialogInterface -> {
             BottomSheetDialog d = (BottomSheetDialog) dialogInterface;
@@ -381,30 +367,6 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         super.onDismiss(dialog);
     }
 
-    private void bindUnlockAlarm() {
-        mBinding.unlockAlarmOnOff.setBackground(ThemeUtils.cardBackground(requireContext(), mDisplayMetrics,
-            mCardStyleConfig.isBackgroundDisplayed(), mCardStyleConfig.isBorderDisplayed(), mCardStyleConfig.isAmoledDarkMode()));
-
-        mBinding.unlockAlarmOnOff.setChecked(mAlarm.lock);
-        mBinding.unlockAlarmOnOff.setOnCheckedChangeListener(null);
-
-        mBinding.unlockAlarmOnOff.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            if (!isChecked) {
-                Utils.performHapticFeedback(buttonView, mIsVibrationEnabled, HapticFeedbackConstantsCompat.VIRTUAL_KEY);
-
-                mAlarm.lock = false;
-
-                mBinding.alarmLockView.setVisibility(View.GONE);
-                mBinding.alarmLockButtonGroup.setVisibility(View.GONE);
-
-                mBinding.alarmEditContentView.setVisibility(View.VISIBLE);
-                mBinding.alarmButtonGroup.setVisibility(View.VISIBLE);
-
-                bindAllAlarmSettings();
-            }
-        });
-    }
-
     private void bindAllAlarmSettings() {
         mBinding.sleepScheduleDial.setVisibility(GONE);
         mBinding.sleepDurationText.setVisibility(GONE);
@@ -422,7 +384,6 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         bindCrescendoDuration();
         bindAlarmVolume();
         bindThirdGroupSpace();
-        bindLockAlarm();
         bindDeleteButton();
         bindDuplicateButton();
         bindPreviewButton();
@@ -939,24 +900,6 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         }
     }
 
-    private void bindLockAlarm() {
-        if (!SettingsDAO.getAlarmFeaturesToDisplay(mPrefs).contains(VISIBLE_LOCK)) {
-            mBinding.lockAlarmOnOff.setVisibility(GONE);
-            mBinding.lockAlarmOnOff.setOnCheckedChangeListener(null);
-            return;
-        }
-
-        mBinding.lockAlarmOnOff.setChecked(mAlarm.lock);
-        mBinding.lockAlarmOnOff.setOnCheckedChangeListener(null);
-
-        mBinding.lockAlarmOnOff.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            Utils.performHapticFeedback(buttonView, mIsVibrationEnabled, HapticFeedbackConstantsCompat.VIRTUAL_KEY);
-            mAlarm.lock = isChecked;
-        });
-
-        mBinding.lockAlarmOnOff.setVisibility(VISIBLE);
-    }
-
     private void bindDeleteButton() {
         mBinding.deleteButton.setVisibility(GONE);
     }
@@ -965,16 +908,8 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         mBinding.duplicateButton.setVisibility(GONE);
     }
 
-    private void bindLockDuplicateButton() {
-        mBinding.lockDuplicateButton.setVisibility(GONE);
-    }
-
     private void bindPreviewButton() {
         previewAlarm(mBinding.previewButton);
-    }
-
-    private void bindLockPreviewButton() {
-        previewAlarm(mBinding.lockPreviewButton);
     }
 
     private void bindSaveButton() {
@@ -1440,17 +1375,6 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         );
     }
 
-    private void updateFifthGroup() {
-        ThemeUtils.applyExpressiveBackgroundsToGroup(
-            requireContext(),
-            mDisplayMetrics,
-            mCardStyleConfig.isBackgroundDisplayed(),
-            mCardStyleConfig.isBorderDisplayed(),
-            mCardStyleConfig.isAmoledDarkMode(),
-            mBinding.lockAlarmOnOff
-        );
-    }
-
     private void updateAllGroupBackgrounds() {
         ThemeUtils.applyExpressiveBackgroundsToGroup(
             requireContext(),
@@ -1474,8 +1398,6 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         updateSecondGroup();
 
         updateThirdGroup();
-
-        updateFifthGroup();
     }
 
     private void showSnoozeNoteDialog() {

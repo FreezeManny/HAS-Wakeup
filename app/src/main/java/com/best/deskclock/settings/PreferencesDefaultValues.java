@@ -157,8 +157,7 @@ public class PreferencesDefaultValues {
         VISIBLE_SNOOZE_DURATION,
         VISIBLE_MISSED_ALARM_REPEAT_LIMIT,
         VISIBLE_CRESCENDO_DURATION,
-        VISIBLE_VOLUME,
-        VISIBLE_LOCK
+        VISIBLE_VOLUME
     );
     public static final String VISIBLE_SYNC_ALARM_ICON = "sync_alarm_icon";
     public static final String VISIBLE_TIME_ZONE_ICON = "time_zone_icon";

@@ -172,6 +172,7 @@ public final class AlarmFragment extends DeskClockFragment
             updateHeaderState();
         });
 
+        mBinding.nextAlarmBannerText.setTypeface(getGeneralBoldTypeface());
         mBinding.scheduleTitleText.setTypeface(getGeneralBoldTypeface());
         mBinding.sleepDurationText.setTypeface(getGeneralBoldTypeface());
         mBinding.preemptiveDismissButton.setTypeface(getGeneralBoldTypeface());
@@ -538,12 +539,8 @@ public final class AlarmFragment extends DeskClockFragment
 
         if (!mSchedule.enabled) {
             mBinding.scheduleStatusText.setText(R.string.label_off);
-            return;
-        }
-
-        if (mCurrentInstance != null && mSchedule.instanceState == AlarmInstance.SNOOZE_STATE) {
-            mBinding.scheduleStatusText.setText(getString(R.string.alarm_alert_snooze_until,
-                AlarmUtils.getFormattedTime(requireContext(), mCurrentInstance.getAlarmTime())));
+            mBinding.nextAlarmBannerText.setVisibility(GONE);
+            updateHeaderState();
             return;
         }
 
@@ -556,7 +553,17 @@ public final class AlarmFragment extends DeskClockFragment
         Context localizedContext = Utils.getLocalizedContext(
             requireContext().getApplicationContext(), SettingsDAO.getLanguageCode(getPrefs()));
         String remainingText = AlarmUtils.formatTimeRemainingUntilNextAlarm(localizedContext, remainingMillis);
-        mBinding.scheduleStatusText.setText(getString(R.string.sleep_schedule_alarm_in, remainingText));
+        mBinding.nextAlarmBannerText.setText(getString(R.string.alarm_in_countdown, remainingText));
+        mBinding.nextAlarmBannerText.setVisibility(VISIBLE);
+
+        if (mCurrentInstance != null && mSchedule.instanceState == AlarmInstance.SNOOZE_STATE) {
+            mBinding.scheduleStatusText.setText(getString(R.string.alarm_alert_snooze_until,
+                AlarmUtils.getFormattedTime(requireContext(), mCurrentInstance.getAlarmTime())));
+        } else {
+            mBinding.scheduleStatusText.setText(R.string.label_on);
+        }
+
+        updateHeaderState();
 
         long delay = 60_000 - (Utils.currentTimeMillis() % 60_000) + 50;
         mBinding.scheduleStatusText.postDelayed(mNextAlarmUpdater, delay);
@@ -589,9 +596,10 @@ public final class AlarmFragment extends DeskClockFragment
         boolean showVolumeBanner = isEnabled && mIsLowAlarmVolumeWarningEnabled
             && RingtoneUtils.isAlarmStreamLow(requireContext())
             && !isAlarmVolumeDialogShowing();
+        boolean showCountdownBanner = isEnabled && mBinding.nextAlarmBannerText.getVisibility() == VISIBLE;
 
         mBinding.alarmVolumeWarningBanner.volumeWarningBanner.setVisibility(showVolumeBanner ? VISIBLE : GONE);
-        mBinding.alarmHeader.setVisibility(showVolumeBanner ? VISIBLE : GONE);
+        mBinding.alarmHeader.setVisibility((showVolumeBanner || showCountdownBanner) ? VISIBLE : GONE);
     }
 
     private boolean isAlarmVolumeDialogShowing() {

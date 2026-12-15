@@ -18,81 +18,6 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <androidx.core.widget.NestedScrollView
-        android:id="@+id/alarm_lock_view"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:visibility="gone"
-        android:overScrollMode="never"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/drag_handle"
-        app:layout_constraintBottom_toTopOf="@+id/alarm_button_layout">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-            <androidx.constraintlayout.widget.ConstraintLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:alpha="0.7">
-
-                <ImageView
-                    android:id="@+id/blob_view"
-                    android:layout_width="0dp"
-                    android:layout_height="0dp"
-                    android:src="@drawable/blob"
-                    android:contentDescription="@null"
-                    app:layout_constraintWidth_max="@dimen/max_dimension_alarm_lock_view"
-                    app:layout_constraintHeight_max="@dimen/max_dimension_alarm_lock_view"
-                    app:layout_constraintDimensionRatio="1:1"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    tools:ignore="ImageContrastCheck" />
-
-                <ImageView
-                    android:layout_width="0dp"
-                    android:layout_height="0dp"
-                    android:src="@drawable/ic_alarm_lock"
-                    android:scaleX="0.45"
-                    android:scaleY="0.45"
-                    android:alpha="0.5"
-                    android:contentDescription="@null"
-                    app:layout_constraintWidth_max="@dimen/max_dimension_alarm_lock_view"
-                    app:layout_constraintHeight_max="@dimen/max_dimension_alarm_lock_view"
-                    app:layout_constraintDimensionRatio="1:1"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    tools:ignore="ImageContrastCheck" />
-
-            </androidx.constraintlayout.widget.ConstraintLayout>
-
-            <com.google.android.material.materialswitch.MaterialSwitch
-                android:id="@+id/unlock_alarm_on_off"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="10dp"
-                android:layout_marginTop="10dp"
-                android:paddingHorizontal="10dp"
-                android:minHeight="48dp"
-                android:drawableStart="@drawable/ic_lock_open"
-                android:drawablePadding="10dp"
-                android:text="@string/label_unlock"
-                android:maxLines="2"
-                app:thumbIconTint="@color/switch_thumb_icon_tint"
-                tools:thumbIcon="@drawable/alarm_switch_thumb_icon"
-                tools:ignore="TouchTargetSizeCheck" />
-
-        </LinearLayout>
-
-    </androidx.core.widget.NestedScrollView>
-
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/alarm_edit_content_view"
         android:layout_width="match_parent"
@@ -537,26 +462,6 @@
 
                 </LinearLayout>
 
-                <com.google.android.material.checkbox.MaterialCheckBox
-                    android:id="@+id/lock_alarm_on_off"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="10dp"
-                    android:layout_marginTop="10dp"
-                    android:minHeight="48dp"
-                    android:paddingHorizontal="10dp"
-                    android:button="@null"
-                    android:drawableStart="@drawable/ic_lock"
-                    android:drawableEnd="@drawable/ic_selector_checkbox"
-                    android:drawablePadding="10dp"
-                    android:text="@string/label_lock"
-                    android:textColor="?android:attr/textColorPrimary"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/alarm_volume_layout"
-                    tools:ignore="RtlSymmetry"
-                    tools:checked="false" />
-
             </androidx.constraintlayout.widget.ConstraintLayout>
 
         </androidx.core.widget.NestedScrollView>
@@ -633,46 +538,6 @@
                 app:iconTint="?attr/colorSurfaceContainerLowest"
                 app:iconGravity="textStart"
                 app:iconPadding="0dp"
-                tools:ignore="SpeakableTextPresentCheck" />
-
-        </com.google.android.material.button.MaterialButtonGroup>
-
-        <com.google.android.material.button.MaterialButtonGroup
-            android:id="@+id/alarm_lock_button_group"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:visibility="gone"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent">
-
-            <com.google.android.material.button.MaterialButton
-                style="?attr/materialButtonOutlinedStyle"
-                android:id="@+id/lock_duplicate_button"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:visibility="gone"
-                android:contentDescription="@android:string/copy"
-                app:icon="@drawable/ic_duplicate"
-                app:iconTint="?attr/colorOnSurfaceVariant"
-                app:iconGravity="textStart"
-                app:iconPadding="0dp"
-                app:strokeColor="?attr/colorOnSurfaceVariant"
-                tools:ignore="SpeakableTextPresentCheck" />
-
-            <com.google.android.material.button.MaterialButton
-                style="?attr/materialButtonOutlinedStyle"
-                android:id="@+id/lock_preview_button"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:contentDescription="@string/preview_title"
-                app:icon="@drawable/ic_preview"
-                app:iconGravity="textStart"
-                app:iconPadding="0dp"
-                app:strokeColor="?attr/colorOnSurfaceVariant"
                 tools:ignore="SpeakableTextPresentCheck" />
 
         </com.google.android.material.button.MaterialButtonGroup>
