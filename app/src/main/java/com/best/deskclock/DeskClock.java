@@ -77,8 +77,6 @@ import com.best.deskclock.events.Events;
 import com.best.deskclock.settings.PermissionsManagementActivity;
 import com.best.deskclock.settings.SettingsActivity;
 import com.best.deskclock.setup.FirstLaunch;
-import com.best.deskclock.stopwatch.StopwatchFragment;
-import com.best.deskclock.stopwatch.StopwatchReceiver;
 import com.best.deskclock.timer.TimerService;
 import com.best.deskclock.uicomponents.CustomTooltip;
 import com.best.deskclock.uicomponents.FabContainer;
@@ -327,7 +325,6 @@ public class DeskClock extends BaseActivity implements FabContainer {
         final String digitalClockFont = SettingsDAO.getDigitalClockFont(getPrefs());
         final String timerDurationFont = SettingsDAO.getTimerDurationFont(getPrefs());
         final String alarmFont = SettingsDAO.getAlarmFont(getPrefs());
-        final String stopwatchFont = SettingsDAO.getStopwatchFont(getPrefs());
 
         mIsToolBarDisplayed = SettingsDAO.isToolbarTitleDisplayed(getPrefs());
 
@@ -356,7 +353,6 @@ public class DeskClock extends BaseActivity implements FabContainer {
             ThemeUtils.loadFont(digitalClockFont);
             ThemeUtils.loadFont(timerDurationFont);
             ThemeUtils.boldTypeface(alarmFont);
-            ThemeUtils.loadFont(stopwatchFont);
 
             AppExecutors.getMainThread().post(() -> {
                 if (isFinishing() || isDestroyed()) {
@@ -556,8 +552,8 @@ public class DeskClock extends BaseActivity implements FabContainer {
         });
 
         AppExecutors.getMainThread().post(() -> {
-            if (getDataModel().hasActiveTimer() || getDataModel().getStopwatch().isRunning()) {
-                LogUtils.i("Debug deployment: Restoring timers and stopwatch.");
+            if (getDataModel().hasActiveTimer()) {
+                LogUtils.i("Debug deployment: Restoring timers.");
                 getDataModel().updateAfterReboot();
             }
         });
@@ -674,8 +670,6 @@ public class DeskClock extends BaseActivity implements FabContainer {
             tab = UiDataModel.Tab.CLOCKS;
         } else if (itemId == R.id.page_timer) {
             tab = UiDataModel.Tab.TIMERS;
-        } else if (itemId == R.id.page_stopwatch) {
-            tab = UiDataModel.Tab.STOPWATCH;
         }
 
         if (tab != null) {
@@ -733,9 +727,8 @@ public class DeskClock extends BaseActivity implements FabContainer {
         mBinding.fab.setOnClickListener(view -> {
             final DeskClockFragment currentFragment = getSelectedDeskClockFragment();
             long elapsedRealtime = Utils.elapsedRealtime();
-            final boolean isStopwatch = currentFragment instanceof StopwatchFragment;
 
-            if (isStopwatch || (elapsedRealtime - mLastFabClickTime >= Utils.MIN_CLICK_INTERVAL)) {
+            if (elapsedRealtime - mLastFabClickTime >= Utils.MIN_CLICK_INTERVAL) {
                 mLastFabClickTime = elapsedRealtime;
                 currentFragment.onFabClick();
             } else {
@@ -1075,15 +1068,6 @@ public class DeskClock extends BaseActivity implements FabContainer {
                         // Consume the action to prevent it from being reused
                         intent.setAction(null);
                     }
-
-                    case StopwatchReceiver.ACTION_SHOW_STOPWATCH -> {
-                        Events.sendStopwatchEvent(R.string.action_show, label);
-                        if (getUiDataModel().isTabVisible(UiDataModel.Tab.STOPWATCH)) {
-                            getUiDataModel().setSelectedTab(UiDataModel.Tab.STOPWATCH);
-                        }
-                        // Consume the action to prevent it from being reused
-                        intent.setAction(null);
-                    }
                 }
             }
         }
@@ -1103,7 +1087,6 @@ public class DeskClock extends BaseActivity implements FabContainer {
         boolean showAlarm = getUiDataModel().isTabVisible(UiDataModel.Tab.ALARMS);
         boolean showClock = getUiDataModel().isTabVisible(UiDataModel.Tab.CLOCKS);
         boolean showTimer = getUiDataModel().isTabVisible(UiDataModel.Tab.TIMERS);
-        boolean showStopwatch = getUiDataModel().isTabVisible(UiDataModel.Tab.STOPWATCH);
 
         if (menu.findItem(R.id.page_alarm).isVisible() != showAlarm) {
             menu.findItem(R.id.page_alarm).setVisible(showAlarm);
@@ -1117,11 +1100,6 @@ public class DeskClock extends BaseActivity implements FabContainer {
 
         if (menu.findItem(R.id.page_timer).isVisible() != showTimer) {
             menu.findItem(R.id.page_timer).setVisible(showTimer);
-            menuChanged = true;
-        }
-
-        if (menu.findItem(R.id.page_stopwatch).isVisible() != showStopwatch) {
-            menu.findItem(R.id.page_stopwatch).setVisible(showStopwatch);
             menuChanged = true;
         }
 
@@ -1143,7 +1121,6 @@ public class DeskClock extends BaseActivity implements FabContainer {
                 case ALARMS -> R.id.page_alarm;
                 case CLOCKS -> R.id.page_clock;
                 case TIMERS -> R.id.page_timer;
-                case STOPWATCH -> R.id.page_stopwatch;
             };
 
             MenuItem activeItem = mBinding.deskClockBottomMenu.getMenu().findItem(currentItemId);
@@ -1230,9 +1207,8 @@ public class DeskClock extends BaseActivity implements FabContainer {
         if (!screenShouldStayOn) {
             UiDataModel.Tab selectedTab = getUiDataModel().getSelectedTab();
 
-            switch (selectedTab) {
-                case TIMERS -> screenShouldStayOn = getDataModel().hasActiveTimer();
-                case STOPWATCH -> screenShouldStayOn = getDataModel().getStopwatch().isRunning();
+            if (selectedTab == UiDataModel.Tab.TIMERS) {
+                screenShouldStayOn = getDataModel().hasActiveTimer();
             }
         }
 
@@ -1537,7 +1513,6 @@ public class DeskClock extends BaseActivity implements FabContainer {
                     case ALARMS -> Events.sendAlarmEvent(R.string.action_show, R.string.label_deskclock);
                     case CLOCKS -> Events.sendClockEvent(R.string.action_show, R.string.label_deskclock);
                     case TIMERS -> Events.sendTimerEvent(R.string.action_show, R.string.label_deskclock);
-                    case STOPWATCH -> Events.sendStopwatchEvent(R.string.action_show, R.string.label_deskclock);
                 }
             }
 

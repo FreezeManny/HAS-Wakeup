@@ -132,13 +132,6 @@
             android:taskAffinity=""
             android:theme="@style/Theme.DeskClock" />
 
-        <activity
-            android:name="com.best.deskclock.controller.HandleShortcuts"
-            android:excludeFromRecents="true"
-            android:launchMode="singleInstance"
-            android:taskAffinity=""
-            android:theme="@android:style/Theme.NoDisplay" />
-
         <service
             android:name="com.best.deskclock.base.KeepAliveService"
             android:directBootAware="true"
@@ -299,15 +292,6 @@
             android:directBootAware="true"
             android:foregroundServiceType="systemExempted">
         </service>
-
-        <!-- ============================================================== -->
-        <!-- Stopwatch components.                                          -->
-        <!-- ============================================================== -->
-
-        <receiver
-            android:name="com.best.deskclock.stopwatch.StopwatchReceiver"
-            android:directBootAware="true"
-            android:exported="false" />
 
         <!-- Receiver for handling the daily update of app widgets at midnight
              and more mainly the widgets that display the date -->

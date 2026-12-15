@@ -22,20 +22,15 @@ import androidx.annotation.StringRes;
 
 import com.best.deskclock.DeskClock;
 import com.best.deskclock.R;
-import com.best.deskclock.data.DataModel;
 import com.best.deskclock.data.SettingsDAO;
-import com.best.deskclock.data.Stopwatch;
-import com.best.deskclock.data.StopwatchListener;
 import com.best.deskclock.events.Events;
 import com.best.deskclock.events.ShortcutEventTracker;
-import com.best.deskclock.stopwatch.StopwatchReceiver;
 import com.best.deskclock.uidata.UiDataModel;
 import com.best.deskclock.utils.DeviceUtils;
 import com.best.deskclock.utils.LogUtils;
 import com.best.deskclock.utils.Utils;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 @RequiresApi(Build.VERSION_CODES.N_MR1)
@@ -45,7 +40,6 @@ class ShortcutController {
     private final ShortcutManager mShortcutManager;
     private final Context mContext;
     private final SharedPreferences mPrefs;
-    private final DataModel mDataModel;
     private final UiDataModel mUiDataModel;
 
     ShortcutController(@NonNull Context context, @NonNull SharedPreferences prefs) {
@@ -53,10 +47,8 @@ class ShortcutController {
         mPrefs = prefs;
         mComponentName = new ComponentName(context, DeskClock.class);
         mShortcutManager = context.getSystemService(ShortcutManager.class);
-        mDataModel = DataModel.getDataModel();
         mUiDataModel = UiDataModel.getUiDataModel();
         Controller.getController().addEventTracker(new ShortcutEventTracker());
-        mDataModel.addStopwatchListener(new StopwatchWatcher());
     }
 
     void updateShortcuts() {
@@ -80,13 +72,6 @@ class ShortcutController {
                 dynamicShortcuts.add(createNewTimerShortcut());
             } else {
                 disabledShortcutIds.add(mUiDataModel.getShortcutId(R.string.category_timer, R.string.action_create));
-            }
-
-            if (SettingsDAO.isStopwatchTabVisible(mPrefs)) {
-                dynamicShortcuts.add(createStopwatchShortcut());
-            } else {
-                disabledShortcutIds.add(mUiDataModel.getShortcutId(R.string.category_stopwatch, R.string.action_start));
-                disabledShortcutIds.add(mUiDataModel.getShortcutId(R.string.category_stopwatch, R.string.action_pause));
             }
 
             mShortcutManager.setDynamicShortcuts(dynamicShortcuts);
@@ -144,48 +129,5 @@ class ShortcutController {
             .setIntent(intent)
             .setRank(1)
             .build();
-    }
-
-    @NonNull
-    private ShortcutInfo createStopwatchShortcut() {
-        Context localizedContext = Utils.getLocalizedContext(mContext, SettingsDAO.getLanguageCode(mPrefs));
-
-        final @StringRes int action = mDataModel.getStopwatch().isRunning()
-            ? R.string.action_pause
-            : R.string.action_start;
-        final String shortcutId = mUiDataModel.getShortcutId(R.string.category_stopwatch, action);
-        final ShortcutInfo.Builder shortcut = new ShortcutInfo.Builder(localizedContext, shortcutId)
-            .setIcon(Icon.createWithResource(localizedContext, R.drawable.shortcut_stopwatch))
-            .setActivity(mComponentName)
-            .setRank(2);
-        final Intent intent;
-
-        if (mDataModel.getStopwatch().isRunning()) {
-            intent = new Intent(StopwatchReceiver.ACTION_PAUSE_STOPWATCH).putExtra(Events.EXTRA_EVENT_LABEL, R.string.label_shortcut);
-            shortcut.setShortLabel(localizedContext.getString(R.string.shortcut_pause_stopwatch_short)).setLongLabel(localizedContext.getString(R.string.shortcut_pause_stopwatch_long));
-        } else {
-            intent = new Intent(StopwatchReceiver.ACTION_START_STOPWATCH).putExtra(Events.EXTRA_EVENT_LABEL, R.string.label_shortcut);
-            shortcut.setShortLabel(localizedContext.getString(R.string.shortcut_start_stopwatch_short)).setLongLabel(localizedContext.getString(R.string.shortcut_start_stopwatch_long));
-        }
-
-        intent.setClass(localizedContext, HandleShortcuts.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-
-        return shortcut.setIntent(intent).build();
-    }
-
-    private class StopwatchWatcher implements StopwatchListener {
-        @Override
-        public void stopwatchUpdated(@NonNull Stopwatch after) {
-            if (!DeviceUtils.isUserUnlocked(mContext)) {
-                return;
-            }
-
-            try {
-                mShortcutManager.updateShortcuts(Collections.singletonList(createStopwatchShortcut()));
-            } catch (IllegalStateException e) {
-                LogUtils.wtf(e);
-            }
-        }
-
     }
 }

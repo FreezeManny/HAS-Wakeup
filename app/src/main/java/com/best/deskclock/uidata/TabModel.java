@@ -23,7 +23,6 @@ import com.best.deskclock.alarms.AlarmUpdateHandler;
 import com.best.deskclock.base.AppExecutors;
 import com.best.deskclock.data.DataModel;
 import com.best.deskclock.data.SettingsDAO;
-import com.best.deskclock.data.Stopwatch;
 import com.best.deskclock.data.Timer;
 import com.best.deskclock.provider.Alarm;
 import com.best.deskclock.utils.ThemeUtils;
@@ -74,7 +73,6 @@ final class TabModel {
         final boolean isAlarmTabVisible = SettingsDAO.isAlarmTabVisible(mPrefs);
         final boolean isClockTabVisible = SettingsDAO.isClockTabVisible(mPrefs);
         final boolean isTimerTabVisible = SettingsDAO.isTimerTabVisible(mPrefs);
-        final boolean isStopwatchTabVisible = SettingsDAO.isStopwatchTabVisible(mPrefs);
 
         if (isAlarmTabVisible) {
             newActiveTabs.add(Tab.ALARMS);
@@ -86,10 +84,6 @@ final class TabModel {
 
         if (isTimerTabVisible) {
             newActiveTabs.add(Tab.TIMERS);
-        }
-
-        if (isStopwatchTabVisible) {
-            newActiveTabs.add(Tab.STOPWATCH);
         }
 
         // This shouldn't happen because it's impossible to uncheck all the entries in the "Visible tabs" setting
@@ -141,14 +135,6 @@ final class TabModel {
                 if (!timer.isReset()) {
                     dataModel.resetTimer(timer, R.string.label_deskclock);
                 }
-            }
-        }
-
-        // Reset running stopwatch if the Stopwatch tab is not visible
-        if (recentlyHiddenTabs.contains(Tab.STOPWATCH)) {
-            final Stopwatch stopwatch = dataModel.getStopwatch();
-            if (!stopwatch.isReset()) {
-                dataModel.resetStopwatch();
             }
         }
 

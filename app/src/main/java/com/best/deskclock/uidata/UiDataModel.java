@@ -19,7 +19,6 @@ import com.best.deskclock.DeskClockApplication;
 import com.best.deskclock.R;
 import com.best.deskclock.alarms.AlarmFragment;
 import com.best.deskclock.clock.ClockFragment;
-import com.best.deskclock.stopwatch.StopwatchFragment;
 import com.best.deskclock.timer.TimerFragment;
 
 import java.util.Calendar;
@@ -237,10 +236,6 @@ public final class UiDataModel {
     @NonNull
     public String getShortcutId(@StringRes int category, @StringRes int action) {
         Context appContext = DeskClockApplication.getAppContext();
-
-        if (category == R.string.category_stopwatch) {
-            return appContext.getString(category);
-        }
         return appContext.getString(category) + "_" + appContext.getString(action);
     }
 
@@ -293,8 +288,7 @@ public final class UiDataModel {
     public enum Tab {
         ALARMS(AlarmFragment.class, R.id.page_alarm, R.string.menu_alarm),
         CLOCKS(ClockFragment.class, R.id.page_clock, R.string.menu_clock),
-        TIMERS(TimerFragment.class, R.id.page_timer, R.string.menu_timer),
-        STOPWATCH(StopwatchFragment.class, R.id.page_stopwatch, R.string.menu_stopwatch);
+        TIMERS(TimerFragment.class, R.id.page_timer, R.string.menu_timer);
 
         private final String mFragmentClassName;
         private final int mPageResId;

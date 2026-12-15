@@ -103,7 +103,6 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
         Preference mClockSettingsPref;
         Preference mAlarmSettingsPref;
         Preference mTimerSettingsPref;
-        Preference mStopwatchSettingsPref;
         Preference mWidgetsSettings;
         Preference mPermissionsManagement;
         Preference mPermissionMessage;
@@ -224,7 +223,6 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
             mClockSettingsPref = findPreference(KEY_CLOCK_SETTINGS);
             mAlarmSettingsPref = findPreference(KEY_ALARM_SETTINGS);
             mTimerSettingsPref = findPreference(KEY_TIMER_SETTINGS);
-            mStopwatchSettingsPref = findPreference(KEY_STOPWATCH_SETTINGS);
             mWidgetsSettings = findPreference(KEY_WIDGETS_SETTINGS);
             mPermissionsManagement = findPreference(KEY_PERMISSIONS_MANAGEMENT);
             mPermissionMessage = findPreference(KEY_PERMISSION_MESSAGE);
@@ -282,7 +280,6 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
                 case KEY_CLOCK_SETTINGS -> animateAndShowFragment(new ClockSettingsFragment());
                 case KEY_ALARM_SETTINGS -> animateAndShowFragment(new AlarmSettingsFragment());
                 case KEY_TIMER_SETTINGS -> animateAndShowFragment(new TimerSettingsFragment());
-                case KEY_STOPWATCH_SETTINGS -> animateAndShowFragment(new StopwatchSettingsFragment());
                 case KEY_WIDGETS_SETTINGS -> animateAndShowFragment(new WidgetSettingsFragment());
                 case KEY_PERMISSION_MESSAGE, KEY_PERMISSIONS_MANAGEMENT -> animateAndShowFragment(
                     new PermissionsManagementActivity.PermissionsManagementFragment()
@@ -299,7 +296,6 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
                 case KEY_CLOCK_SETTINGS -> SettingsDAO.isClockTabVisible(getPrefs());
                 case KEY_ALARM_SETTINGS -> SettingsDAO.isAlarmTabVisible(getPrefs());
                 case KEY_TIMER_SETTINGS -> SettingsDAO.isTimerTabVisible(getPrefs());
-                case KEY_STOPWATCH_SETTINGS -> SettingsDAO.isStopwatchTabVisible(getPrefs());
                 case KEY_PERMISSION_MESSAGE -> PermissionUtils.areEssentialPermissionsNotGranted(requireContext());
                 default -> super.isPreferenceVisible(pref, key);
             };
@@ -318,8 +314,6 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
             mAlarmSettingsPref.setOnPreferenceClickListener(this);
 
             mTimerSettingsPref.setOnPreferenceClickListener(this);
-
-            mStopwatchSettingsPref.setOnPreferenceClickListener(this);
 
             mWidgetsSettings.setOnPreferenceClickListener(this);
 
@@ -394,7 +388,6 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
                 appendFileToZip(zipOutputStream, getPrefs().getString(KEY_ALARM_BACKGROUND_IMAGE, null));
                 appendFileToZip(zipOutputStream, getPrefs().getString(KEY_TIMER_DURATION_FONT, null));
                 appendFileToZip(zipOutputStream, getPrefs().getString(KEY_TIMER_BACKGROUND_IMAGE, null));
-                appendFileToZip(zipOutputStream, getPrefs().getString(KEY_SW_FONT, null));
                 appendFileToZip(zipOutputStream, getPrefs().getString(KEY_DIGITAL_CLOCK_FONT, null));
 
                 List<Alarm> alarms = Alarm.getAlarms(context.getContentResolver(), null);
@@ -438,7 +431,6 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
             editor.remove(KEY_ALARM_BACKGROUND_IMAGE);
             editor.remove(KEY_TIMER_DURATION_FONT);
             editor.remove(KEY_TIMER_BACKGROUND_IMAGE);
-            editor.remove(KEY_SW_FONT);
             editor.remove(KEY_DIGITAL_CLOCK_FONT);
             editor.commit();
 

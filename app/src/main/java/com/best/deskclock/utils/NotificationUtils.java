@@ -74,11 +74,6 @@ public class NotificationUtils {
      */
     public static final String TIMER_MISSED_NOTIFICATION_CHANNEL_ID = "timerMissedNotification";
 
-    /**
-     * Notification channel containing all stopwatch notifications.
-     */
-    public static final String STOPWATCH_NOTIFICATION_CHANNEL_ID = "stopwatchNotification_v2";
-
     public static final String EXTRA_UPDATE_ALARM_NOTIFICATIONS = "EXTRA_UPDATE_ALARM_NOTIFICATIONS";
 
     private static final String TAG = NotificationUtils.class.getSimpleName();
@@ -113,10 +108,6 @@ public class NotificationUtils {
 
         CHANNEL_PROPS.put(FIRING_NOTIFICATION_CHANNEL_ID, new int[]{
             R.string.firing_alarms_timers_channel, IMPORTANCE_HIGH, ENABLE_LIGHTS
-        });
-
-        CHANNEL_PROPS.put(STOPWATCH_NOTIFICATION_CHANNEL_ID, new int[]{
-            R.string.stopwatch_channel, IMPORTANCE_DEFAULT, LOCKSCREEN_PUBLIC | HIDE_BADGE
         });
 
         CHANNEL_PROPS.put(TIMER_MODEL_NOTIFICATION_CHANNEL_ID, new int[]{

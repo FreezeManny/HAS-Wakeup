@@ -19,9 +19,4 @@
         android:enabled="true"
         android:icon="@drawable/ic_tab_timer"
         android:title="@string/menu_timer" />
-    <item
-        android:id="@+id/page_stopwatch"
-        android:enabled="true"
-        android:icon="@drawable/ic_tab_stopwatch"
-        android:title="@string/menu_stopwatch" />
 </menu>

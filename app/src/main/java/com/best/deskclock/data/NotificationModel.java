@@ -42,13 +42,6 @@ public final class NotificationModel {
     //
 
     /**
-     * @return a value that identifies the stopwatch notification
-     */
-    int getStopwatchNotificationId() {
-        return Integer.MAX_VALUE - 1;
-    }
-
-    /**
      * @return a value that identifies the notification for running/paused timers
      */
     public int getUnexpiredTimerNotificationId(int timerId) {

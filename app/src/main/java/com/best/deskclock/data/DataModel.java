@@ -74,11 +74,6 @@ public final class DataModel {
     private SilentSettingsModel mSilentSettingsModel;
 
     /**
-     * The model from which stopwatch data are fetched.
-     */
-    private StopwatchModel mStopwatchModel;
-
-    /**
      * The model from which notification data are fetched.
      */
     private NotificationModel mNotificationModel;
@@ -113,7 +108,6 @@ public final class DataModel {
         mCityModel = new CityModel(appContext, prefs);
         mAlarmModel = new AlarmModel(prefs, mRingtoneModel);
         mSilentSettingsModel = new SilentSettingsModel(appContext, mNotificationModel);
-        mStopwatchModel = new StopwatchModel(appContext, prefs, mNotificationModel);
         mTimerModel = new TimerModel(appContext, prefs, mRingtoneModel, mNotificationModel);
     }
 
@@ -133,16 +127,14 @@ public final class DataModel {
     public void updateAfterReboot() {
         enforceMainLooper();
         mTimerModel.updateTimersAfterReboot();
-        mStopwatchModel.setStopwatch(getStopwatch().updateAfterReboot());
     }
 
     /**
-     * Updates all timers and the stopwatch after the device's time has changed.
+     * Updates all timers after the device's time has changed.
      */
     public void updateAfterTimeSet() {
         enforceMainLooper();
         mTimerModel.updateTimersAfterTimeSet();
-        mStopwatchModel.setStopwatch(getStopwatch().updateAfterTimeSet());
     }
 
     /**
@@ -199,7 +191,6 @@ public final class DataModel {
             mTimerModel.updateNotification();
             mTimerModel.updateMissedNotification();
             mTimerModel.updateHeadsUpNotification();
-            mStopwatchModel.updateNotification();
             mSilentSettingsModel.updateSilentState();
         }
     }
@@ -213,7 +204,6 @@ public final class DataModel {
         mTimerModel.updateNotification();
         mTimerModel.updateMissedNotification();
         mTimerModel.updateHeadsUpNotification();
-        mStopwatchModel.updateNotification();
     }
 
     /**
@@ -662,96 +652,6 @@ public final class DataModel {
     public void setAlarmRingtoneUriFromSettings(@NonNull Uri uri) {
         enforceMainLooper();
         mAlarmModel.setAlarmRingtoneUriFromSettings(uri);
-    }
-
-    /**
-     * @param stopwatchListener to be notified when stopwatch changes or laps are added
-     */
-    public void addStopwatchListener(@NonNull StopwatchListener stopwatchListener) {
-        enforceMainLooper();
-        mStopwatchModel.addStopwatchListener(stopwatchListener);
-    }
-
-    /**
-     * @param stopwatchListener to no longer be notified when stopwatch changes or laps are added
-     */
-    public void removeStopwatchListener(@NonNull StopwatchListener stopwatchListener) {
-        enforceMainLooper();
-        mStopwatchModel.removeStopwatchListener(stopwatchListener);
-    }
-
-    /**
-     * @return the current state of the stopwatch
-     */
-    public Stopwatch getStopwatch() {
-        enforceMainLooper();
-        return mStopwatchModel.getStopwatch();
-    }
-
-    /**
-     *
-     */
-    public void startStopwatch() {
-        enforceMainLooper();
-        mStopwatchModel.setStopwatch(getStopwatch().start());
-    }
-
-    /**
-     *
-     */
-    public void pauseStopwatch() {
-        enforceMainLooper();
-        mStopwatchModel.setStopwatch(getStopwatch().pause());
-    }
-
-    /**
-     *
-     */
-    public void resetStopwatch() {
-        enforceMainLooper();
-        mStopwatchModel.setStopwatch(getStopwatch().reset());
-    }
-
-    /**
-     * @return the laps recorded for this stopwatch
-     */
-    @NonNull
-    public List<Lap> getLaps() {
-        enforceMainLooper();
-        return (mStopwatchModel != null) ? mStopwatchModel.getLaps() : new ArrayList<>();
-    }
-
-    /**
-     * @return a newly recorded lap completed now; {@code null} if no more laps can be added
-     */
-    public Lap addLap() {
-        enforceMainLooper();
-        return mStopwatchModel.addLap();
-    }
-
-    /**
-     * @return {@code true} iff more laps can be recorded
-     */
-    public boolean canAddMoreLaps() {
-        enforceMainLooper();
-        return mStopwatchModel.canAddMoreLaps();
-    }
-
-    /**
-     * @return the longest lap time of all recorded laps and the current lap
-     */
-    public long getLongestLapTime() {
-        enforceMainLooper();
-        return mStopwatchModel.getLongestLapTime();
-    }
-
-    /**
-     * @param time a point in time after the end of the last lap
-     * @return the elapsed time between the given {@code time} and the end of the previous lap
-     */
-    public long getCurrentLapTime(long time) {
-        enforceMainLooper();
-        return mStopwatchModel.getCurrentLapTime(time);
     }
 
     /**
