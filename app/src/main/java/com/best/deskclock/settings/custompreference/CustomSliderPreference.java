@@ -36,7 +36,6 @@ import com.best.deskclock.ringtone.RingtonePreviewKlaxon;
 import com.best.deskclock.utils.RingtoneUtils;
 import com.best.deskclock.utils.ThemeUtils;
 import com.best.deskclock.utils.Utils;
-import com.best.deskclock.utils.WidgetUtils;
 import com.google.android.material.color.MaterialColors;
 import com.google.android.material.slider.Slider;
 
@@ -116,7 +115,6 @@ public class CustomSliderPreference extends Preference {
             resetPreference();
             setSliderProgress(mBinding.summary);
             startRingtonePreviewForExternalAudioDevices();
-            updateDigitalWidgets();
             updateSliderButtonStates();
             updateResetButtonStates();
         });
@@ -139,7 +137,6 @@ public class CustomSliderPreference extends Preference {
             public void onStopTrackingTouch(@NonNull Slider slider) {
                 int finalProgress = (int) slider.getValue();
                 saveSliderValue(finalProgress);
-                updateDigitalWidgets();
             }
         });
     }
@@ -315,7 +312,6 @@ public class CustomSliderPreference extends Preference {
             updateSliderSummary(sliderSummary, newSliderValue);
             saveSliderValue(newSliderValue);
             startRingtonePreviewForExternalAudioDevices();
-            updateDigitalWidgets();
             updateSliderButtonStates();
             updateResetButtonStates();
         });
@@ -458,40 +454,6 @@ public class CustomSliderPreference extends Preference {
      */
     private void resetPreference() {
         mPrefs.edit().remove(getKey()).apply();
-    }
-
-    /**
-     * Update digital widgets if the Preference is linked to the widgets one.
-     */
-    private void updateDigitalWidgets() {
-        if (!isCentralFabSizePreference()
-            && !isSideFabSizePreference()
-            && !isDateAndNextAlarmSizePreference()
-            && !isCityNameSizePreference()
-            && !isCityTimeDifferenceSizePreference()
-            && !isCityNoteSizePreference()
-            && !isCityDigitalClockSizePreference()
-            && !isScreensaverBrightnessPreference()
-            && !isScreensaverDigitalClockFontSizePreference()
-            && !isScreensaverAnalogClockSizePreference()
-            && !isScreensaverBlurIntensityPreference()
-            && !isShakeIntensityPreference()
-            && !isTimerShakeIntensityPreference()
-            && !isTimerShadowOffsetPreference()
-            && !isTimerBlurIntensityPreference()
-            && !isAlarmDigitalClockFontSizePreference()
-            && !isAlarmTitleFontSizePreference()
-            && !isAlarmShadowOffsetPreference()
-            && !isAlarmBlurIntensityPreference()
-            && !isSlideZoneHeightPreference()
-            && !isExternalAudioDeviceVolumePreference()
-            && !isAnalogClockSizePreference()
-            && !isCityAnalogClockSizePreference()
-            && !isAlarmAnalogClockSizePreference()
-            && !isDigitalClockFontSizePreference()) {
-
-            WidgetUtils.updateAllDigitalWidgets(getContext());
-        }
     }
 
     /**

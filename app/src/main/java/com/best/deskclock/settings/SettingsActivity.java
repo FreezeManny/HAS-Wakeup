@@ -8,7 +8,6 @@ package com.best.deskclock.settings;
 
 import static com.best.deskclock.settings.PreferencesKeys.*;
 import static com.best.deskclock.utils.NotificationUtils.EXTRA_UPDATE_ALARM_NOTIFICATIONS;
-import static com.best.deskclock.utils.WidgetUtils.EXTRA_UPDATE_WIDGETS;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
@@ -101,7 +100,6 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
 
         Preference mInterfaceCustomizationPref;
         Preference mAlarmSettingsPref;
-        Preference mWidgetsSettings;
         Preference mPermissionsManagement;
         Preference mPermissionMessage;
         Preference mBackupRestorePref;
@@ -186,7 +184,6 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
 
                                 Intent restartIntent = new Intent(appContext, DeskClock.class);
                                 restartIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                                restartIntent.putExtra(EXTRA_UPDATE_WIDGETS, true);
                                 restartIntent.putExtra(EXTRA_UPDATE_ALARM_NOTIFICATIONS, true);
 
                                 appContext.startActivity(restartIntent);
@@ -219,7 +216,6 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
 
             mInterfaceCustomizationPref = findPreference(KEY_INTERFACE_CUSTOMIZATION);
             mAlarmSettingsPref = findPreference(KEY_ALARM_SETTINGS);
-            mWidgetsSettings = findPreference(KEY_WIDGETS_SETTINGS);
             mPermissionsManagement = findPreference(KEY_PERMISSIONS_MANAGEMENT);
             mPermissionMessage = findPreference(KEY_PERMISSION_MESSAGE);
             mBackupRestorePref = findPreference(KEY_BACKUP_RESTORE_PREFERENCES);
@@ -274,7 +270,6 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
             switch (pref.getKey()) {
                 case KEY_INTERFACE_CUSTOMIZATION -> animateAndShowFragment(new InterfaceCustomizationFragment());
                 case KEY_ALARM_SETTINGS -> animateAndShowFragment(new AlarmSettingsFragment());
-                case KEY_WIDGETS_SETTINGS -> animateAndShowFragment(new WidgetSettingsFragment());
                 case KEY_PERMISSION_MESSAGE, KEY_PERMISSIONS_MANAGEMENT -> animateAndShowFragment(
                     new PermissionsManagementActivity.PermissionsManagementFragment()
                 );
@@ -301,8 +296,6 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
             mInterfaceCustomizationPref.setOnPreferenceClickListener(this);
 
             mAlarmSettingsPref.setOnPreferenceClickListener(this);
-
-            mWidgetsSettings.setOnPreferenceClickListener(this);
 
             mPermissionsManagement.setOnPreferenceClickListener(this);
 

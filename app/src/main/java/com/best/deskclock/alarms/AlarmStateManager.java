@@ -47,7 +47,6 @@ import com.best.deskclock.utils.RingtoneUtils;
 import com.best.deskclock.utils.SdkUtils;
 import com.best.deskclock.utils.ThemeUtils;
 import com.best.deskclock.utils.Utils;
-import com.best.deskclock.utils.WidgetUtils;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -186,8 +185,6 @@ public final class AlarmStateManager extends BroadcastReceiver {
             Intent nextAlarmChangedIntent = new Intent(ACTION_NEXT_ALARM_CHANGED_BY_CLOCK);
             nextAlarmChangedIntent.setPackage(context.getPackageName());
             context.sendBroadcast(nextAlarmChangedIntent);
-
-            WidgetUtils.updateAllDigitalWidgets(context);
         });
     }
 

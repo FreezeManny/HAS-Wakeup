@@ -246,53 +246,5 @@
             android:foregroundServiceType="systemExempted">
         </service>
 
-        <!-- ============================================================== -->
-        <!-- App widget components.                                         -->
-        <!-- ============================================================== -->
-
-        <!-- Next alarm -->
-        <activity
-            android:name="com.best.deskclock.widgets.WidgetConfiguration$NextAlarmWidgetConfiguration"
-            android:excludeFromRecents="true"
-            android:label="@string/next_alarm_widget"
-            android:theme="@style/Theme.DeskClock" />
-
-        <receiver
-            android:name="com.best.deskclock.widgets.NextAlarmAppWidgetProvider"
-            android:exported="true"
-            android:label="@string/next_alarm_widget">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="android.intent.action.CONFIGURATION_CHANGED" />
-                <action android:name="android.intent.action.LOCALE_CHANGED" />
-                <action android:name="android.intent.action.APPLICATION_LOCALE_CHANGED" />
-                <action android:name="android.intent.action.TIME_SET" />
-                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/appwidget_next_alarm" />
-        </receiver>
-
-        <!-- Compact lock screen next wakeup widget -->
-        <receiver
-            android:name="com.best.deskclock.widgets.LockScreenNextAlarmWidgetProvider"
-            android:exported="true"
-            android:label="@string/lockscreen_next_alarm_widget">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="android.app.action.NEXT_ALARM_CLOCK_CHANGED" />
-                <action android:name="com.best.deskclock.NEXT_ALARM_CHANGED_BY_CLOCK" />
-                <action android:name="android.intent.action.LOCALE_CHANGED" />
-                <action android:name="android.intent.action.APPLICATION_LOCALE_CHANGED" />
-                <action android:name="android.intent.action.TIME_SET" />
-                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/appwidget_lockscreen_next_alarm" />
-        </receiver>
-
     </application>
 </manifest>

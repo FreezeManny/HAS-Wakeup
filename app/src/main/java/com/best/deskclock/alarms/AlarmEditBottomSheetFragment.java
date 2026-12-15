@@ -55,7 +55,6 @@ import com.best.deskclock.base.AppExecutors;
 import com.best.deskclock.data.DataModel;
 import com.best.deskclock.data.SettingsDAO;
 import com.best.deskclock.data.Weekdays;
-import com.best.deskclock.data.WidgetDAO;
 import com.best.deskclock.databinding.AlarmEditBottomSheetBinding;
 import com.best.deskclock.databinding.DeskClockBinding;
 import com.best.deskclock.dialogfragment.CategorySelectionDialogFragment;
@@ -92,7 +91,6 @@ import com.best.deskclock.utils.RingtoneUtils;
 import com.best.deskclock.utils.SdkUtils;
 import com.best.deskclock.utils.ThemeUtils;
 import com.best.deskclock.utils.Utils;
-import com.best.deskclock.utils.WidgetUtils;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
@@ -1313,7 +1311,6 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
             return;
         }
 
-        boolean updateWidgets = !Objects.equals(mAlarm.label, mOriginalAlarm.label);
         boolean minorUpdate = !timeChanged;
         boolean popToast = timeChanged || isNewAlarmCreated;
 
@@ -1338,11 +1335,6 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
             Bundle result = new Bundle();
             result.putLong(SCROLL_TO_ALARM_ID, mAlarm.id);
             getParentFragmentManager().setFragmentResult(REQUEST_KEY, result);
-        }
-
-        if (updateWidgets) {
-            Context appContext = requireContext().getApplicationContext();
-            WidgetUtils.updateAllDigitalWidgets(appContext);
         }
     }
 

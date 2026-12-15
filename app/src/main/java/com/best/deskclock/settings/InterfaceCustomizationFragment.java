@@ -38,7 +38,6 @@ import com.best.deskclock.utils.FileUtils;
 import com.best.deskclock.utils.NotificationUtils;
 import com.best.deskclock.utils.ThemeUtils;
 import com.best.deskclock.utils.Utils;
-import com.best.deskclock.utils.WidgetUtils;
 
 import java.text.Collator;
 import java.util.ArrayList;
@@ -175,7 +174,6 @@ public class InterfaceCustomizationFragment extends BaseSettingsScreenFragment
         restoreCustomFileDialogIfNeeded(KEY_GENERAL_FONT, mGeneralFontPref, fontPickerLauncher, null);
 
         if (isLanguageChanged) {
-            WidgetUtils.updateAllDigitalWidgets(requireContext());
             Controller.getController().updateShortcuts();
             NotificationUtils.updateAlarmNotifications(
                 requireContext().getApplicationContext(),

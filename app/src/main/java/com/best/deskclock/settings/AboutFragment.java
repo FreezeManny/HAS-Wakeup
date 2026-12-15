@@ -8,7 +8,6 @@ import static com.best.deskclock.settings.PreferencesDefaultValues.DEBUG_LANGUAG
 import static com.best.deskclock.settings.PreferencesDefaultValues.PURPLE_ACCENT_COLOR;
 import static com.best.deskclock.settings.PreferencesDefaultValues.RED_ACCENT_COLOR;
 import static com.best.deskclock.settings.PreferencesKeys.*;
-import static com.best.deskclock.utils.WidgetUtils.EXTRA_UPDATE_WIDGETS;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
@@ -510,7 +509,6 @@ public class AboutFragment extends BaseSettingsScreenFragment
 
                     Intent restartIntent = new Intent(appContext, DeskClock.class);
                     restartIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                    restartIntent.putExtra(EXTRA_UPDATE_WIDGETS, true);
                     appContext.startActivity(restartIntent);
                     Runtime.getRuntime().exit(0);
                 }

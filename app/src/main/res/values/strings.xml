@@ -1430,18 +1430,6 @@
     <string name="vertical_widget">Vertical clock</string>
     <!-- Label for next alarm widget displayed in the widget picker -->
     <string name="next_alarm_widget">Next alarm</string>
-    <!-- Label for compact lock screen next wakeup widget displayed in the widget picker -->
-    <string name="lockscreen_next_alarm_widget">Lock screen wakeup</string>
-    <!-- Description for compact lock screen next wakeup widget -->
-    <string name="lockscreen_next_alarm_widget_description">Compact widget showing your next wakeup time</string>
-    <!-- Short label shown in the lock screen widget when wakeup is turned off -->
-    <string name="lockscreen_widget_off">Off</string>
-    <!-- Short label shown in the lock screen widget when wakeup is snoozed -->
-    <string name="lockscreen_widget_snoozed">Snoozed</string>
-    <!-- Accessibility description for the lock screen widget when an alarm is set -->
-    <string name="lockscreen_widget_content_description_alarm">Next wakeup at %1$s</string>
-    <!-- Accessibility description for the lock screen widget when no alarm is set -->
-    <string name="lockscreen_widget_content_description_off">Wakeup is off</string>
     <!-- Title to display the background on the digital widget. -->
     <string name="widget_background_title">Display the background</string>
     <!-- Title to enable the ability to customize the digital widget background corner radius. -->

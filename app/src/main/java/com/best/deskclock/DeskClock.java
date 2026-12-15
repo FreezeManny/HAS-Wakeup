@@ -24,7 +24,6 @@ import static com.best.deskclock.settings.PreferencesDefaultValues.VISIBLE_TAB_A
 import static com.best.deskclock.settings.PreferencesKeys.*;
 import static com.best.deskclock.utils.AnimatorUtils.getScaleAnimator;
 import static com.best.deskclock.utils.NotificationUtils.EXTRA_UPDATE_ALARM_NOTIFICATIONS;
-import static com.best.deskclock.utils.WidgetUtils.EXTRA_UPDATE_WIDGETS;
 
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
@@ -97,7 +96,6 @@ import com.best.deskclock.utils.PermissionUtils;
 import com.best.deskclock.utils.SdkUtils;
 import com.best.deskclock.utils.ThemeUtils;
 import com.best.deskclock.utils.Utils;
-import com.best.deskclock.utils.WidgetUtils;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.bottomnavigation.BottomNavigationItemView;
 import com.google.android.material.bottomnavigation.BottomNavigationMenuView;
@@ -117,7 +115,6 @@ import java.util.Set;
  */
 public class DeskClock extends BaseActivity implements FabContainer {
 
-    public static final String ACTION_SHOW_ALARMS_FROM_NEXT_ALARM_WIDGET = "com.best.deskclock.action.SHOW_ALARMS_FROM_NEXT_ALARM_WIDGET";
 
     private DeskClockBinding mBinding;
 
@@ -302,11 +299,6 @@ public class DeskClock extends BaseActivity implements FabContainer {
 
         Intent intent = getIntent();
         if (intent != null) {
-            if (intent.getBooleanExtra(EXTRA_UPDATE_WIDGETS, false)) {
-                WidgetUtils.updateAllWidgets(this);
-                intent.removeExtra(EXTRA_UPDATE_WIDGETS);
-            }
-
             if (intent.getBooleanExtra(EXTRA_UPDATE_ALARM_NOTIFICATIONS, false)) {
                 NotificationUtils.updateAlarmNotifications(
                     this, SettingsDAO.getLanguageCode(getPrefs()), SettingsDAO.getGlobalIntentId(getPrefs()));
@@ -1007,14 +999,7 @@ public class DeskClock extends BaseActivity implements FabContainer {
      * Displays the right tab if the application has been closed and then reopened from the notification.
      */
     private void showTabFromIntent() {
-        final Intent intent = getIntent();
-        if (intent != null) {
-            final String action = intent.getAction();
-            if (ACTION_SHOW_ALARMS_FROM_NEXT_ALARM_WIDGET.equals(action)) {
-                getUiDataModel().setSelectedTab(UiDataModel.Tab.ALARMS);
-                intent.setAction(null);
-            }
-        }
+        // No widget tab routing.
     }
 
     /**

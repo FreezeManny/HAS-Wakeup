@@ -256,14 +256,6 @@ public class ClockUtils {
     }
 
     /**
-     * Apply the clock icon font to the next alarm view.
-     */
-    public static void setClockIconTypeface(@NonNull View clock) {
-        final TextView nextAlarmIconView = clock.findViewById(R.id.nextAlarmIcon);
-        nextAlarmIconView.setTypeface(getAlarmIconTypeface(clock.getContext()));
-    }
-
-    /**
      * <ul>
      *     <li>To display the alarm clock in this font, use the character {@link R.string#clock_emoji}.</li>
      *     <li>To display the label in this font, use the character {@link R.string#label_emoji}.</li>
