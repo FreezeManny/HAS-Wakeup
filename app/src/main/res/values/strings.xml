@@ -131,6 +131,10 @@
     <string name="alarm_in_countdown">Alarm in %s</string>
     <!-- Action button to skip only the next upcoming wakeup without disabling daily repeat -->
     <string name="skip_next_wakeup">Skip next wakeup</string>
+    <!-- Confirmation dialog message before skipping the next upcoming wakeup -->
+    <string name="skip_next_wakeup_confirm_message">Skip your next wakeup at %s? Your daily wakeup will still ring the following day.</string>
+    <!-- Positive button label in the skip next wakeup confirmation dialog -->
+    <string name="skip_next_wakeup_action">Skip</string>
     <!-- Label title in the alarm editing panel to pause alarm -->
     <string name="pause_alarm_title">Pause alarm</string>
     <!-- Label title in the alarm editing panel when the pause is set -->

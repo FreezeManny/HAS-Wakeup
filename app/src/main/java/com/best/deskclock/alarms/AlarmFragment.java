@@ -32,6 +32,8 @@ import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.content.res.AppCompatResources;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.view.HapticFeedbackConstantsCompat;
 import androidx.fragment.app.Fragment;
@@ -51,6 +53,7 @@ import com.best.deskclock.dialogfragment.SpinnerTimePickerDialogFragment;
 import com.best.deskclock.events.Events;
 import com.best.deskclock.provider.Alarm;
 import com.best.deskclock.provider.AlarmInstance;
+import com.best.deskclock.uicomponents.CustomDialog;
 import com.best.deskclock.uicomponents.SleepScheduleDialView;
 import com.best.deskclock.uicomponents.toast.ToastManager;
 import com.best.deskclock.uidata.UiConfig;
@@ -89,6 +92,8 @@ public final class AlarmFragment extends DeskClockFragment
     private Alarm mSchedule;
     @Nullable
     private AlarmInstance mCurrentInstance;
+    @Nullable
+    private AlertDialog mSkipConfirmDialog;
 
     private boolean mCreatingDefaultSchedule = false;
     private boolean mIsDraggingDial = false;
@@ -238,6 +243,10 @@ public final class AlarmFragment extends DeskClockFragment
     public void onDestroyView() {
         getUiDataModel().removePeriodicCallback(mMidnightUpdater);
         mVolumeHandler.removeCallbacks(mVolumeRunnable);
+        if (mSkipConfirmDialog != null && mSkipConfirmDialog.isShowing()) {
+            mSkipConfirmDialog.dismiss();
+            mSkipConfirmDialog = null;
+        }
         if (mBinding != null) {
             mBinding.scheduleStatusText.removeCallbacks(mNextAlarmUpdater);
         }
@@ -462,22 +471,59 @@ public final class AlarmFragment extends DeskClockFragment
             AlarmEditBottomSheetFragment.show(getParentFragmentManager(), sheet);
         });
 
-        View.OnClickListener dismissCurrentInstance = v -> {
+        mBinding.dismissSnoozeButton.setOnClickListener(v -> {
+            Utils.performHapticFeedback(v, isVibrationsEnabled(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
+            dismissCurrentInstance();
+        });
+
+        mBinding.preemptiveDismissButton.setOnClickListener(v -> {
             if (mSchedule == null || mCurrentInstance == null) {
                 return;
             }
             Utils.performHapticFeedback(v, isVibrationsEnabled(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
-            Intent dismissIntent = AlarmStateManager.createStateChangeIntent(
-                requireContext(), mCurrentInstance,
-                AlarmStateManager.ALARM_DISMISS_TAG,
-                AlarmInstance.PREDISMISSED_STATE,
-                SettingsDAO.getGlobalIntentId(getPrefs())
-            );
-            requireContext().sendBroadcast(dismissIntent);
-        };
+            showSkipNextWakeupConfirmDialog();
+        });
+    }
 
-        mBinding.dismissSnoozeButton.setOnClickListener(dismissCurrentInstance);
-        mBinding.preemptiveDismissButton.setOnClickListener(dismissCurrentInstance);
+    private void showSkipNextWakeupConfirmDialog() {
+        if (mSchedule == null || mCurrentInstance == null || !isAdded()) {
+            return;
+        }
+        if (mSkipConfirmDialog != null && mSkipConfirmDialog.isShowing()) {
+            mSkipConfirmDialog.dismiss();
+        }
+
+        String formattedTime = AlarmUtils.getFormattedTime(requireContext(), mCurrentInstance.getAlarmTime());
+        mSkipConfirmDialog = CustomDialog.create(
+            requireContext(),
+            null,
+            AppCompatResources.getDrawable(requireContext(), R.drawable.ic_alarm_off),
+            getString(R.string.skip_next_wakeup),
+            getString(R.string.skip_next_wakeup_confirm_message, formattedTime),
+            null,
+            getString(R.string.skip_next_wakeup_action),
+            (d, w) -> dismissCurrentInstance(),
+            getString(android.R.string.cancel),
+            null,
+            null,
+            null,
+            null,
+            CustomDialog.SoftInputMode.NONE
+        );
+        mSkipConfirmDialog.show();
+    }
+
+    private void dismissCurrentInstance() {
+        if (mSchedule == null || mCurrentInstance == null || !isAdded()) {
+            return;
+        }
+        Intent dismissIntent = AlarmStateManager.createStateChangeIntent(
+            requireContext(), mCurrentInstance,
+            AlarmStateManager.ALARM_DISMISS_TAG,
+            AlarmInstance.PREDISMISSED_STATE,
+            SettingsDAO.getGlobalIntentId(getPrefs())
+        );
+        requireContext().sendBroadcast(dismissIntent);
     }
 
     private void setupFragmentResultListeners() {
