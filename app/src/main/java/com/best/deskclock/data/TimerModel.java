@@ -22,7 +22,6 @@ import android.app.Notification;
 import android.app.PendingIntent;
 import android.app.Service;
 import android.content.BroadcastReceiver;
-import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
@@ -33,7 +32,6 @@ import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.PowerManager;
-import android.service.quicksettings.TileService;
 import android.util.ArraySet;
 
 import androidx.annotation.NonNull;
@@ -48,7 +46,6 @@ import com.best.deskclock.base.AlarmAlertWakeLock;
 import com.best.deskclock.base.AppExecutors;
 import com.best.deskclock.events.Events;
 import com.best.deskclock.ringtone.RingtonePlayer;
-import com.best.deskclock.tiles.TimerTileService;
 import com.best.deskclock.timer.TimerAlertReceiver;
 import com.best.deskclock.timer.TimerKlaxon;
 import com.best.deskclock.timer.TimerService;
@@ -1240,9 +1237,6 @@ public final class TimerModel {
      * Update the timer tile in the quick settings panel.
      */
     private void updateQuickSettingsTile() {
-        if (SdkUtils.isAtLeastAndroid7()) {
-            TileService.requestListeningState(mContext, new ComponentName(mContext, TimerTileService.class));
-        }
     }
 
     /**

@@ -17,7 +17,6 @@ import android.app.AlarmManager;
 import android.app.AlarmManager.AlarmClockInfo;
 import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
-import android.content.ComponentName;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
@@ -26,7 +25,6 @@ import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Looper;
 import android.os.PowerManager;
-import android.service.quicksettings.TileService;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -41,7 +39,6 @@ import com.best.deskclock.data.SettingsDAO;
 import com.best.deskclock.events.Events;
 import com.best.deskclock.provider.Alarm;
 import com.best.deskclock.provider.AlarmInstance;
-import com.best.deskclock.tiles.AlarmTileService;
 import com.best.deskclock.uicomponents.toast.CustomToast;
 import com.best.deskclock.utils.AlarmUtils;
 import com.best.deskclock.utils.DeviceUtils;
@@ -183,10 +180,6 @@ public final class AlarmStateManager extends BroadcastReceiver {
         // Fix https://github.com/BlackyHawky/Clock/issues/369#issuecomment-3344303993
         if (!DeviceUtils.isUserUnlocked(storageContext)) {
             return;
-        }
-
-        if (SdkUtils.isAtLeastAndroid7()) {
-            TileService.requestListeningState(context, new ComponentName(context, AlarmTileService.class));
         }
 
         AppExecutors.getMainThread().post(() -> {

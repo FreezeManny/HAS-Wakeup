@@ -12,7 +12,6 @@ import static com.best.deskclock.utils.WidgetUtils.EXTRA_UPDATE_WIDGETS;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
-import android.content.ComponentName;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
@@ -20,7 +19,6 @@ import android.content.SharedPreferences;
 import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Bundle;
-import android.service.quicksettings.TileService;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
@@ -49,15 +47,11 @@ import com.best.deskclock.data.SettingsDAO;
 import com.best.deskclock.provider.Alarm;
 import com.best.deskclock.provider.ClockContract;
 import com.best.deskclock.settings.custompreference.CustomAboutTitlePreference;
-import com.best.deskclock.tiles.AlarmTileService;
-import com.best.deskclock.tiles.StopwatchTileService;
-import com.best.deskclock.tiles.TimerTileService;
 import com.best.deskclock.uicomponents.CustomDialog;
 import com.best.deskclock.uicomponents.toast.CustomToast;
 import com.best.deskclock.utils.FileUtils;
 import com.best.deskclock.utils.LogUtils;
 import com.best.deskclock.utils.NotificationUtils;
-import com.best.deskclock.utils.SdkUtils;
 import com.best.deskclock.utils.Utils;
 
 import java.io.BufferedOutputStream;
@@ -502,12 +496,6 @@ public class AboutFragment extends BaseSettingsScreenFragment
 
             AppExecutors.getMainThread().post(() -> {
                 Utils.stopService(appContext, KeepAliveService.class);
-
-                if (SdkUtils.isAtLeastAndroid7()) {
-                    TileService.requestListeningState(appContext, new ComponentName(appContext, AlarmTileService.class));
-                    TileService.requestListeningState(appContext, new ComponentName(appContext, TimerTileService.class));
-                    TileService.requestListeningState(appContext, new ComponentName(appContext, StopwatchTileService.class));
-                }
 
                 BackupAndRestoreManager.appNeedsRestart = true;
 

@@ -11,14 +11,12 @@ import static com.best.deskclock.utils.NotificationUtils.EXTRA_UPDATE_ALARM_NOTI
 import static com.best.deskclock.utils.WidgetUtils.EXTRA_UPDATE_WIDGETS;
 
 import android.annotation.SuppressLint;
-import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Bundle;
-import android.service.quicksettings.TileService;
 import android.text.Spannable;
 import android.text.SpannableString;
 import android.text.SpannableStringBuilder;
@@ -43,9 +41,6 @@ import com.best.deskclock.base.BaseSettingsScreenFragment;
 import com.best.deskclock.base.KeepAliveService;
 import com.best.deskclock.data.SettingsDAO;
 import com.best.deskclock.provider.Alarm;
-import com.best.deskclock.tiles.AlarmTileService;
-import com.best.deskclock.tiles.StopwatchTileService;
-import com.best.deskclock.tiles.TimerTileService;
 import com.best.deskclock.uicomponents.CollapsingToolbarBaseActivity;
 import com.best.deskclock.uicomponents.CustomDialog;
 import com.best.deskclock.uicomponents.toast.CustomToast;
@@ -517,13 +512,6 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
                 ContextCompat.startForegroundService(context, new Intent(context, KeepAliveService.class));
             } else {
                 Utils.stopService(context, KeepAliveService.class);
-            }
-
-            // Required to update the tiles
-            if (SdkUtils.isAtLeastAndroid7()) {
-                TileService.requestListeningState(context, new ComponentName(context, AlarmTileService.class));
-                TileService.requestListeningState(context, new ComponentName(context, TimerTileService.class));
-                TileService.requestListeningState(context, new ComponentName(context, StopwatchTileService.class));
             }
         }
 

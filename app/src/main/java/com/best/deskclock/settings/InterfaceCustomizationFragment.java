@@ -7,7 +7,6 @@ import static com.best.deskclock.settings.PreferencesDefaultValues.*;
 import static com.best.deskclock.settings.PreferencesKeys.*;
 
 import android.annotation.SuppressLint;
-import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -15,7 +14,6 @@ import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
-import android.service.quicksettings.TileService;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -36,9 +34,6 @@ import com.best.deskclock.base.KeepAliveService;
 import com.best.deskclock.controller.Controller;
 import com.best.deskclock.data.SettingsDAO;
 import com.best.deskclock.data.WidgetDAO;
-import com.best.deskclock.tiles.AlarmTileService;
-import com.best.deskclock.tiles.StopwatchTileService;
-import com.best.deskclock.tiles.TimerTileService;
 import com.best.deskclock.uicomponents.toast.CustomToast;
 import com.best.deskclock.utils.DeviceUtils;
 import com.best.deskclock.utils.FileUtils;
@@ -267,13 +262,6 @@ public class InterfaceCustomizationFragment extends BaseSettingsScreenFragment
                 requireView().post(() -> {
                     // Update the shortcuts (the ones that appear when long-pressing the app icon)
                     Controller.getController().updateShortcuts();
-
-                    // Update the tiles
-                    if (SdkUtils.isAtLeastAndroid7()) {
-                        TileService.requestListeningState(requireContext(), new ComponentName(requireContext(), AlarmTileService.class));
-                        TileService.requestListeningState(requireContext(), new ComponentName(requireContext(), TimerTileService.class));
-                        TileService.requestListeningState(requireContext(), new ComponentName(requireContext(), StopwatchTileService.class));
-                    }
                 });
             }
         }
