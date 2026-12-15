@@ -64,7 +64,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/alarm_header"
-        app:layout_constraintBottom_toTopOf="@+id/preemptive_dismiss_button">
+        app:layout_constraintBottom_toTopOf="@+id/bottom_action_container">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
@@ -95,62 +95,17 @@
                 tools:text="Sleep time: 8 hours" />
 
             <LinearLayout
-                android:id="@+id/snooze_active_card"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:paddingHorizontal="16dp"
-                android:paddingVertical="10dp"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:visibility="gone"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/sleep_duration_text"
-                tools:visibility="visible">
-
-                <ImageView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
-                    android:src="@drawable/ic_snooze"
-                    app:tint="?attr/colorPrimary"
-                    android:contentDescription="@null" />
-
-                <com.google.android.material.textview.MaterialTextView
-                    android:id="@+id/snooze_active_text"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:layout_marginHorizontal="12dp"
-                    android:textSize="15sp"
-                    android:textColor="?attr/colorPrimary"
-                    tools:text="Snoozed until 07:10" />
-
-                <com.google.android.material.button.MaterialButton
-                    style="?attr/materialButtonOutlinedStyle"
-                    android:id="@+id/dismiss_snooze_button"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:minHeight="36dp"
-                    android:text="@string/alarm_alert_dismiss_text"
-                    android:textColor="?android:attr/textColorPrimary"
-                    app:strokeColor="?attr/colorOnSurfaceVariant" />
-
-            </LinearLayout>
-
-            <LinearLayout
                 android:id="@+id/schedule_toggle_card"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                app:layout_goneMarginTop="18dp"
+                android:layout_marginTop="18dp"
                 android:paddingHorizontal="16dp"
                 android:paddingVertical="12dp"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/snooze_active_card">
+                app:layout_constraintTop_toBottomOf="@+id/sleep_duration_text">
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -231,24 +186,75 @@
 
     </androidx.core.widget.NestedScrollView>
 
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/preemptive_dismiss_button"
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:id="@+id/bottom_action_container"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:layout_marginBottom="20dp"
-        android:paddingHorizontal="20dp"
-        android:paddingVertical="10dp"
-        android:drawableStart="@drawable/ic_alarm_off"
-        android:drawablePadding="8dp"
-        android:gravity="center_vertical"
-        android:text="@string/skip_next_wakeup"
-        android:textColor="?attr/colorPrimary"
-        android:textSize="14sp"
-        android:visibility="gone"
+        android:orientation="vertical"
+        android:gravity="center_horizontal"
+        android:paddingHorizontal="12dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="16dp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"
-        tools:visibility="visible" />
+        app:layout_constraintBottom_toBottomOf="parent">
+
+        <LinearLayout
+            android:id="@+id/snooze_active_card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="10dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:src="@drawable/ic_snooze"
+                app:tint="?attr/colorPrimary"
+                android:contentDescription="@null" />
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/snooze_active_text"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginHorizontal="12dp"
+                android:textSize="15sp"
+                android:textColor="?attr/colorPrimary"
+                tools:text="Snoozed until 07:10" />
+
+            <com.google.android.material.button.MaterialButton
+                style="?attr/materialButtonOutlinedStyle"
+                android:id="@+id/dismiss_snooze_button"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="36dp"
+                android:text="@string/alarm_alert_dismiss_text"
+                android:textColor="?android:attr/textColorPrimary"
+                app:strokeColor="?attr/colorOnSurfaceVariant" />
+
+        </LinearLayout>
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/preemptive_dismiss_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:paddingHorizontal="20dp"
+            android:paddingVertical="10dp"
+            android:drawableStart="@drawable/ic_alarm_off"
+            android:drawablePadding="8dp"
+            android:gravity="center_vertical"
+            android:text="@string/skip_next_wakeup"
+            android:textColor="?attr/colorPrimary"
+            android:textSize="14sp"
+            android:visibility="gone"
+            tools:visibility="visible" />
+
+    </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
