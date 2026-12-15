@@ -242,7 +242,7 @@ public final class AlarmTimeClickHandler {
 
             AlarmVisualCache.invalidate(newAlarm.id);
 
-            mAlarmUpdateHandler.asyncAddAlarm(newAlarm, false, false, addedAlarm ->
+            mAlarmUpdateHandler.asyncAddAlarm(newAlarm, false, addedAlarm ->
                 AppExecutors.getMainThread().post(() -> {
                     if (mAlarmFragment.isAdded()) {
                         mAlarmFragment.setPendingAlarmToEdit(addedAlarm);
@@ -269,7 +269,7 @@ public final class AlarmTimeClickHandler {
 
             AlarmVisualCache.invalidate(newAlarm.id);
 
-            mAlarmUpdateHandler.asyncAddAlarm(newAlarm, false, false, addedAlarm ->
+            mAlarmUpdateHandler.asyncAddAlarm(newAlarm, false, addedAlarm ->
                 AppExecutors.getMainThread().post(() -> {
                     if (mAlarmFragment.isAdded()) {
                         mAlarmFragment.setPendingAlarmToEdit(addedAlarm);

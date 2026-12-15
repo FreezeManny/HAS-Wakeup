@@ -105,11 +105,9 @@ import com.google.android.material.timepicker.MaterialTimePicker;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Calendar;
-import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
-import java.util.Set;
 import java.util.TimeZone;
 
 public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
@@ -153,8 +151,6 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
 
     private AlertDialog mActiveDialog = null;
     private boolean mShowSnoozeNoteDialog = false;
-    private int mOtherEnabledRepeatingMask = 0;
-    private Set<Integer> mOtherEnabledOneOffDateKeys = Collections.emptySet();
 
     @NonNull
     public static AlarmEditBottomSheetFragment newInstance(@NonNull Alarm alarm, long alarmId, boolean isNewAlarm) {
@@ -410,10 +406,11 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
     }
 
     private void bindAllAlarmSettings() {
-        bindClock();
-        bindDaysOfWeekButtons();
-        bindSelectedDate();
-        bindCategory();
+        mBinding.sleepScheduleDial.setVisibility(GONE);
+        mBinding.sleepDurationText.setVisibility(GONE);
+        mBinding.repeatDaysGroup.setVisibility(GONE);
+        mBinding.scheduleAlarmLayout.setVisibility(GONE);
+        mBinding.alarmCategoryLayout.setVisibility(GONE);
         bindRingtone();
         bindVibrator();
         bindVibrationPattern();
@@ -432,56 +429,6 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         bindSaveButton();
 
         updateAllGroupBackgrounds();
-        loadExistingScheduleConflicts();
-    }
-
-    private void loadExistingScheduleConflicts() {
-        final Context appContext = requireContext().getApplicationContext();
-        final ContentResolver cr = appContext.getContentResolver();
-        final long currentAlarmId = mAlarm.id;
-
-        AppExecutors.getDiskIO().execute(() -> {
-            final Calendar now = Calendar.getInstance();
-            final List<Alarm> allAlarms = Alarm.getAlarms(cr, null);
-            final int repeatingMask = SleepScheduleConflictResolver.getClaimedWeekdayMask(allAlarms, currentAlarmId);
-            final Set<Integer> oneOffKeys = SleepScheduleConflictResolver.getClaimedOneOffDateKeys(allAlarms, currentAlarmId, now);
-
-            AppExecutors.getMainThread().post(() -> {
-                if (mBinding == null || !isAdded()) {
-                    return;
-                }
-                mOtherEnabledRepeatingMask = repeatingMask;
-                mOtherEnabledOneOffDateKeys = oneOffKeys;
-                updateConflictHint();
-            });
-        });
-    }
-
-    private void updateConflictHint() {
-        if (mBinding == null || !isAdded() || mAlarm == null) {
-            return;
-        }
-
-        if (mAlarm.daysOfWeek.isRepeating()) {
-            if ((mAlarm.daysOfWeek.getBits() & mOtherEnabledRepeatingMask) != 0) {
-                mBinding.scheduleConflictHint.setText(R.string.schedule_conflict_repeating_hint);
-                mBinding.scheduleConflictHint.setVisibility(VISIBLE);
-            } else {
-                mBinding.scheduleConflictHint.setVisibility(GONE);
-            }
-        } else {
-            Calendar target = mAlarm.getNextAlarmTime(Calendar.getInstance(mAlarm.getTimeZone()));
-            int targetKey = Alarm.toDateKey(target);
-            if (mOtherEnabledOneOffDateKeys.contains(targetKey)) {
-                mBinding.scheduleConflictHint.setText(R.string.schedule_conflict_date_replace_hint);
-                mBinding.scheduleConflictHint.setVisibility(VISIBLE);
-            } else if (Weekdays.fromBits(mOtherEnabledRepeatingMask).isBitOn(target.get(Calendar.DAY_OF_WEEK))) {
-                mBinding.scheduleConflictHint.setText(R.string.schedule_conflict_date_override_hint);
-                mBinding.scheduleConflictHint.setVisibility(VISIBLE);
-            } else {
-                mBinding.scheduleConflictHint.setVisibility(GONE);
-            }
-        }
     }
 
     private void bindCustomDragHandleTooltip() {
@@ -524,7 +471,6 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
                 }
 
                 updateSleepDurationText();
-                updateConflictHint();
             }
 
             @Override
@@ -681,7 +627,6 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         }
 
         mBinding.scheduleAlarmLayout.setVisibility(VISIBLE);
-        updateConflictHint();
     }
 
     private void bindCategory() {
@@ -1013,26 +958,15 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
     }
 
     private void bindDeleteButton() {
-        mBinding.deleteButton.setOnClickListener(v -> {
-            Utils.performHapticFeedback(v, mIsVibrationEnabled, HapticFeedbackConstantsCompat.VIRTUAL_KEY);
-            mIsDeleted = true;
-            Events.sendAlarmEvent(R.string.action_delete, R.string.label_deskclock);
-            mAlarmUpdateHandler.asyncDeleteAlarm(mAlarm);
-            dismiss();
-        });
-
-        mBinding.deleteButton.setOnLongClickListener(v -> {
-            CustomTooltip.showAbove(v, mGeneralTypeface, mDisplayMetrics, getString(R.string.delete), false);
-            return true;
-        });
+        mBinding.deleteButton.setVisibility(GONE);
     }
 
     private void bindDuplicateButton() {
-        duplicateAlarm(mBinding.duplicateButton);
+        mBinding.duplicateButton.setVisibility(GONE);
     }
 
     private void bindLockDuplicateButton() {
-        duplicateAlarm(mBinding.lockDuplicateButton);
+        mBinding.lockDuplicateButton.setVisibility(GONE);
     }
 
     private void bindPreviewButton() {
@@ -1446,7 +1380,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         }
 
         boolean updateWidgets = !Objects.equals(mAlarm.label, mOriginalAlarm.label);
-        boolean minorUpdate = !timeChanged && !isNewAlarmCreated;
+        boolean minorUpdate = !timeChanged;
         boolean popToast = timeChanged || isNewAlarmCreated;
 
         if (timeChanged) {

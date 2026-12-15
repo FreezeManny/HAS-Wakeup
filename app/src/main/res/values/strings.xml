@@ -74,8 +74,8 @@
     <string name="add_label">Add label</string>
     <!-- Accessibility labels for alarm or timer buttons -->
     <string name="label_description">Label</string>
-    <!-- Describes the purpose of the tab button which switches the activity to the Sleep Schedules page -->
-    <string name="menu_alarm">Sleep schedules</string>
+    <!-- Describes the purpose of the tab button which switches the activity to the Sleep Schedule page -->
+    <string name="menu_alarm">Sleep schedule</string>
     <!-- Describes the purpose of the tab button which switches the activity to the Timer page -->
     <string name="menu_timer">Timer</string>
     <!-- Describes the purpose of the tab button which switches the activity to the Clock page -->
@@ -124,11 +124,8 @@
     <string name="schedule_alarm_title">Schedule alarm</string>
     <!-- Label title in the sleep schedule editing panel to pick a specific date -->
     <string name="add_date_title">Add date</string>
-    <!-- Conflict hints shown in the sleep schedule editor -->
-    <string name="schedule_conflict_repeating_hint">Turns off another active schedule on overlapping day(s)</string>
-    <string name="schedule_conflict_date_override_hint">Overrides your recurring schedule for this date</string>
-    <string name="schedule_conflict_date_replace_hint">Turns off another active schedule on this date</string>
-    <string name="schedule_conflict_disabled_toast">Conflicting sleep schedule turned off</string>
+    <!-- Row title on the single sleep schedule screen to open sound/vibration/volume options -->
+    <string name="sleep_schedule_alarm_options">Alarm options</string>
     <!-- Label title in the alarm editing panel to pause alarm -->
     <string name="pause_alarm_title">Pause alarm</string>
     <!-- Label title in the alarm editing panel when the pause is set -->

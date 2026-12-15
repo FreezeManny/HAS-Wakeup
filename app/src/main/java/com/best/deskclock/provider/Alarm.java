@@ -35,12 +35,10 @@ import com.best.deskclock.utils.RingtoneUtils;
 
 import java.util.Arrays;
 import java.util.Calendar;
-import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Objects;
-import java.util.Set;
 import java.util.TimeZone;
 
 public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
@@ -983,25 +981,9 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
         }
     }
 
-    private static final int MAX_OVERRIDE_SKIP_DAYS = 400;
-
-    /**
-     * Encodes the local calendar date of {@code calendar} as a {@code YYYYMMDD} integer key.
-     */
-    public static int toDateKey(@NonNull Calendar calendar) {
-        return calendar.get(Calendar.YEAR) * 10000
-            + (calendar.get(Calendar.MONTH) + 1) * 100
-            + calendar.get(Calendar.DAY_OF_MONTH);
-    }
-
     @NonNull
     public AlarmInstance createInstanceAfter(@NonNull Calendar time) {
-        return createInstanceAfter(time, Collections.emptySet());
-    }
-
-    @NonNull
-    public AlarmInstance createInstanceAfter(@NonNull Calendar time, @NonNull Set<Integer> overriddenDates) {
-        Calendar nextInstanceTime = getNextAlarmTime(time, overriddenDates);
+        Calendar nextInstanceTime = getNextAlarmTime(time);
         AlarmInstance result = new AlarmInstance(nextInstanceTime, id);
         result.mVibrate = vibrate;
         result.mVibrationPattern = vibrationPattern;
@@ -1060,15 +1042,6 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
      */
     @NonNull
     public Calendar getNextAlarmTime(@NonNull Calendar currentTime) {
-        return getNextAlarmTime(currentTime, Collections.emptySet());
-    }
-
-    /**
-     * Calculates the next scheduled occurrence time while skipping any calendar dates
-     * (encoded via {@link #toDateKey(Calendar)}) that are overridden by a specific-date schedule.
-     */
-    @NonNull
-    public Calendar getNextAlarmTime(@NonNull Calendar currentTime, @NonNull Set<Integer> overriddenDates) {
         final Calendar nextInstanceTime = Calendar.getInstance(getTimeZone());
         nextInstanceTime.set(Calendar.SECOND, 0);
         nextInstanceTime.set(Calendar.MILLISECOND, 0);
@@ -1112,22 +1085,7 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
 
                 // Restart the search. The system will see that the alarm time has “already passed or is equal to” that day,
                 // and will automatically add one day and then search for the next valid day of the week.
-                return getNextAlarmTime(localEndOfPause, overriddenDates);
-            }
-
-            // Skip any date claimed by an enabled specific-date override so only one wakeup fires per day.
-            int skipped = 0;
-            while (!overriddenDates.isEmpty()
-                && overriddenDates.contains(toDateKey(nextInstanceTime))
-                && skipped < MAX_OVERRIDE_SKIP_DAYS) {
-                nextInstanceTime.add(Calendar.DAY_OF_YEAR, 1);
-                final int nextAddDays = daysOfWeek.getDistanceToNextDay(nextInstanceTime);
-                if (nextAddDays > 0) {
-                    nextInstanceTime.add(Calendar.DAY_OF_WEEK, nextAddDays);
-                }
-                nextInstanceTime.set(Calendar.HOUR_OF_DAY, hour);
-                nextInstanceTime.set(Calendar.MINUTE, minutes);
-                skipped++;
+                return getNextAlarmTime(localEndOfPause);
             }
         } else {
             nextInstanceTime.set(Calendar.YEAR, year);
@@ -1264,7 +1222,7 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
 
     @NonNull
     public TimeZone getTimeZone() {
-        return (timeZone == null || timeZone.isEmpty()) ? TimeZone.getDefault() : TimeZone.getTimeZone(timeZone);
+        return TextUtils.isEmpty(timeZone) ? TimeZone.getDefault() : TimeZone.getTimeZone(timeZone);
     }
 
     @Override

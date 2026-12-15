@@ -121,6 +121,7 @@
                     android:layout_width="276dp"
                     android:layout_height="276dp"
                     android:layout_marginTop="4dp"
+                    android:visibility="gone"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
@@ -133,6 +134,7 @@
                     android:gravity="center"
                     android:textSize="16sp"
                     android:textColor="?attr/colorPrimary"
+                    android:visibility="gone"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintTop_toBottomOf="@+id/sleep_schedule_dial"
@@ -147,26 +149,11 @@
                     android:layout_marginTop="14dp"
                     android:minHeight="48dp"
                     android:gravity="center"
+                    android:visibility="gone"
                     app:singleSelection="false"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintTop_toBottomOf="@+id/sleep_duration_text" />
-
-                <com.google.android.material.textview.MaterialTextView
-                    android:id="@+id/schedule_conflict_hint"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="18dp"
-                    android:layout_marginTop="6dp"
-                    android:gravity="center"
-                    android:textSize="13sp"
-                    android:textColor="?attr/colorTertiary"
-                    android:visibility="gone"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/repeat_days_group"
-                    tools:text="Overrides your recurring schedule for this date"
-                    tools:visibility="visible" />
 
                 <LinearLayout
                     android:id="@+id/schedule_alarm_layout"
@@ -175,9 +162,10 @@
                     android:layout_marginHorizontal="10dp"
                     android:layout_marginTop="10dp"
                     android:minHeight="48dp"
+                    android:visibility="gone"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/schedule_conflict_hint">
+                    app:layout_constraintTop_toBottomOf="@+id/repeat_days_group">
 
                     <com.google.android.material.textview.MaterialTextView
                         android:id="@+id/schedule_alarm"
@@ -598,6 +586,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:visibility="gone"
                 android:backgroundTint="@color/colorAlert"
                 android:contentDescription="@string/delete"
                 app:icon="@drawable/ic_delete"
@@ -611,6 +600,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:visibility="gone"
                 android:contentDescription="@android:string/copy"
                 app:icon="@drawable/ic_duplicate"
                 app:iconTint="?attr/colorOnSurfaceVariant"
@@ -663,6 +653,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:visibility="gone"
                 android:contentDescription="@android:string/copy"
                 app:icon="@drawable/ic_duplicate"
                 app:iconTint="?attr/colorOnSurfaceVariant"

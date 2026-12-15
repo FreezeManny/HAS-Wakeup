@@ -38,7 +38,6 @@ import java.text.DateFormatSymbols;
 import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -66,7 +65,7 @@ public record Weekdays(int mBits) {
     private static final Map<Integer, Integer> sCalendarDayToBit;
 
     static {
-        final Map<Integer, Integer> map = new HashMap<>(7);
+        final Map<Integer, Integer> map = new ArrayMap<>(7);
         map.put(MONDAY, 0x01);
         map.put(TUESDAY, 0x02);
         map.put(WEDNESDAY, 0x04);

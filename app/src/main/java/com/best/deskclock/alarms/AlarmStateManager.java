@@ -254,20 +254,18 @@ public final class AlarmStateManager extends BroadcastReceiver {
             }
         } else {
             AlarmInstance nextRepeatedInstance;
-            final java.util.Set<Integer> overriddenDates =
-                SleepScheduleConflictResolver.queryOverriddenDateKeys(cr, getCurrentTime());
 
             if (SettingsDAO.isDismissButtonDisplayedWhenAlarmEnabled(prefs)) {
                 // If the Dismiss button is permanently displayed, create the next instance only from the current instance.
-                nextRepeatedInstance = alarm.createInstanceAfter(instance.getAlarmTime(), overriddenDates);
+                nextRepeatedInstance = alarm.createInstanceAfter(instance.getAlarmTime());
             } else {
                 // Schedule the next repeating instance which may be before the current instance if a
                 // time jump has occurred. Otherwise, if the current instance is the next instance
                 // and has already been fired, schedule the subsequent instance.
-                nextRepeatedInstance = alarm.createInstanceAfter(getCurrentTime(), overriddenDates);
+                nextRepeatedInstance = alarm.createInstanceAfter(getCurrentTime());
                 if (instance.mAlarmState > AlarmInstance.FIRED_STATE
                     && nextRepeatedInstance.getAlarmTime().equals(instance.getAlarmTime())) {
-                    nextRepeatedInstance = alarm.createInstanceAfter(instance.getAlarmTime(), overriddenDates);
+                    nextRepeatedInstance = alarm.createInstanceAfter(instance.getAlarmTime());
                 }
             }
 
@@ -965,13 +963,6 @@ public final class AlarmStateManager extends BroadcastReceiver {
                 registerInstance(context, prefs, instance, false);
             }
         }
-
-        // Re-verify repeating instances against any active specific-date overrides after boot/time changes.
-        final List<Alarm> allAlarms = Alarm.getAlarms(contentResolver, null);
-        final java.util.Set<Integer> overriddenDates =
-            SleepScheduleConflictResolver.collectOverriddenDateKeys(allAlarms, currentTime);
-        SleepScheduleConflictResolver.syncRepeatingInstances(
-            context, prefs, contentResolver, allAlarms, overriddenDates, currentTime);
 
         updateNextAlarm(context);
     }
