@@ -142,16 +142,16 @@ public class AlarmItemTouchHelper extends ItemTouchHelper.SimpleCallback {
                             RecyclerView.ViewHolder holder = rv.getChildViewHolder(child);
 
                             if (holder instanceof AlarmItemViewHolder alarmItemViewHolder) {
-                                View digitalClock = alarmItemViewHolder.mBinding.digitalClock;
+                                View sleepTimes = alarmItemViewHolder.mBinding.sleepTimesContainer;
 
-                                if (digitalClock.getVisibility() == View.VISIBLE) {
+                                if (sleepTimes.getVisibility() == View.VISIBLE) {
                                     int[] loc = new int[2];
-                                    digitalClock.getLocationOnScreen(loc);
+                                    sleepTimes.getLocationOnScreen(loc);
                                     float x = e.getRawX();
                                     float y = e.getRawY();
 
-                                    mIsTouchingClock = x >= loc[0] && x <= loc[0] + digitalClock.getWidth()
-                                        && y >= loc[1] && y <= loc[1] + digitalClock.getHeight();
+                                    mIsTouchingClock = x >= loc[0] && x <= loc[0] + sleepTimes.getWidth()
+                                        && y >= loc[1] && y <= loc[1] + sleepTimes.getHeight();
                                 } else {
                                     mIsTouchingClock = false;
                                 }

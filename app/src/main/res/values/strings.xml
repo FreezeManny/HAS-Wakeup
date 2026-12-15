@@ -74,8 +74,8 @@
     <string name="add_label">Add label</string>
     <!-- Accessibility labels for alarm or timer buttons -->
     <string name="label_description">Label</string>
-    <!-- Describes the purpose of the tab button which switches the activity to the Alarm page -->
-    <string name="menu_alarm">Alarm</string>
+    <!-- Describes the purpose of the tab button which switches the activity to the Sleep Schedules page -->
+    <string name="menu_alarm">Sleep schedules</string>
     <!-- Describes the purpose of the tab button which switches the activity to the Timer page -->
     <string name="menu_timer">Timer</string>
     <!-- Describes the purpose of the tab button which switches the activity to the Clock page -->
@@ -112,10 +112,12 @@
     <!-- **     ALARM     ** -->
     <!-- ******************* -->
 
-    <!-- String for no alarms -->
-    <string name="no_alarms">No Alarms</string>
-    <!-- Describes the purpose of the button to start the activity to add/edit/delete alarms -->
-    <string name="button_alarms">Add alarm</string>
+    <!-- String for no sleep schedules -->
+    <string name="no_alarms">No sleep schedules</string>
+    <!-- Describes the purpose of the button to add a sleep schedule -->
+    <string name="button_alarms">Add sleep schedule</string>
+    <!-- Sleep schedule duration format (e.g. "Sleep time: 5 hours 20 minutes") -->
+    <string name="sleep_time_format">Sleep time: %s</string>
     <!-- Describes the purpose of the button to add alarm with delay -->
     <string name="button_alarms_with_delay">Add alarm with delay</string>
     <!-- Label title in the alarm editing panel to schedule alarm -->

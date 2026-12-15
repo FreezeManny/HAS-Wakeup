@@ -260,6 +260,18 @@ public final class ClockContract {
          * <p>Type: BOOLEAN</p>
          */
         String DISABLE_DND = "disableDND";
+
+        /**
+         * Sleep start (bedtime) hour in 24-hour localtime 0 - 23.
+         * <p>Type: INTEGER</p>
+         */
+        String BEDTIME_HOUR = "bedtimeHour";
+
+        /**
+         * Sleep start (bedtime) minutes in localtime 0 - 59.
+         * <p>Type: INTEGER</p>
+         */
+        String BEDTIME_MINUTES = "bedtimeMinutes";
     }
 
     /**

@@ -31,7 +31,7 @@ class ClockDatabaseHelper extends SQLiteOpenHelper {
     static final String INSTANCES_TABLE_NAME = "alarm_instances";
     static final String CATEGORIES_TABLE_NAME = "alarm_categories";
 
-    private static final int DATABASE_VERSION = 32;
+    private static final int DATABASE_VERSION = 33;
     private static final int MINIMUM_SUPPORTED_VERSION = 15;
 
     public ClockDatabaseHelper(@Nullable Context context) {
@@ -80,7 +80,9 @@ class ClockDatabaseHelper extends SQLiteOpenHelper {
             ClockContract.AlarmsColumns.CATEGORY_IDS + " TEXT NOT NULL DEFAULT ',0,', " +
             ClockContract.AlarmsColumns.TASK_NAME + " TEXT NOT NULL DEFAULT '', " +
             ClockContract.AlarmsColumns.TASK_URL + " TEXT NOT NULL DEFAULT '', " +
-            ClockContract.AlarmsColumns.DISABLE_DND + " INTEGER NOT NULL DEFAULT 0);");
+            ClockContract.AlarmsColumns.DISABLE_DND + " INTEGER NOT NULL DEFAULT 0, " +
+            ClockContract.AlarmsColumns.BEDTIME_HOUR + " INTEGER NOT NULL DEFAULT 23, " +
+            ClockContract.AlarmsColumns.BEDTIME_MINUTES + " INTEGER NOT NULL DEFAULT 0);");
 
         LogUtils.i("Alarms Table created");
     }
@@ -351,6 +353,15 @@ class ClockDatabaseHelper extends SQLiteOpenHelper {
                 + " INTEGER NOT NULL DEFAULT 0;");
 
             LogUtils.i("disableDND column added for version 32 upgrade.");
+        }
+
+        if (oldVersion < 33) {
+            db.execSQL("ALTER TABLE " + ALARMS_TABLE_NAME + " ADD COLUMN " + ClockContract.AlarmsColumns.BEDTIME_HOUR
+                + " INTEGER NOT NULL DEFAULT 23;");
+            db.execSQL("ALTER TABLE " + ALARMS_TABLE_NAME + " ADD COLUMN " + ClockContract.AlarmsColumns.BEDTIME_MINUTES
+                + " INTEGER NOT NULL DEFAULT 0;");
+
+            LogUtils.i("bedtimeHour and bedtimeMinutes columns added for version 33 upgrade.");
         }
     }
 

@@ -812,13 +812,7 @@ public final class AlarmFragment extends DeskClockFragment
     @Override
     public void onFabClick() {
         mAlarmUpdateHandler.hideUndoBar();
-
-        if (mIsFabLongPressEnabled) {
-            startCreatingAlarm();
-        } else {
-            mSideButtonsVisible = true;
-            updateFab(FAB_AND_BUTTONS_SHRINK_AND_EXPAND);
-        }
+        startCreatingAlarm();
     }
 
     @Override
@@ -830,26 +824,11 @@ public final class AlarmFragment extends DeskClockFragment
 
         fab.setImageResource(R.drawable.ic_add);
         fab.setContentDescription(getString(R.string.button_alarms));
-
-        if (mIsFabLongPressEnabled) {
-            fab.setVisibility(VISIBLE);
-
-            fab.setOnLongClickListener(v -> {
-                mAlarmUpdateHandler.hideUndoBar();
-                startCreatingAlarmWithDelay();
-                return true;
-            });
-        } else {
-            if (mSideButtonsVisible) {
-                fab.setVisibility(INVISIBLE);
-            } else {
-                fab.setVisibility(VISIBLE);
-                fab.setOnLongClickListener(v -> {
-                    CustomTooltip.showAbove(v, getGeneralTypeface(), getDisplayMetrics(), fab.getContentDescription().toString(), true);
-                    return true;
-                });
-            }
-        }
+        fab.setVisibility(VISIBLE);
+        fab.setOnLongClickListener(v -> {
+            CustomTooltip.showAbove(v, getGeneralTypeface(), getDisplayMetrics(), fab.getContentDescription().toString(), true);
+            return true;
+        });
     }
 
     @Override
@@ -1663,18 +1642,10 @@ public final class AlarmFragment extends DeskClockFragment
     }
 
     private void startCreatingAlarm() {
-        // Clear the currently selected alarm.
+        // Clear the currently selected alarm and immediately create a default 23:00 -> 07:00
+        // sleep schedule, then open the circular sleep schedule editor bottom sheet.
         mAlarmTimeClickHandler.setSelectedAlarm(null);
-
-        final Calendar calendar = Calendar.getInstance();
-        int currentHour = calendar.get(Calendar.HOUR_OF_DAY);
-        int currentMinute = calendar.get(Calendar.MINUTE);
-
-        if (SettingsDAO.getMaterialTimePickerStyle(getPrefs()).equals(SPINNER_TIME_PICKER_STYLE)) {
-            mAlarmTimeClickHandler.showSpinnerTimePickerDialog(currentHour, currentMinute);
-        } else {
-            mAlarmTimeClickHandler.showMaterialTimePicker(currentHour, currentMinute);
-        }
+        mAlarmTimeClickHandler.setAlarm(7, 0);
     }
 
     private void startCreatingAlarmWithDelay() {
@@ -1690,6 +1661,9 @@ public final class AlarmFragment extends DeskClockFragment
 
         alarm.hour = hour;
         alarm.minutes = minute;
+        int defaultBedtimeTotal = ((hour * 60 + minute) - 8 * 60 + 24 * 60) % (24 * 60);
+        alarm.bedtimeHour = defaultBedtimeTotal / 60;
+        alarm.bedtimeMinutes = defaultBedtimeTotal % 60;
         alarm.syncByLabel = false;
         alarm.enabled = true;
         alarm.vibrate = SettingsDAO.areAlarmVibrationsEnabledByDefault(getPrefs());

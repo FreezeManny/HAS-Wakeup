@@ -91,7 +91,9 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
         CATEGORY_IDS,
         TASK_NAME,
         TASK_URL,
-        DISABLE_DND
+        DISABLE_DND,
+        BEDTIME_HOUR,
+        BEDTIME_MINUTES
     };
     private static final String[] QUERY_ALARMS_WITH_INSTANCES_COLUMNS = {
         ClockDatabaseHelper.ALARMS_TABLE_NAME + "." + _ID,
@@ -126,6 +128,8 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
         ClockDatabaseHelper.ALARMS_TABLE_NAME + "." + TASK_NAME,
         ClockDatabaseHelper.ALARMS_TABLE_NAME + "." + TASK_URL,
         ClockDatabaseHelper.ALARMS_TABLE_NAME + "." + DISABLE_DND,
+        ClockDatabaseHelper.ALARMS_TABLE_NAME + "." + BEDTIME_HOUR,
+        ClockDatabaseHelper.ALARMS_TABLE_NAME + "." + BEDTIME_MINUTES,
         ClockDatabaseHelper.INSTANCES_TABLE_NAME + "." + ClockContract.InstancesColumns.ALARM_STATE,
         ClockDatabaseHelper.INSTANCES_TABLE_NAME + "." + ClockContract.InstancesColumns._ID,
         ClockDatabaseHelper.INSTANCES_TABLE_NAME + "." + ClockContract.InstancesColumns.YEAR,
@@ -182,28 +186,30 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
     private static final int TASK_NAME_INDEX = 29;
     private static final int TASK_URL_INDEX = 30;
     private static final int DISABLE_DND_INDEX = 31;
+    private static final int BEDTIME_HOUR_INDEX = 32;
+    private static final int BEDTIME_MINUTES_INDEX = 33;
 
-    private static final int INSTANCE_STATE_INDEX = 32;
-    public static final int INSTANCE_ID_INDEX = 33;
-    public static final int INSTANCE_YEAR_INDEX = 34;
-    public static final int INSTANCE_MONTH_INDEX = 35;
-    public static final int INSTANCE_DAY_INDEX = 36;
-    public static final int INSTANCE_HOUR_INDEX = 37;
-    public static final int INSTANCE_MINUTE_INDEX = 38;
-    public static final int INSTANCE_LABEL_INDEX = 39;
-    public static final int INSTANCE_SYNC_BY_LABEL_INDEX = 40;
-    public static final int INSTANCE_VIBRATE_INDEX = 41;
-    public static final int INSTANCE_VIBRATION_PATTERN_INDEX = 42;
-    public static final int INSTANCE_FLASH_INDEX = 43;
-    public static final int INSTANCE_AUTO_SILENCE_DURATION_INDEX = 44;
-    public static final int INSTANCE_SNOOZE_DURATION_INDEX = 45;
-    public static final int INSTANCE_MISSED_ALARM_REPEAT_COUNT_INDEX = 46;
-    public static final int INSTANCE_MISSED_ALARM_REPEAT_LIMIT_INDEX = 47;
-    public static final int INSTANCE_CRESCENDO_DURATION_INDEX = 48;
-    public static final int INSTANCE_ALARM_VOLUME_INDEX = 49;
-    public static final int INSTANCE_TIMEZONE_INDEX = 50;
+    private static final int INSTANCE_STATE_INDEX = 34;
+    public static final int INSTANCE_ID_INDEX = 35;
+    public static final int INSTANCE_YEAR_INDEX = 36;
+    public static final int INSTANCE_MONTH_INDEX = 37;
+    public static final int INSTANCE_DAY_INDEX = 38;
+    public static final int INSTANCE_HOUR_INDEX = 39;
+    public static final int INSTANCE_MINUTE_INDEX = 40;
+    public static final int INSTANCE_LABEL_INDEX = 41;
+    public static final int INSTANCE_SYNC_BY_LABEL_INDEX = 42;
+    public static final int INSTANCE_VIBRATE_INDEX = 43;
+    public static final int INSTANCE_VIBRATION_PATTERN_INDEX = 44;
+    public static final int INSTANCE_FLASH_INDEX = 45;
+    public static final int INSTANCE_AUTO_SILENCE_DURATION_INDEX = 46;
+    public static final int INSTANCE_SNOOZE_DURATION_INDEX = 47;
+    public static final int INSTANCE_MISSED_ALARM_REPEAT_COUNT_INDEX = 48;
+    public static final int INSTANCE_MISSED_ALARM_REPEAT_LIMIT_INDEX = 49;
+    public static final int INSTANCE_CRESCENDO_DURATION_INDEX = 50;
+    public static final int INSTANCE_ALARM_VOLUME_INDEX = 51;
+    public static final int INSTANCE_TIMEZONE_INDEX = 52;
 
-    private static final int COLUMN_COUNT = DISABLE_DND_INDEX + 1;
+    private static final int COLUMN_COUNT = BEDTIME_MINUTES_INDEX + 1;
     private static final int ALARM_JOIN_INSTANCE_COLUMN_COUNT = INSTANCE_TIMEZONE_INDEX + 1;
     // Public fields
     public long id;
@@ -240,6 +246,8 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
     public String taskName;
     public String taskUrl;
     public boolean disableDND;
+    public int bedtimeHour;
+    public int bedtimeMinutes;
 
     // Creates a default alarm at the current time.
     public Alarm() {
@@ -282,6 +290,9 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
         this.taskName = "";
         this.taskUrl = "";
         this.disableDND = false;
+        int defaultBedtimeTotal = ((hour * 60 + minutes) - 8 * 60 + 24 * 60) % (24 * 60);
+        this.bedtimeHour = defaultBedtimeTotal / 60;
+        this.bedtimeMinutes = defaultBedtimeTotal % 60;
     }
 
     // Used to back up/restore the alarm
@@ -290,7 +301,8 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
                  @NonNull String alert, boolean deleteAfterUse, int autoSilenceDuration, int snoozeDuration, int missedAlarmRepeatLimit,
                  int crescendoDuration, int alarmVolume, int manualSortOrder, long pauseStartDate, long pauseEndDate,
                  @NonNull String backgroundImage, int blurIntensity, @NonNull String mathHardnessLevel, boolean lock,
-                 @NonNull String timeZone, long[] categoryIds, @NonNull String taskName, @NonNull String taskUrl, boolean disableDND) {
+                 @NonNull String timeZone, long[] categoryIds, @NonNull String taskName, @NonNull String taskUrl, boolean disableDND,
+                 int bedtimeHour, int bedtimeMinutes) {
 
         this.id = id;
         this.enabled = enabled;
@@ -324,6 +336,8 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
         this.taskName = taskName;
         this.taskUrl = taskUrl;
         this.disableDND = disableDND;
+        this.bedtimeHour = bedtimeHour;
+        this.bedtimeMinutes = bedtimeMinutes;
     }
 
     // Used to create a clone of the given alarm
@@ -361,6 +375,8 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
         this.taskName = original.taskName;
         this.taskUrl = original.taskUrl;
         this.disableDND = original.disableDND;
+        this.bedtimeHour = original.bedtimeHour;
+        this.bedtimeMinutes = original.bedtimeMinutes;
     }
 
     public Alarm(@NonNull Cursor c) {
@@ -396,6 +412,8 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
         taskName = c.getString(TASK_NAME_INDEX);
         taskUrl = c.getString(TASK_URL_INDEX);
         disableDND = c.getInt(DISABLE_DND_INDEX) == 1;
+        bedtimeHour = c.getInt(BEDTIME_HOUR_INDEX);
+        bedtimeMinutes = c.getInt(BEDTIME_MINUTES_INDEX);
 
         if (c.getColumnCount() == ALARM_JOIN_INSTANCE_COLUMN_COUNT) {
             instanceState = c.getInt(INSTANCE_STATE_INDEX);
@@ -443,6 +461,8 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
         taskName = p.readString();
         taskUrl = p.readString();
         disableDND = p.readInt() == 1;
+        bedtimeHour = p.readInt();
+        bedtimeMinutes = p.readInt();
     }
 
     @NonNull
@@ -482,6 +502,8 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
         values.put(TASK_NAME, taskName);
         values.put(TASK_URL, taskUrl);
         values.put(DISABLE_DND, disableDND ? 1 : 0);
+        values.put(BEDTIME_HOUR, bedtimeHour);
+        values.put(BEDTIME_MINUTES, bedtimeMinutes);
 
         if (alert == null) {
             // We want to put null, so default alarm changes
@@ -526,6 +548,8 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
         p.writeString(taskName);
         p.writeString(taskUrl);
         p.writeInt(disableDND ? 1 : 0);
+        p.writeInt(bedtimeHour);
+        p.writeInt(bedtimeMinutes);
     }
 
     public int describeContents() {
@@ -829,7 +853,23 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
             || categoryIds != other.categoryIds
             || !Objects.equals(taskName, other.taskName)
             || !Objects.equals(taskUrl, other.taskUrl)
-            || disableDND != other.disableDND;
+            || disableDND != other.disableDND
+            || bedtimeHour != other.bedtimeHour
+            || bedtimeMinutes != other.bedtimeMinutes;
+    }
+
+    /**
+     * Returns the total sleep duration in minutes between sleep start ({@link #bedtimeHour}:{@link #bedtimeMinutes})
+     * and wake time ({@link #hour}:{@link #minutes}), wrapping cleanly across midnight.
+     */
+    public int getSleepDurationMinutes() {
+        int start = bedtimeHour * 60 + bedtimeMinutes;
+        int end = hour * 60 + minutes;
+        int diff = end - start;
+        if (diff <= 0) {
+            diff += 24 * 60;
+        }
+        return diff;
     }
 
     public boolean isTomorrow(@NonNull Calendar now) {
@@ -1232,6 +1272,8 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
             ", taskName=" + taskName +
             ", taskUrl=" + taskUrl +
             ", disableDND=" + disableDND +
+            ", bedtimeHour=" + bedtimeHour +
+            ", bedtimeMinutes=" + bedtimeMinutes +
             '}';
     }
 

@@ -88,6 +88,7 @@ import com.best.deskclock.ringtone.RingtonePickerActivity;
 import com.best.deskclock.settings.AlarmDisplayPreviewActivity;
 import com.best.deskclock.uicomponents.CustomDialog;
 import com.best.deskclock.uicomponents.CustomTooltip;
+import com.best.deskclock.uicomponents.SleepScheduleDialView;
 import com.best.deskclock.uicomponents.toast.CustomToast;
 import com.best.deskclock.uidata.UiConfig;
 import com.best.deskclock.uidata.UiDataModel;
@@ -134,8 +135,10 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
     private static final String KEY_SHOW_AUTO_SILENCE_NOTE_DIALOG = "show_auto_silence_note_dialog";
     private static final String KEY_SHOW_SNOOZE_NOTE_DIALOG = "show_snooze_note_dialog";
     private static final String KEY_AUTO_SILENCE_DURATION = "auto_silence_duration";
+    private static final String KEY_EDITING_BEDTIME = "editing_bedtime";
 
     private AlarmEditBottomSheetBinding mBinding;
+    private boolean mEditingBedtime = false;
     private boolean mIsFadeTransition;
     private SharedPreferences mPrefs;
     private UiConfig.CardStyle mCardStyleConfig;
@@ -330,6 +333,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         outState.putBoolean(KEY_SHOW_AUTO_SILENCE_NOTE_DIALOG, mShowAutoSilenceNoteDialog);
         outState.putString(KEY_AUTO_SILENCE_DURATION, mAutoSilenceDuration);
         outState.putBoolean(KEY_SHOW_SNOOZE_NOTE_DIALOG, mShowSnoozeNoteDialog);
+        outState.putBoolean(KEY_EDITING_BEDTIME, mEditingBedtime);
     }
 
     @NonNull
@@ -379,6 +383,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
             mShowAutoSilenceNoteDialog = savedInstanceState.getBoolean(KEY_SHOW_AUTO_SILENCE_NOTE_DIALOG);
             mAutoSilenceDuration = savedInstanceState.getString(KEY_AUTO_SILENCE_DURATION);
             mShowSnoozeNoteDialog = savedInstanceState.getBoolean(KEY_SHOW_SNOOZE_NOTE_DIALOG);
+            mEditingBedtime = savedInstanceState.getBoolean(KEY_EDITING_BEDTIME, false);
         }
 
         ThemeUtils.applyFontToTextViews(mBinding.getRoot(), mGeneralTypeface);
@@ -434,7 +439,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
 
         if (mIs24HourFormat != isSystem24Hour) {
             mIs24HourFormat = mDataModel.is24HourFormat();
-            mBinding.digitalClock.configure(mIs24HourFormat, mFormat12, mFormat24);
+            mBinding.sleepScheduleDial.invalidate();
         }
 
         restoreMaterialTimePickerListener();
@@ -547,39 +552,75 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
     private void bindClock() {
         mIs24HourFormat = mDataModel.is24HourFormat();
 
-        mBinding.digitalClock.configure(mIs24HourFormat, mFormat12, mFormat24);
-        mBinding.digitalClock.setBackground(ThemeUtils.pillRippleDrawable(requireContext(), mDisplayMetrics, Color.TRANSPARENT));
-        mBinding.digitalClock.setTime(mAlarm.hour, mAlarm.minutes);
-        mBinding.digitalClock.setTypeface(mAlarmBoldTypeface);
+        mBinding.sleepScheduleDial.setHapticsEnabled(mIsVibrationEnabled);
+        mBinding.sleepScheduleDial.setTypeface(mAlarmFont != null ? mAlarmFont : mGeneralTypeface);
+        mBinding.sleepScheduleDial.setSchedule(mAlarm.bedtimeHour, mAlarm.bedtimeMinutes, mAlarm.hour, mAlarm.minutes);
+        updateSleepDurationText();
 
-        mBinding.digitalClock.setOnClickListener(v -> {
-            Events.sendAlarmEvent(R.string.action_set_time, R.string.label_deskclock);
+        mBinding.sleepScheduleDial.setOnSleepScheduleChangeListener(new SleepScheduleDialView.OnSleepScheduleChangeListener() {
+            @Override
+            public void onScheduleChanged(int bedtimeHour, int bedtimeMinute, int wakeHour, int wakeMinute) {
+                mAlarm.bedtimeHour = bedtimeHour;
+                mAlarm.bedtimeMinutes = bedtimeMinute;
+                mAlarm.hour = wakeHour;
+                mAlarm.minutes = wakeMinute;
 
-            if (mMaterialTimePickerStyle.equals(SPINNER_TIME_PICKER_STYLE)) {
-                final SpinnerTimePickerDialogFragment fragment = SpinnerTimePickerDialogFragment.newInstance(mAlarm.hour, mAlarm.minutes);
-                SpinnerTimePickerDialogFragment.show(getChildFragmentManager(), fragment);
-            } else {
-                MaterialTimePickerDialogFragment.show(
-                    requireContext(),
-                    getChildFragmentManager(),
-                    TAG,
-                    mAlarm.hour,
-                    mAlarm.minutes,
-                    mMaterialTimePickerStyle,
-                    mAlarmFont,
-                    mGeneralTypeface
-                );
+                if (mAlarm.isDateInThePast()) {
+                    Calendar currentCalendar = Calendar.getInstance(mAlarm.getTimeZone());
+                    mAlarm.year = currentCalendar.get(Calendar.YEAR);
+                    mAlarm.month = currentCalendar.get(Calendar.MONTH);
+                    mAlarm.day = currentCalendar.get(Calendar.DAY_OF_MONTH);
+                    bindSelectedDate();
+                }
+
+                updateSleepDurationText();
+            }
+
+            @Override
+            public void onDragStateChanged(boolean dragging) {
+                Dialog d = getDialog();
+                if (d instanceof BottomSheetDialog bottomSheetDialog) {
+                    bottomSheetDialog.getBehavior().setDraggable(!dragging);
+                }
+            }
+
+            @Override
+            public void onBedtimeTextClicked() {
+                mEditingBedtime = true;
+                openTimePickerFor(mAlarm.bedtimeHour, mAlarm.bedtimeMinutes);
+            }
+
+            @Override
+            public void onWakeTextClicked() {
+                mEditingBedtime = false;
+                openTimePickerFor(mAlarm.hour, mAlarm.minutes);
             }
         });
+    }
 
-        mBinding.digitalClock.setOnLongClickListener(v -> {
-            Events.sendAlarmEvent(R.string.action_set_delay, R.string.label_deskclock);
+    private void updateSleepDurationText() {
+        mBinding.sleepDurationText.setText(
+            SleepScheduleDialView.formatSleepDuration(requireContext(), mAlarm.getSleepDurationMinutes()));
+    }
 
-            final AlarmDelayPickerDialogFragment fragment = AlarmDelayPickerDialogFragment.newInstance(0, 0);
-            AlarmDelayPickerDialogFragment.show(getChildFragmentManager(), fragment);
+    private void openTimePickerFor(int hour, int minute) {
+        Events.sendAlarmEvent(R.string.action_set_time, R.string.label_deskclock);
 
-            return true;
-        });
+        if (mMaterialTimePickerStyle.equals(SPINNER_TIME_PICKER_STYLE)) {
+            final SpinnerTimePickerDialogFragment fragment = SpinnerTimePickerDialogFragment.newInstance(hour, minute);
+            SpinnerTimePickerDialogFragment.show(getChildFragmentManager(), fragment);
+        } else {
+            MaterialTimePickerDialogFragment.show(
+                requireContext(),
+                getChildFragmentManager(),
+                TAG,
+                hour,
+                minute,
+                mMaterialTimePickerStyle,
+                mAlarmFont,
+                mGeneralTypeface
+            );
+        }
     }
 
     private void bindDaysOfWeekButtons() {
@@ -1430,14 +1471,22 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
             (requestKey, bundle) -> {
                 int h = bundle.getInt(MaterialTimePickerDialogFragment.BUNDLE_KEY_HOURS);
                 int m = bundle.getInt(MaterialTimePickerDialogFragment.BUNDLE_KEY_MINUTES);
-                applyTime(h, m, false);
+                if (mEditingBedtime) {
+                    applyBedtime(h, m);
+                } else {
+                    applyTime(h, m, false);
+                }
             });
 
         childFragmentManager.setFragmentResultListener(SpinnerTimePickerDialogFragment.REQUEST_KEY, this,
             (requestKey, bundle) -> {
                 int h = bundle.getInt(SpinnerTimePickerDialogFragment.BUNDLE_KEY_HOURS);
                 int m = bundle.getInt(SpinnerTimePickerDialogFragment.BUNDLE_KEY_MINUTES);
-                applyTime(h, m, false);
+                if (mEditingBedtime) {
+                    applyBedtime(h, m);
+                } else {
+                    applyTime(h, m, false);
+                }
             });
 
         childFragmentManager.setFragmentResultListener(AlarmDelayPickerDialogFragment.REQUEST_KEY, this,
@@ -1636,6 +1685,12 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         alarmTime.add(Calendar.MINUTE, minutesToAdd);
 
         applyTime(alarmTime.get(Calendar.HOUR_OF_DAY), alarmTime.get(Calendar.MINUTE), true);
+    }
+
+    private void applyBedtime(int hour, int minute) {
+        mAlarm.bedtimeHour = hour;
+        mAlarm.bedtimeMinutes = minute;
+        bindClock();
     }
 
     private void applyTime(int hour, int minute, boolean isFromDelay) {

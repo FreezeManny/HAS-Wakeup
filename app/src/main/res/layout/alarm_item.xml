@@ -14,7 +14,7 @@
     android:layout_height="wrap_content"
     android:minHeight="134dp"
     android:importantForAccessibility="no"
-    android:paddingVertical="6dp"
+    android:paddingVertical="10dp"
     tools:background="@drawable/bg_card_for_preview"
     tools:layout_marginHorizontal="10dp"
     tools:layout_marginBottom="2dp">
@@ -28,14 +28,14 @@
         android:gravity="center_vertical"
         android:focusable="true"
         android:ellipsize="end"
-        android:textSize="16sp"
+        android:textSize="15sp"
         android:maxLines="1"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toTopOf="@+id/digital_clock"
+        app:layout_constraintBottom_toTopOf="@+id/sleep_times_container"
         app:layout_constraintWidth_percent="0.65"
         app:layout_constraintVertical_chainStyle="packed"
-        tools:text="@string/category_alarm"
+        tools:text="Workdays"
         tools:ignore="TextContrastCheck" />
 
     <LinearLayout
@@ -80,42 +80,107 @@
 
     </LinearLayout>
 
-    <com.best.deskclock.uicomponents.AutoSizingTextTime
-        android:id="@+id/digital_clock"
+    <LinearLayout
+        android:id="@+id/sleep_times_container"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="8dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="?attr/selectableItemBackground"
+        android:focusable="true"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toStartOf="@+id/on_off_button"
+        app:layout_constraintTop_toBottomOf="@+id/alarm_label"
+        app:layout_constraintBottom_toTopOf="@+id/sleep_duration">
+
+        <ImageView
+            android:id="@+id/bedtime_icon"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_marginEnd="6dp"
+            android:src="@drawable/ic_sleep_bed"
+            app:tint="?attr/colorOnSurfaceVariant"
+            android:contentDescription="@null" />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/bedtime_clock"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFeatureSettings="tnum"
+            android:textSize="26sp"
+            android:textStyle="bold"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            tools:text="23:00" />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/sleep_arrow"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="8dp"
+            android:text="→"
+            android:textSize="18sp"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:includeFontPadding="false" />
+
+        <ImageView
+            android:id="@+id/wake_icon"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_marginEnd="6dp"
+            android:src="@drawable/ic_wakeup_alarm"
+            app:tint="?attr/colorOnSurfaceVariant"
+            android:contentDescription="@null" />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/wake_clock"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFeatureSettings="tnum"
+            android:textSize="26sp"
+            android:textStyle="bold"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            tools:text="07:00" />
+
+    </LinearLayout>
+
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/sleep_duration"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
-        android:layout_marginEnd="8dp"
-        android:background="?attr/selectableItemBackground"
-        android:textStyle="bold"
-        android:includeFontPadding="false"
-        android:focusable="true"
-        android:fontFeatureSettings="tnum"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="4dp"
+        android:layout_marginEnd="12dp"
+        android:textSize="14sp"
+        android:textColor="?attr/colorPrimary"
         android:maxLines="1"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toStartOf="@+id/on_off_button"
+        app:layout_constraintTop_toBottomOf="@+id/sleep_times_container"
+        app:layout_constraintBottom_toTopOf="@+id/days_of_week"
         app:layout_constrainedWidth="true"
         app:layout_constraintHorizontal_bias="0.0"
-        app:layout_constraintTop_toBottomOf="@+id/alarm_label"
-        app:layout_constraintBottom_toTopOf="@+id/days_of_week"
-        tools:text="08:30"
-        tools:textSize="40sp" />
+        tools:text="Sleep time: 8 hours" />
 
     <com.google.android.material.textview.MaterialTextView
         android:id="@+id/days_of_week"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
+        android:layout_marginTop="4dp"
         android:layout_marginEnd="20dp"
         android:textSize="14sp"
         android:maxLines="2"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toStartOf="@+id/preemptive_dismiss_button"
-        app:layout_constraintTop_toBottomOf="@+id/digital_clock"
+        app:layout_constraintTop_toBottomOf="@+id/sleep_duration"
         app:layout_constraintBottom_toTopOf="@+id/upcoming_date"
         app:layout_constrainedWidth="true"
         app:layout_constraintHorizontal_bias="0.0"
-        tools:text="Mon, Tue, Wed" />
+        tools:text="Mon, Tue, Wed, Thu, Fri" />
 
     <com.google.android.material.textview.MaterialTextView
         android:id="@+id/upcoming_date"

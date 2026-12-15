@@ -28,6 +28,7 @@ import com.best.deskclock.data.Weekdays;
 import com.best.deskclock.databinding.AlarmItemBinding;
 import com.best.deskclock.provider.Alarm;
 import com.best.deskclock.provider.AlarmInstance;
+import com.best.deskclock.uicomponents.SleepScheduleDialView;
 import com.best.deskclock.uidata.UiConfig;
 import com.best.deskclock.utils.AlarmUtils;
 import com.best.deskclock.utils.AnimatorUtils;
@@ -79,19 +80,14 @@ public class AlarmItemViewHolder extends RecyclerView.ViewHolder {
             }
         });
 
-        // Clock handler
-        mBinding.digitalClock.setOnClickListener(v -> {
+        // Sleep schedule times handler: opens the circular sleep schedule editor
+        mBinding.sleepTimesContainer.setOnClickListener(v -> {
             long elapsedRealtime = Utils.elapsedRealtime();
 
             if (elapsedRealtime - mLastClickTime >= Utils.MIN_CLICK_INTERVAL) {
                 mLastClickTime = elapsedRealtime;
-                mItemHolder.getAlarmTimeClickHandler().onClockClicked(mItemHolder.item);
+                mItemHolder.getAlarmTimeClickHandler().displayBottomSheetDialog(mItemHolder.item, false);
             }
-        });
-        mBinding.digitalClock.setOnLongClickListener(v -> {
-            v.getParent().requestDisallowInterceptTouchEvent(true);
-            mItemHolder.getAlarmTimeClickHandler().onClockLongClicked(mItemHolder.item);
-            return true;
         });
 
         // Sync icon handler
@@ -120,6 +116,7 @@ public class AlarmItemViewHolder extends RecyclerView.ViewHolder {
     public void applySettings() {
         UiConfig.Fonts currentFonts = mAdapter.getFonts();
 
+        mBinding.sleepDuration.setTypeface(currentFonts.general());
         mBinding.upcomingDate.setTypeface(currentFonts.general());
         mBinding.preemptiveDismissButton.setTypeface(currentFonts.bold());
     }
@@ -148,7 +145,8 @@ public class AlarmItemViewHolder extends RecyclerView.ViewHolder {
         bindPreemptiveDismissButton(alarm, alarmInstance);
         bindAlphaAnimation(alarm);
 
-        itemView.setContentDescription(mBinding.digitalClock.getText() + " " + alarm.getLabelOrDefault(mContext));
+        itemView.setContentDescription(mBinding.bedtimeClock.getText() + " - " + mBinding.wakeClock.getText()
+            + ", " + mBinding.sleepDuration.getText() + " " + alarm.getLabelOrDefault(mContext));
     }
 
     private void bindExpressiveCardBackground() {
@@ -228,16 +226,14 @@ public class AlarmItemViewHolder extends RecyclerView.ViewHolder {
     }
 
     private void bindClock(@NonNull Alarm alarm) {
-        boolean is24HourMode = mAdapter.is24HourFormat();
-        CharSequence format12 = mAdapter.getFormat12();
-        CharSequence format24 = mAdapter.getFormat24();
         Typeface alarmFont = mAdapter.getFonts().alarmClockFont() != null ? mAdapter.getFonts().alarmClockFont() : mAdapter.getFonts().bold();
 
-        mBinding.digitalClock.configure(is24HourMode, format12, format24);
+        mBinding.bedtimeClock.setTypeface(alarmFont);
+        mBinding.wakeClock.setTypeface(alarmFont);
 
-        mBinding.digitalClock.setTypeface(alarmFont);
-
-        mBinding.digitalClock.setTime(alarm.hour, alarm.minutes);
+        mBinding.bedtimeClock.setText(SleepScheduleDialView.formatTime(mContext, alarm.bedtimeHour, alarm.bedtimeMinutes));
+        mBinding.wakeClock.setText(SleepScheduleDialView.formatTime(mContext, alarm.hour, alarm.minutes));
+        mBinding.sleepDuration.setText(SleepScheduleDialView.formatSleepDuration(mContext, alarm.getSleepDurationMinutes()));
     }
 
     private void bindSyncIcon(@NonNull Alarm alarm) {
@@ -312,7 +308,6 @@ public class AlarmItemViewHolder extends RecyclerView.ViewHolder {
     private void bindUpcomingDate(@NonNull Alarm alarm, @Nullable AlarmInstance alarmInstance) {
         if (alarmInstance == null || !alarm.enabled || !alarm.daysOfWeek.isRepeating()) {
             mBinding.upcomingDate.setVisibility(GONE);
-            mBinding.digitalClock.applyUserPreferredTextSizeSp(48);
             return;
         }
 
@@ -338,7 +333,6 @@ public class AlarmItemViewHolder extends RecyclerView.ViewHolder {
 
         if (diffInDays < 6) {
             mBinding.upcomingDate.setVisibility(GONE);
-            mBinding.digitalClock.applyUserPreferredTextSizeSp(48);
             return;
         }
 
@@ -348,9 +342,6 @@ public class AlarmItemViewHolder extends RecyclerView.ViewHolder {
 
         mBinding.upcomingDate.setText(FormattedTextUtils.capitalizeFirstLetter(formattedDate, mAdapter.getDateFormat().locale()));
         mBinding.upcomingDate.setVisibility(VISIBLE);
-
-        boolean hasLabel = alarm.label != null && !alarm.label.isEmpty();
-        mBinding.digitalClock.applyUserPreferredTextSizeSp(hasLabel ? 32 : 48);
     }
 
     private void bindPreemptiveDismissButton(@NonNull Alarm alarm, @Nullable AlarmInstance alarmInstance) {
@@ -378,22 +369,25 @@ public class AlarmItemViewHolder extends RecyclerView.ViewHolder {
         float targetAlpha = alarm.enabled ? CLOCK_ENABLED_ALPHA : CLOCK_DISABLED_ALPHA;
 
         mBinding.alarmLabel.animate().cancel();
-        mBinding.digitalClock.animate().cancel();
+        mBinding.sleepTimesContainer.animate().cancel();
+        mBinding.sleepDuration.animate().cancel();
         mBinding.daysOfWeek.animate().cancel();
 
-        if (mBinding.digitalClock.getAlpha() == targetAlpha) {
+        if (mBinding.sleepTimesContainer.getAlpha() == targetAlpha) {
             return;
         }
 
         if (!itemView.isAttachedToWindow()) {
             mBinding.alarmLabel.setAlpha(targetAlpha);
-            mBinding.digitalClock.setAlpha(targetAlpha);
+            mBinding.sleepTimesContainer.setAlpha(targetAlpha);
+            mBinding.sleepDuration.setAlpha(targetAlpha);
             mBinding.daysOfWeek.setAlpha(targetAlpha);
             return;
         }
 
         mBinding.alarmLabel.animate().alpha(targetAlpha).setDuration(AnimatorUtils.DEFAULT_ANIMATION_DURATION).start();
-        mBinding.digitalClock.animate().alpha(targetAlpha).setDuration(AnimatorUtils.DEFAULT_ANIMATION_DURATION).start();
+        mBinding.sleepTimesContainer.animate().alpha(targetAlpha).setDuration(AnimatorUtils.DEFAULT_ANIMATION_DURATION).start();
+        mBinding.sleepDuration.animate().alpha(targetAlpha).setDuration(AnimatorUtils.DEFAULT_ANIMATION_DURATION).start();
         mBinding.daysOfWeek.animate().alpha(targetAlpha).setDuration(AnimatorUtils.DEFAULT_ANIMATION_DURATION).start();
     }
 

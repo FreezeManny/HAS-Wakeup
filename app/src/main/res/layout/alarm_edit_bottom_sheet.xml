@@ -102,43 +102,13 @@
         app:layout_constrainedHeight="true"
         app:layout_constraintVertical_bias="0">
 
-        <com.best.deskclock.uicomponents.TextTime
-            android:id="@+id/digital_clock"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="14dp"
-            android:paddingHorizontal="10dp"
-            android:gravity="center"
-            android:fontFeatureSettings="tnum"
-            android:textSize="48sp"
-            android:textStyle="bold"
-            android:focusable="true"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            tools:text="08:30" />
-
-        <!-- Day buttons are added programmatically -->
-        <com.google.android.material.button.MaterialButtonToggleGroup
-            android:id="@+id/repeat_days_group"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="14dp"
-            android:layout_marginTop="10dp"
-            android:minHeight="48dp"
-            android:gravity="center"
-            app:singleSelection="false"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/digital_clock" />
-
         <androidx.core.widget.NestedScrollView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:overScrollMode="never"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/repeat_days_group"
+            app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constrainedHeight="true">
 
@@ -146,13 +116,49 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
 
+                <com.best.deskclock.uicomponents.SleepScheduleDialView
+                    android:id="@+id/sleep_schedule_dial"
+                    android:layout_width="276dp"
+                    android:layout_height="276dp"
+                    android:layout_marginTop="4dp"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/sleep_duration_text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center"
+                    android:textSize="16sp"
+                    android:textColor="?attr/colorPrimary"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toBottomOf="@+id/sleep_schedule_dial"
+                    tools:text="Sleep time: 5 hours 20 minutes" />
+
+                <!-- Day buttons are added programmatically -->
+                <com.google.android.material.button.MaterialButtonToggleGroup
+                    android:id="@+id/repeat_days_group"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="14dp"
+                    android:layout_marginTop="14dp"
+                    android:minHeight="48dp"
+                    android:gravity="center"
+                    app:singleSelection="false"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toBottomOf="@+id/sleep_duration_text" />
+
                 <Space
                     android:id="@+id/first_group_space"
                     android:layout_width="0dp"
                     android:layout_height="8dp"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintTop_toBottomOf="@+id/repeat_days_group"
                     app:layout_constraintBottom_toTopOf="@+id/schedule_alarm_layout" />
 
                 <LinearLayout
