@@ -12,7 +12,7 @@
     <!-- ******************** -->
 
     <!-- Label shown on launcher icon -->
-    <string name="app_label">HomeSleep</string>
+    <!-- Application name is defined in donottranslate.xml -->
     <!-- Default label to display for an alarm -->
     <string name="default_label">Alarm</string>
     <!-- Label "Default" -->
