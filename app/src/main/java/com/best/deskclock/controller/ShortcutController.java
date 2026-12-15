@@ -28,7 +28,6 @@ import com.best.deskclock.data.Stopwatch;
 import com.best.deskclock.data.StopwatchListener;
 import com.best.deskclock.events.Events;
 import com.best.deskclock.events.ShortcutEventTracker;
-import com.best.deskclock.screensaver.ScreensaverActivity;
 import com.best.deskclock.stopwatch.StopwatchReceiver;
 import com.best.deskclock.uidata.UiDataModel;
 import com.best.deskclock.utils.DeviceUtils;
@@ -89,8 +88,6 @@ class ShortcutController {
                 disabledShortcutIds.add(mUiDataModel.getShortcutId(R.string.category_stopwatch, R.string.action_start));
                 disabledShortcutIds.add(mUiDataModel.getShortcutId(R.string.category_stopwatch, R.string.action_pause));
             }
-
-            dynamicShortcuts.add(createScreensaverShortcut());
 
             mShortcutManager.setDynamicShortcuts(dynamicShortcuts);
 
@@ -174,26 +171,6 @@ class ShortcutController {
         intent.setClass(localizedContext, HandleShortcuts.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 
         return shortcut.setIntent(intent).build();
-    }
-
-    @NonNull
-    private ShortcutInfo createScreensaverShortcut() {
-        Context localizedContext = Utils.getLocalizedContext(mContext, SettingsDAO.getLanguageCode(mPrefs));
-
-        final Intent intent = new Intent(Intent.ACTION_MAIN)
-            .setClass(localizedContext, ScreensaverActivity.class)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            .putExtra(Events.EXTRA_EVENT_LABEL, R.string.label_shortcut);
-        final String screensaverShortcut = mUiDataModel.getShortcutId(R.string.category_screensaver, R.string.action_show);
-
-        return new ShortcutInfo.Builder(localizedContext, screensaverShortcut)
-            .setIcon(Icon.createWithResource(localizedContext, R.drawable.shortcut_screensaver))
-            .setActivity(mComponentName)
-            .setShortLabel((localizedContext.getString(R.string.shortcut_start_screensaver_short)))
-            .setLongLabel((localizedContext.getString(R.string.shortcut_start_screensaver_long)))
-            .setIntent(intent)
-            .setRank(3)
-            .build();
     }
 
     private class StopwatchWatcher implements StopwatchListener {

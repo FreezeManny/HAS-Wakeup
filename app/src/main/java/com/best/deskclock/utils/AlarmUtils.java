@@ -276,9 +276,7 @@ public class AlarmUtils {
         Calendar alarmCalendar = Calendar.getInstance(instance.getTimeZone());
         long alarmTime = instance.getAlarmTime().getTimeInMillis();
         alarmCalendar.setTimeInMillis(alarmTime);
-        String alarmFormattedTime = isScreensaver
-            ? ScreensaverUtils.getScreensaverFormattedTime(context, alarmCalendar, isScreensaverDateItalic, isScreensaverAlarmItalic)
-            : getFormattedTime(context, alarmCalendar);
+        String alarmFormattedTime = getFormattedTime(context, alarmCalendar);
 
         if (TextUtils.isEmpty(alarmFormattedTime)) {
             alarmInfoGroup.setVisibility(View.GONE);

@@ -7,7 +7,6 @@ import static com.best.deskclock.settings.PreferencesDefaultValues.*;
 import static com.best.deskclock.settings.PreferencesKeys.KEY_ALARM_BACKGROUND_COLOR;
 import static com.best.deskclock.settings.PreferencesKeys.KEY_ALARM_BLUR_INTENSITY;
 import static com.best.deskclock.settings.PreferencesKeys.KEY_ALARM_FEATURES_TO_DISPLAY;
-import static com.best.deskclock.settings.PreferencesKeys.KEY_SCREENSAVER_BLUR_INTENSITY;
 import static com.best.deskclock.settings.PreferencesKeys.KEY_TIMER_BLUR_INTENSITY;
 import static com.best.deskclock.settings.PreferencesKeys.KEY_TIMER_FEATURES_TO_DISPLAY;
 
@@ -155,16 +154,6 @@ public class PackageReplacedReceiver extends BroadcastReceiver {
             }
 
             editor.remove("key_enable_timer_blur_effect");
-            hasChanges = true;
-        }
-
-        if (prefs.contains("key_enable_screensaver_blur_effect")) {
-            boolean wasEnabled = prefs.getBoolean("key_enable_screensaver_blur_effect", false);
-            if (!wasEnabled) {
-                editor.putInt(KEY_SCREENSAVER_BLUR_INTENSITY, 0);
-            }
-
-            editor.remove("key_enable_screensaver_blur_effect");
             hasChanges = true;
         }
 
