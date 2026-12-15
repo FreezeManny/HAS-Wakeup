@@ -95,17 +95,62 @@
                 tools:text="Sleep time: 8 hours" />
 
             <LinearLayout
+                android:id="@+id/snooze_active_card"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="10dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:visibility="gone"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/sleep_duration_text"
+                tools:visibility="visible">
+
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:src="@drawable/ic_snooze"
+                    app:tint="?attr/colorPrimary"
+                    android:contentDescription="@null" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/snooze_active_text"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginHorizontal="12dp"
+                    android:textSize="15sp"
+                    android:textColor="?attr/colorPrimary"
+                    tools:text="Snoozed until 07:10" />
+
+                <com.google.android.material.button.MaterialButton
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:id="@+id/dismiss_snooze_button"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minHeight="36dp"
+                    android:text="@string/alarm_alert_dismiss_text"
+                    android:textColor="?android:attr/textColorPrimary"
+                    app:strokeColor="?attr/colorOnSurfaceVariant" />
+
+            </LinearLayout>
+
+            <LinearLayout
                 android:id="@+id/schedule_toggle_card"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
+                android:layout_marginTop="12dp"
+                app:layout_goneMarginTop="18dp"
                 android:paddingHorizontal="16dp"
                 android:paddingVertical="12dp"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/sleep_duration_text">
+                app:layout_constraintTop_toBottomOf="@+id/snooze_active_card">
 
                 <LinearLayout
                     android:layout_width="0dp"

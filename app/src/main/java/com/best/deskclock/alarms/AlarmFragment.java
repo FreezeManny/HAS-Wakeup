@@ -79,6 +79,7 @@ public final class AlarmFragment extends DeskClockFragment
 
     private static final String TAG_TIME_PICKER = "single_schedule_time_picker";
     private static final String KEY_EDITING_BEDTIME = "editing_bedtime";
+    private static final Weekdays EVERY_DAY = Weekdays.fromBits(0x7F);
 
     private AlarmFragmentBinding mBinding;
     private AlarmUpdateHandler mAlarmUpdateHandler;
@@ -173,6 +174,7 @@ public final class AlarmFragment extends DeskClockFragment
         });
 
         mBinding.nextAlarmBannerText.setTypeface(getGeneralBoldTypeface());
+        mBinding.snoozeActiveText.setTypeface(getGeneralBoldTypeface());
         mBinding.scheduleTitleText.setTypeface(getGeneralBoldTypeface());
         mBinding.sleepDurationText.setTypeface(getGeneralBoldTypeface());
         mBinding.preemptiveDismissButton.setTypeface(getGeneralBoldTypeface());
@@ -343,10 +345,9 @@ public final class AlarmFragment extends DeskClockFragment
         }
 
         if (primary != null && !mIsDraggingDial) {
-            // Normalize legacy repeating/dated schedules into a clean single next-occurrence wakeup.
-            boolean needsNormalize = primary.daysOfWeek.isRepeating() || primary.isSpecifiedDate();
-            if (needsNormalize) {
-                primary.daysOfWeek = Weekdays.NONE;
+            // Keep the single schedule repeating every day so dismissing never turns it off.
+            if (!EVERY_DAY.equals(primary.daysOfWeek)) {
+                primary.daysOfWeek = EVERY_DAY;
                 Calendar now = Calendar.getInstance(primary.getTimeZone());
                 primary.year = now.get(Calendar.YEAR);
                 primary.month = now.get(Calendar.MONTH);
@@ -374,6 +375,10 @@ public final class AlarmFragment extends DeskClockFragment
 
     private void applyCardBackgrounds() {
         UiConfig.CardStyle card = getCardStyleConfig();
+        mBinding.snoozeActiveCard.setBackground(ThemeUtils.cardBackground(
+            requireContext(), getDisplayMetrics(),
+            card.isBackgroundDisplayed(), card.isBorderDisplayed(), card.isAmoledDarkMode()));
+
         mBinding.scheduleToggleCard.setBackground(ThemeUtils.cardBackground(
             requireContext(), getDisplayMetrics(),
             card.isBackgroundDisplayed(), card.isBorderDisplayed(), card.isAmoledDarkMode()));
@@ -457,7 +462,7 @@ public final class AlarmFragment extends DeskClockFragment
             AlarmEditBottomSheetFragment.show(getParentFragmentManager(), sheet);
         });
 
-        mBinding.preemptiveDismissButton.setOnClickListener(v -> {
+        View.OnClickListener dismissCurrentInstance = v -> {
             if (mSchedule == null || mCurrentInstance == null) {
                 return;
             }
@@ -469,7 +474,10 @@ public final class AlarmFragment extends DeskClockFragment
                 SettingsDAO.getGlobalIntentId(getPrefs())
             );
             requireContext().sendBroadcast(dismissIntent);
-        });
+        };
+
+        mBinding.dismissSnoozeButton.setOnClickListener(dismissCurrentInstance);
+        mBinding.preemptiveDismissButton.setOnClickListener(dismissCurrentInstance);
     }
 
     private void setupFragmentResultListeners() {
@@ -540,11 +548,13 @@ public final class AlarmFragment extends DeskClockFragment
         if (!mSchedule.enabled) {
             mBinding.scheduleStatusText.setText(R.string.label_off);
             mBinding.nextAlarmBannerText.setVisibility(GONE);
+            mBinding.snoozeActiveCard.setVisibility(GONE);
             updateHeaderState();
             return;
         }
 
         Calendar now = Calendar.getInstance(mSchedule.getTimeZone());
+        boolean isSnoozed = mCurrentInstance != null && mSchedule.instanceState == AlarmInstance.SNOOZE_STATE;
         Calendar nextCal = (mCurrentInstance != null && !mIsDraggingDial && mCurrentInstance.getAlarmTime().after(now))
             ? mCurrentInstance.getAlarmTime()
             : mSchedule.getNextAlarmTime(now);
@@ -556,12 +566,15 @@ public final class AlarmFragment extends DeskClockFragment
         mBinding.nextAlarmBannerText.setText(getString(R.string.alarm_in_countdown, remainingText));
         mBinding.nextAlarmBannerText.setVisibility(VISIBLE);
 
-        if (mCurrentInstance != null && mSchedule.instanceState == AlarmInstance.SNOOZE_STATE) {
-            mBinding.scheduleStatusText.setText(getString(R.string.alarm_alert_snooze_until,
+        if (isSnoozed) {
+            mBinding.snoozeActiveText.setText(getString(R.string.alarm_alert_snooze_until,
                 AlarmUtils.getFormattedTime(requireContext(), mCurrentInstance.getAlarmTime())));
+            mBinding.snoozeActiveCard.setVisibility(VISIBLE);
         } else {
-            mBinding.scheduleStatusText.setText(R.string.label_on);
+            mBinding.snoozeActiveCard.setVisibility(GONE);
         }
+
+        mBinding.scheduleStatusText.setText(R.string.every_day);
 
         updateHeaderState();
 
@@ -573,9 +586,12 @@ public final class AlarmFragment extends DeskClockFragment
         if (mBinding == null || mSchedule == null) {
             return;
         }
+        boolean isSnoozed = mCurrentInstance != null && mSchedule.instanceState == AlarmInstance.SNOOZE_STATE;
         boolean canDismiss = mSchedule.enabled
+            && !isSnoozed
             && mCurrentInstance != null
             && mSchedule.canPreemptivelyDismiss(SettingsDAO.isDismissButtonDisplayedWhenAlarmEnabled(getPrefs()));
+        mBinding.preemptiveDismissButton.setText(R.string.skip_next_wakeup);
         mBinding.preemptiveDismissButton.setVisibility(canDismiss ? VISIBLE : GONE);
     }
 
@@ -690,6 +706,7 @@ public final class AlarmFragment extends DeskClockFragment
         alarm.minutes = 0;
         alarm.bedtimeHour = 23;
         alarm.bedtimeMinutes = 0;
+        alarm.daysOfWeek = EVERY_DAY;
         alarm.enabled = false;
         alarm.syncByLabel = false;
         alarm.vibrate = SettingsDAO.areAlarmVibrationsEnabledByDefault(getPrefs());
