@@ -68,7 +68,6 @@ public class AlarmItemTouchHelper extends ItemTouchHelper.SimpleCallback {
     private boolean mIsSwiping = false;
     private boolean mIsAlarmDeleted = false;
     private boolean mIsTouchingItem = false;
-    private boolean mIsTouchingClock = false;
 
     public AlarmItemTouchHelper(@NonNull Context context, @NonNull AlarmTouchContract contract, @NonNull RecyclerView recyclerView,
                                 @NonNull UiConfig.Fonts fonts, @NonNull UiConfig.Screen screen, @NonNull UiConfig.Haptics haptics) {
@@ -128,36 +127,13 @@ public class AlarmItemTouchHelper extends ItemTouchHelper.SimpleCallback {
                 }
 
                 switch (e.getAction()) {
-                    // Prevent the alarm from dragging if the alarm time is long-pressed.
                     case MotionEvent.ACTION_DOWN -> {
                         View child = rv.findChildViewUnder(e.getX(), e.getY());
 
                         mIsTouchingItem = (child != null);
 
-                        if (child != null) {
-                            if (rv.getParent() != null) {
-                                rv.getParent().requestDisallowInterceptTouchEvent(true);
-                            }
-
-                            RecyclerView.ViewHolder holder = rv.getChildViewHolder(child);
-
-                            if (holder instanceof AlarmItemViewHolder alarmItemViewHolder) {
-                                View sleepTimes = alarmItemViewHolder.mBinding.sleepTimesContainer;
-
-                                if (sleepTimes.getVisibility() == View.VISIBLE) {
-                                    int[] loc = new int[2];
-                                    sleepTimes.getLocationOnScreen(loc);
-                                    float x = e.getRawX();
-                                    float y = e.getRawY();
-
-                                    mIsTouchingClock = x >= loc[0] && x <= loc[0] + sleepTimes.getWidth()
-                                        && y >= loc[1] && y <= loc[1] + sleepTimes.getHeight();
-                                } else {
-                                    mIsTouchingClock = false;
-                                }
-                            }
-                        } else {
-                            mIsTouchingClock = false;
+                        if (child != null && rv.getParent() != null) {
+                            rv.getParent().requestDisallowInterceptTouchEvent(true);
                         }
 
                         mStartX = e.getX();
@@ -176,10 +152,7 @@ public class AlarmItemTouchHelper extends ItemTouchHelper.SimpleCallback {
                         boolean isSwipeToDeleteDirection = screen.isRtl() ? (dx < 0) : (dx > 0);
 
                         if (rv.getParent() != null) {
-                            if (mIsTouchingClock) {
-                                // Disable ViewPager swiping when long-pressing the alarm time.
-                                rv.getParent().requestDisallowInterceptTouchEvent(true);
-                            } else if (isSwipeToDeleteDirection) {
+                            if (isSwipeToDeleteDirection) {
                                 // Confirm that the ViewPager is blocked if the user swipes in the correct direction to delete an alarm.
                                 rv.getParent().requestDisallowInterceptTouchEvent(true);
                             } else if (Math.abs(dx) > dy && Math.abs(dx) > mTouchSlop) {
@@ -231,7 +204,7 @@ public class AlarmItemTouchHelper extends ItemTouchHelper.SimpleCallback {
 
     @Override
     public int getDragDirs(@NonNull RecyclerView recyclerView, @NonNull RecyclerView.ViewHolder viewHolder) {
-        if (!mContract.canDrag() || mIsTouchingClock) {
+        if (!mContract.canDrag()) {
             return 0;
         } else if (mScreen.isTablet() || mScreen.isLandscape()) {
             return ItemTouchHelper.UP | ItemTouchHelper.DOWN | ItemTouchHelper.START | ItemTouchHelper.END;

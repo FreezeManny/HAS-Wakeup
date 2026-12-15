@@ -80,16 +80,6 @@ public class AlarmItemViewHolder extends RecyclerView.ViewHolder {
             }
         });
 
-        // Sleep schedule times handler: opens the circular sleep schedule editor
-        mBinding.sleepTimesContainer.setOnClickListener(v -> {
-            long elapsedRealtime = Utils.elapsedRealtime();
-
-            if (elapsedRealtime - mLastClickTime >= Utils.MIN_CLICK_INTERVAL) {
-                mLastClickTime = elapsedRealtime;
-                mItemHolder.getAlarmTimeClickHandler().displayBottomSheetDialog(mItemHolder.item, false);
-            }
-        });
-
         // Sync icon handler
         mBinding.syncIcon.setOnClickListener(v ->
             mItemHolder.getAlarmTimeClickHandler().onIconClicked(mBinding.syncIcon, screen.metrics()));
