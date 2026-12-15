@@ -6,11 +6,11 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.best.deskclock"
+        applicationId = "io.github.freezemanny.homesleep"
         minSdk = 23
         targetSdk = 37
-        versionCode = 2041
-        versionName = '2.42'
+        versionCode = 1
+        versionName = '0.1.0'
         ndk {
             abiFilters = ['armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64']
         }
@@ -87,10 +87,10 @@ android {
             def outputFileName
 
             if (variant.buildType == "nightly") {
-                outputFileName = "Clock_${versionName}-nightly-${commitNumber}-${buildCommit}.apk"
+                outputFileName = "HomeSleep_${versionName}-nightly-${commitNumber}-${buildCommit}.apk"
             } else {
                 def suffix = versionNameSuffix ?: (keystorePropertiesFile.exists() ? "-release" : "-unsigned")
-                outputFileName = "Clock_${versionName}${suffix}.apk"
+                outputFileName = "HomeSleep_${versionName}${suffix}.apk"
             }
 
             variant.outputs.forEach { output ->

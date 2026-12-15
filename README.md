@@ -84,12 +84,12 @@ Make sure **USB debugging** is enabled on your phone and plugged in via USB. Ins
 ```bash
 adb devices
 ./gradlew installDebug
-adb shell am start -n com.best.deskclock.debug/com.best.deskclock.DeskClock
+adb shell am start -n io.github.freezemanny.homesleep.debug/com.best.deskclock.DeskClock
 ```
 
 ### 3. View live app logs
 ```bash
-adb logcat --pid=$(adb shell pidof -s com.best.deskclock.debug)
+adb logcat --pid=$(adb shell pidof -s io.github.freezemanny.homesleep.debug)
 ```
 
 ### Troubleshooting ADB in the container

@@ -12,7 +12,7 @@
     <!-- ******************** -->
 
     <!-- Label shown on launcher icon -->
-    <string name="app_label">Clock</string>
+    <string name="app_label">HomeSleep</string>
     <!-- Default label to display for an alarm -->
     <string name="default_label">Alarm</string>
     <!-- Label "Default" -->
@@ -74,8 +74,8 @@
     <string name="add_label">Add label</string>
     <!-- Accessibility labels for alarm or timer buttons -->
     <string name="label_description">Label</string>
-    <!-- Describes the purpose of the tab button which switches the activity to the Sleep Schedule page -->
-    <string name="menu_alarm">Sleep schedule</string>
+    <!-- Describes the purpose of the tab button which switches the activity to the Wakeup page -->
+    <string name="menu_alarm">Wakeup</string>
     <!-- Describes the purpose of the tab button which switches the activity to the Timer page -->
     <string name="menu_timer">Timer</string>
     <!-- Describes the purpose of the tab button which switches the activity to the Clock page -->
@@ -125,9 +125,9 @@
     <!-- Label title in the sleep schedule editing panel to pick a specific date -->
     <string name="add_date_title">Add date</string>
     <!-- Row title on the single sleep schedule screen to open sound/vibration/volume options -->
-    <string name="sleep_schedule_alarm_options">Alarm options</string>
-    <!-- Time remaining subtitle on the single sleep schedule card (e.g. "Alarm in 8 hours and 15 minutes") -->
-    <string name="sleep_schedule_alarm_in">Alarm in %s</string>
+    <string name="sleep_schedule_alarm_options">Wakeup options</string>
+    <!-- Time remaining subtitle on the single sleep schedule card (e.g. "Wakeup in 8 hours and 15 minutes") -->
+    <string name="sleep_schedule_alarm_in">Wakeup in %s</string>
     <!-- Label title in the alarm editing panel to pause alarm -->
     <string name="pause_alarm_title">Pause alarm</string>
     <!-- Label title in the alarm editing panel when the pause is set -->
@@ -230,22 +230,22 @@
     <string name="occasional_alarm_alert_predismiss_title">Upcoming occasional alarm</string>
     <!-- Text to appear in when trying to view a missed alarm that has been deleted -->
     <string name="missed_alarm_has_been_deleted">Your missed alarm has been deleted</string>
-    <!-- Alarm confirmation toast: Describes how long from now until alarm fires - Toast 1 -->
-    <string name="alarm_confirmation_toast_1">Alarm set for less than 1 minute from now.</string>
-    <!-- Alarm confirmation toast: Describes how long from now until alarm fires - Toast 2 -->
-    <string name="alarm_confirmation_toast_2">Alarm set for <xliff:g example="2 days" id="DAYS">%1$s</xliff:g> from now.</string>
-    <!-- Alarm confirmation toast: Describes how long from now until alarm fires - Toast 3 -->
-    <string name="alarm_confirmation_toast_3" tools:ignore="StringFormatCount">Alarm set for <xliff:g example="2 hours" id="HOURS">%2$s</xliff:g> from now.</string>
-    <!-- Alarm confirmation toast: Describes how long from now until alarm fires - Toast 4 -->
-    <string name="alarm_confirmation_toast_4">Alarm set for <xliff:g example="2 days" id="DAYS">%1$s</xliff:g> and <xliff:g example="2 hours" id="HOURS">%2$s</xliff:g> from now.</string>
-    <!-- Alarm confirmation toast: Describes how long from now until alarm fires - Toast 5 -->
-    <string name="alarm_confirmation_toast_5" tools:ignore="StringFormatCount">Alarm set for <xliff:g example="2 minutes" id="MINUTES">%3$s</xliff:g> from now.</string>
-    <!-- Alarm confirmation toast: Describes how long from now until alarm fires - Toast 6 -->
-    <string name="alarm_confirmation_toast_6" tools:ignore="StringFormatCount">Alarm set for <xliff:g example="2 days" id="DAYS">%1$s</xliff:g> and <xliff:g example="2 minutes" id="MINUTES">%3$s</xliff:g> from now.</string>
-    <!-- Alarm confirmation toast: Describes how long from now until alarm fires - Toast 7 -->
-    <string name="alarm_confirmation_toast_7" tools:ignore="StringFormatCount">Alarm set for <xliff:g example="2 hours" id="HOURS">%2$s</xliff:g> and <xliff:g example="2 minutes" id="MINUTES">%3$s</xliff:g> from now.</string>
-    <!-- Alarm confirmation toast: Describes how long from now until alarm fires - Toast 8 -->
-    <string name="alarm_confirmation_toast_8">Alarm set for <xliff:g example="2 days" id="DAYS">%1$s</xliff:g>, <xliff:g example="2 hours" id="HOURS">%2$s</xliff:g>, and <xliff:g example="2 minutes" id="MINUTES">%3$s</xliff:g> from now.</string>
+    <!-- Alarm confirmation toast: Describes how long from now until wakeup fires - Toast 1 -->
+    <string name="alarm_confirmation_toast_1">Wakeup set for less than 1 minute from now.</string>
+    <!-- Alarm confirmation toast: Describes how long from now until wakeup fires - Toast 2 -->
+    <string name="alarm_confirmation_toast_2">Wakeup set for <xliff:g example="2 days" id="DAYS">%1$s</xliff:g> from now.</string>
+    <!-- Alarm confirmation toast: Describes how long from now until wakeup fires - Toast 3 -->
+    <string name="alarm_confirmation_toast_3" tools:ignore="StringFormatCount">Wakeup set for <xliff:g example="2 hours" id="HOURS">%2$s</xliff:g> from now.</string>
+    <!-- Alarm confirmation toast: Describes how long from now until wakeup fires - Toast 4 -->
+    <string name="alarm_confirmation_toast_4">Wakeup set for <xliff:g example="2 days" id="DAYS">%1$s</xliff:g> and <xliff:g example="2 hours" id="HOURS">%2$s</xliff:g> from now.</string>
+    <!-- Alarm confirmation toast: Describes how long from now until wakeup fires - Toast 5 -->
+    <string name="alarm_confirmation_toast_5" tools:ignore="StringFormatCount">Wakeup set for <xliff:g example="2 minutes" id="MINUTES">%3$s</xliff:g> from now.</string>
+    <!-- Alarm confirmation toast: Describes how long from now until wakeup fires - Toast 6 -->
+    <string name="alarm_confirmation_toast_6" tools:ignore="StringFormatCount">Wakeup set for <xliff:g example="2 days" id="DAYS">%1$s</xliff:g> and <xliff:g example="2 minutes" id="MINUTES">%3$s</xliff:g> from now.</string>
+    <!-- Alarm confirmation toast: Describes how long from now until wakeup fires - Toast 7 -->
+    <string name="alarm_confirmation_toast_7" tools:ignore="StringFormatCount">Wakeup set for <xliff:g example="2 hours" id="HOURS">%2$s</xliff:g> and <xliff:g example="2 minutes" id="MINUTES">%3$s</xliff:g> from now.</string>
+    <!-- Alarm confirmation toast: Describes how long from now until wakeup fires - Toast 8 -->
+    <string name="alarm_confirmation_toast_8">Wakeup set for <xliff:g example="2 days" id="DAYS">%1$s</xliff:g>, <xliff:g example="2 hours" id="HOURS">%2$s</xliff:g>, and <xliff:g example="2 minutes" id="MINUTES">%3$s</xliff:g> from now.</string>
     <!-- Next alarm: Describes how long from now until alarm fires - Message 1 -->
     <string name="next_alarm_time_1">Less than 1 minute</string>
     <!-- Next alarm: Describes how long from now until alarm fires - Message 2 -->
