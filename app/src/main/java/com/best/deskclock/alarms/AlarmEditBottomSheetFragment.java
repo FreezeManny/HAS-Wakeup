@@ -93,7 +93,6 @@ import com.best.deskclock.utils.SdkUtils;
 import com.best.deskclock.utils.ThemeUtils;
 import com.best.deskclock.utils.Utils;
 import com.best.deskclock.utils.WidgetUtils;
-import com.best.deskclock.widgets.NextAlarmAppWidgetProvider;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
@@ -1343,7 +1342,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
 
         if (updateWidgets) {
             Context appContext = requireContext().getApplicationContext();
-            WidgetUtils.updateWidget(appContext, NextAlarmAppWidgetProvider.class);
+            WidgetUtils.updateAllDigitalWidgets(appContext);
         }
     }
 

@@ -46,6 +46,7 @@ import com.best.deskclock.base.AppExecutors;
 import com.best.deskclock.data.DataModel;
 import com.best.deskclock.events.Events;
 import com.best.deskclock.provider.AlarmInstance;
+import com.best.deskclock.widgets.LockScreenNextAlarmWidgetProvider;
 import com.best.deskclock.widgets.NextAlarmAppWidgetProvider;
 
 import java.text.SimpleDateFormat;
@@ -476,6 +477,7 @@ public class WidgetUtils {
      */
     public static void updateAllWidgets(@NonNull Context context) {
         updateWidget(context, NextAlarmAppWidgetProvider.class);
+        updateWidget(context, LockScreenNextAlarmWidgetProvider.class);
     }
 
     /**
@@ -483,5 +485,6 @@ public class WidgetUtils {
      */
     public static void updateAllDigitalWidgets(@NonNull Context context) {
         updateWidget(context, NextAlarmAppWidgetProvider.class);
+        updateWidget(context, LockScreenNextAlarmWidgetProvider.class);
     }
 }
