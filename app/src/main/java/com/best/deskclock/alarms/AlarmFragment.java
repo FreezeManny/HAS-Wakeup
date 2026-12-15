@@ -18,7 +18,6 @@ import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.content.res.ColorStateList;
 import android.database.Cursor;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -49,33 +48,25 @@ import com.best.deskclock.data.SettingsDAO;
 import com.best.deskclock.data.Weekdays;
 import com.best.deskclock.databinding.AlarmFragmentBinding;
 import com.best.deskclock.dialogfragment.AlarmVolumeDialogFragment;
-import com.best.deskclock.dialogfragment.DatePickerDialogFragment;
 import com.best.deskclock.dialogfragment.MaterialTimePickerDialogFragment;
-import com.best.deskclock.dialogfragment.SpinnerDatePickerDialogFragment;
 import com.best.deskclock.dialogfragment.SpinnerTimePickerDialogFragment;
 import com.best.deskclock.events.Events;
 import com.best.deskclock.provider.Alarm;
 import com.best.deskclock.provider.AlarmInstance;
-import com.best.deskclock.uicomponents.CustomTooltip;
 import com.best.deskclock.uicomponents.SleepScheduleDialView;
 import com.best.deskclock.uicomponents.toast.ToastManager;
 import com.best.deskclock.uidata.UiConfig;
 import com.best.deskclock.utils.AlarmUtils;
 import com.best.deskclock.utils.CategoryUtils;
-import com.best.deskclock.utils.FormattedTextUtils;
 import com.best.deskclock.utils.RingtoneUtils;
 import com.best.deskclock.utils.SdkUtils;
 import com.best.deskclock.utils.ThemeUtils;
 import com.best.deskclock.utils.Utils;
-import com.google.android.material.button.MaterialButton;
-import com.google.android.material.color.MaterialColors;
-import com.google.android.material.datepicker.MaterialDatePicker;
 import com.google.android.material.timepicker.MaterialTimePicker;
 
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
-import java.util.TimeZone;
 
 /**
  * Main screen showing a single circular sleep schedule with its on/off switch, repeat weekdays,
@@ -104,16 +95,12 @@ public final class AlarmFragment extends DeskClockFragment
     private boolean mIsDraggingDial = false;
     private boolean mDialDirty = false;
     private boolean mEditingBedtime = false;
-    private boolean mBindingDaysProgrammatically = false;
 
     private Typeface mAlarmFont;
     private boolean mIs24HourFormat;
     private boolean mIsLowAlarmVolumeWarningEnabled;
     private boolean mIsTimeRemainingUntilNextAlarmDisplayed;
     private String mMaterialTimePickerStyle;
-    private String mMaterialDatePickerStyle;
-    private int mFirstDayOfWeek;
-    private Weekdays.Order mWeekdayOrder;
 
     private long mNextAlarmTimeInMillis = -1;
 
@@ -154,7 +141,6 @@ public final class AlarmFragment extends DeskClockFragment
     private final Runnable mMidnightUpdater = () -> {
         if (isAdded() && mBinding != null && mSchedule != null) {
             bindScheduleStatus();
-            bindSelectedDate();
         }
     };
 
@@ -246,7 +232,6 @@ public final class AlarmFragment extends DeskClockFragment
         }
 
         restoreMaterialTimePickerListener();
-        restoreMaterialDatePickerListener();
         handleMissedAlarmIntentIfPresent();
         updateHeaderState();
     }
@@ -380,6 +365,16 @@ public final class AlarmFragment extends DeskClockFragment
         }
 
         if (primary != null && !mIsDraggingDial) {
+            // Normalize legacy repeating/dated schedules into a clean single next-occurrence wakeup.
+            boolean needsNormalize = primary.daysOfWeek.isRepeating() || primary.isSpecifiedDate();
+            if (needsNormalize) {
+                primary.daysOfWeek = Weekdays.NONE;
+                Calendar now = Calendar.getInstance(primary.getTimeZone());
+                primary.year = now.get(Calendar.YEAR);
+                primary.month = now.get(Calendar.MONTH);
+                primary.day = now.get(Calendar.DAY_OF_MONTH);
+                mAlarmUpdateHandler.asyncUpdateAlarm(primary, false, !primary.enabled);
+            }
             mSchedule = primary;
             mCurrentInstance = primaryInstance;
             bindSchedule();
@@ -398,9 +393,6 @@ public final class AlarmFragment extends DeskClockFragment
         mIsLowAlarmVolumeWarningEnabled = SettingsDAO.isLowAlarmVolumeWarningDisplayed(getPrefs());
         mIsTimeRemainingUntilNextAlarmDisplayed = SettingsDAO.isTimeRemainingUntilNextAlarmDisplayed(getPrefs());
         mMaterialTimePickerStyle = SettingsDAO.getMaterialTimePickerStyle(getPrefs());
-        mMaterialDatePickerStyle = SettingsDAO.getMaterialDatePickerStyle(getPrefs());
-        mFirstDayOfWeek = SettingsDAO.getFirstDayOfWeek(getPrefs());
-        mWeekdayOrder = SettingsDAO.getWeekdayOrder(getPrefs());
     }
 
     private void applyCardBackgrounds() {
@@ -409,12 +401,9 @@ public final class AlarmFragment extends DeskClockFragment
             requireContext(), getDisplayMetrics(),
             card.isBackgroundDisplayed(), card.isBorderDisplayed(), card.isAmoledDarkMode()));
 
-        ThemeUtils.applyExpressiveBackgroundsToGroup(
+        mBinding.alarmOptionsLayout.setBackground(ThemeUtils.cardBackground(
             requireContext(), getDisplayMetrics(),
-            card.isBackgroundDisplayed(), card.isBorderDisplayed(), card.isAmoledDarkMode(),
-            mBinding.scheduleDateLayout,
-            mBinding.alarmOptionsLayout
-        );
+            card.isBackgroundDisplayed(), card.isBorderDisplayed(), card.isAmoledDarkMode()));
     }
 
     private void setupDialListeners() {
@@ -483,34 +472,6 @@ public final class AlarmFragment extends DeskClockFragment
     }
 
     private void setupOptionRowListeners() {
-        mBinding.scheduleDateLayout.setOnClickListener(v -> {
-            if (mSchedule == null) {
-                return;
-            }
-            DatePickerDialogFragment.show(
-                getChildFragmentManager(),
-                mSchedule,
-                mMaterialDatePickerStyle,
-                mFirstDayOfWeek,
-                getGeneralTypeface(),
-                this::applyDate
-            );
-        });
-
-        mBinding.cancelScheduledDate.setOnClickListener(v -> {
-            if (mSchedule == null) {
-                return;
-            }
-            Utils.performHapticFeedback(v, isVibrationsEnabled(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
-            Calendar now = Calendar.getInstance(mSchedule.getTimeZone());
-            mSchedule.year = now.get(Calendar.YEAR);
-            mSchedule.month = now.get(Calendar.MONTH);
-            mSchedule.day = now.get(Calendar.DAY_OF_MONTH);
-            bindSelectedDate();
-            bindScheduleStatus();
-            persistSchedule(mSchedule.enabled, false);
-        });
-
         mBinding.alarmOptionsLayout.setOnClickListener(v -> {
             if (mSchedule == null) {
                 return;
@@ -548,14 +509,6 @@ public final class AlarmFragment extends DeskClockFragment
                 int minute = bundle.getInt(SpinnerTimePickerDialogFragment.BUNDLE_KEY_MINUTES);
                 applyPickedTime(hour, minute);
             });
-
-        getChildFragmentManager().setFragmentResultListener(SpinnerDatePickerDialogFragment.REQUEST_KEY, this,
-            (requestKey, bundle) -> {
-                int year = bundle.getInt(SpinnerDatePickerDialogFragment.BUNDLE_KEY_YEAR);
-                int month = bundle.getInt(SpinnerDatePickerDialogFragment.BUNDLE_KEY_MONTH);
-                int day = bundle.getInt(SpinnerDatePickerDialogFragment.BUNDLE_KEY_DAY);
-                applyDate(year, month, day);
-            });
     }
 
     private void bindSchedule() {
@@ -579,8 +532,6 @@ public final class AlarmFragment extends DeskClockFragment
 
         bindScheduleStatus();
         bindPreemptiveDismiss();
-        bindDaysOfWeekButtons();
-        bindSelectedDate();
         bindAlarmOptionsSummary();
         updateHeaderState();
     }
@@ -618,16 +569,9 @@ public final class AlarmFragment extends DeskClockFragment
             return;
         }
 
-        if (mSchedule.daysOfWeek.isRepeating()) {
-            mBinding.scheduleStatusText.setText(
-                mSchedule.daysOfWeek.toString(requireContext(), mWeekdayOrder));
-        } else if (mSchedule.isSpecifiedDate() && !mSchedule.isDateInThePast()) {
-            mBinding.scheduleStatusText.setText(AlarmUtils.formatAlarmDate(requireContext(), mSchedule));
-        } else {
-            Calendar now = Calendar.getInstance(mSchedule.getTimeZone());
-            mBinding.scheduleStatusText.setText(
-                mSchedule.isTomorrow(now) ? R.string.alarm_tomorrow : R.string.alarm_today);
-        }
+        Calendar now = Calendar.getInstance(mSchedule.getTimeZone());
+        mBinding.scheduleStatusText.setText(
+            mSchedule.isTomorrow(now) ? R.string.alarm_tomorrow : R.string.alarm_today);
     }
 
     private void bindPreemptiveDismiss() {
@@ -638,106 +582,6 @@ public final class AlarmFragment extends DeskClockFragment
             && mCurrentInstance != null
             && mSchedule.canPreemptivelyDismiss(SettingsDAO.isDismissButtonDisplayedWhenAlarmEnabled(getPrefs()));
         mBinding.preemptiveDismissButton.setVisibility(canDismiss ? VISIBLE : GONE);
-    }
-
-    private void bindDaysOfWeekButtons() {
-        if (mBinding == null || mSchedule == null) {
-            return;
-        }
-
-        mBindingDaysProgrammatically = true;
-        LayoutInflater inflater = LayoutInflater.from(requireContext());
-        List<Integer> weekdays = mWeekdayOrder.getCalendarDays();
-
-        mBinding.repeatDaysGroup.clearOnButtonCheckedListeners();
-        mBinding.repeatDaysGroup.removeAllViews();
-
-        final MaterialButton[] dayButtons = new MaterialButton[7];
-
-        for (int i = 0; i < 7; i++) {
-            MaterialButton dayButton = (MaterialButton) inflater.inflate(R.layout.day_button, mBinding.repeatDaysGroup, false);
-            int weekday = weekdays.get(i);
-            String longWeekday = getUiDataModel().getLongWeekday(weekday);
-
-            dayButton.setId(View.generateViewId());
-            dayButton.setTypeface(getGeneralTypeface());
-            dayButton.setText(getUiDataModel().getShortWeekday(weekday));
-            dayButton.setContentDescription(longWeekday);
-            dayButton.setOnLongClickListener(v -> {
-                Utils.performHapticFeedback(v, isVibrationsEnabled(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
-                CustomTooltip.showAbove(
-                    v, getGeneralTypeface(), getDisplayMetrics(),
-                    FormattedTextUtils.capitalizeFirstLetter(longWeekday, getLocale()), false);
-                return true;
-            });
-
-            mBinding.repeatDaysGroup.addView(dayButton);
-            dayButtons[i] = dayButton;
-
-            boolean isChecked = mSchedule.daysOfWeek.isBitOn(weekday);
-            if (isChecked) {
-                mBinding.repeatDaysGroup.check(dayButton.getId());
-            }
-            updateDayButtonVisuals(dayButton, isChecked);
-        }
-
-        mBindingDaysProgrammatically = false;
-
-        mBinding.repeatDaysGroup.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
-            if (mBindingDaysProgrammatically || mSchedule == null) {
-                return;
-            }
-            for (int i = 0; i < dayButtons.length; i++) {
-                if (dayButtons[i].getId() == checkedId) {
-                    Utils.performHapticFeedback(dayButtons[i], isVibrationsEnabled(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
-
-                    int weekday = weekdays.get(i);
-                    mSchedule.daysOfWeek = mSchedule.daysOfWeek.setBit(weekday, isChecked);
-                    updateDayButtonVisuals(dayButtons[i], isChecked);
-
-                    Calendar now = Calendar.getInstance(mSchedule.getTimeZone());
-                    mSchedule.year = now.get(Calendar.YEAR);
-                    mSchedule.month = now.get(Calendar.MONTH);
-                    mSchedule.day = now.get(Calendar.DAY_OF_MONTH);
-
-                    bindSelectedDate();
-                    bindScheduleStatus();
-                    persistSchedule(mSchedule.enabled, false);
-                    break;
-                }
-            }
-        });
-    }
-
-    private void updateDayButtonVisuals(@NonNull MaterialButton dayButton, boolean isSelected) {
-        int backgroundColor = isSelected
-            ? MaterialColors.getColor(requireContext(), com.google.android.material.R.attr.colorTertiary, Color.BLACK)
-            : Color.TRANSPARENT;
-
-        ColorStateList strokeColor = ColorStateList.valueOf(MaterialColors.getColor(requireContext(), isSelected
-            ? com.google.android.material.R.attr.colorTertiary
-            : com.google.android.material.R.attr.colorOnSurfaceVariant, Color.BLACK));
-
-        int textColor = MaterialColors.getColor(requireContext(), isSelected
-            ? com.google.android.material.R.attr.colorSurfaceContainerLowest
-            : com.google.android.material.R.attr.colorOnSurfaceVariant, Color.BLACK);
-
-        dayButton.setBackgroundTintList(ColorStateList.valueOf(backgroundColor));
-        dayButton.setStrokeColor(strokeColor);
-        dayButton.setTextColor(textColor);
-    }
-
-    private void bindSelectedDate() {
-        if (mBinding == null || mSchedule == null) {
-            return;
-        }
-        if (!mSchedule.daysOfWeek.isRepeating() && mSchedule.isSpecifiedDate() && !mSchedule.isDateInThePast()) {
-            mBinding.scheduleDateText.setText(AlarmUtils.formatAlarmDate(requireContext(), mSchedule));
-            mBinding.cancelScheduledDate.setVisibility(VISIBLE);
-        } else {
-            mBinding.scheduleDateText.setText(R.string.add_date_title);
-            mBinding.cancelScheduledDate.setVisibility(GONE);
-        }
     }
 
     private void bindAlarmOptionsSummary() {
@@ -832,27 +676,9 @@ public final class AlarmFragment extends DeskClockFragment
             mBinding.sleepScheduleDial.setSchedule(
                 mSchedule.bedtimeHour, mSchedule.bedtimeMinutes, mSchedule.hour, mSchedule.minutes);
             updateSleepDurationText();
-            bindSelectedDate();
             bindScheduleStatus();
             persistSchedule(mSchedule.enabled, false);
         }
-    }
-
-    private void applyDate(int year, int month, int day) {
-        if (mSchedule == null) {
-            return;
-        }
-        if (mSchedule.daysOfWeek.isRepeating()) {
-            mSchedule.daysOfWeek = Weekdays.NONE;
-        }
-        mSchedule.year = year;
-        mSchedule.month = month;
-        mSchedule.day = day;
-
-        bindDaysOfWeekButtons();
-        bindSelectedDate();
-        bindScheduleStatus();
-        persistSchedule(mSchedule.enabled, false);
     }
 
     private void restoreMaterialTimePickerListener() {
@@ -864,24 +690,6 @@ public final class AlarmFragment extends DeskClockFragment
                 result.putInt(MaterialTimePickerDialogFragment.BUNDLE_KEY_HOURS, picker.getHour());
                 result.putInt(MaterialTimePickerDialogFragment.BUNDLE_KEY_MINUTES, picker.getMinute());
                 getChildFragmentManager().setFragmentResult(MaterialTimePickerDialogFragment.REQUEST_KEY, result);
-            });
-        }
-    }
-
-    private void restoreMaterialDatePickerListener() {
-        Fragment fragment = getChildFragmentManager().findFragmentByTag(DatePickerDialogFragment.TAG_DATE_PICKER);
-        if (fragment instanceof MaterialDatePicker) {
-            @SuppressWarnings("unchecked")
-            MaterialDatePicker<Long> picker = (MaterialDatePicker<Long>) fragment;
-            picker.clearOnPositiveButtonClickListeners();
-            picker.addOnPositiveButtonClickListener(selection -> {
-                Calendar calendar = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
-                calendar.setTimeInMillis(selection);
-                applyDate(
-                    calendar.get(Calendar.YEAR),
-                    calendar.get(Calendar.MONTH),
-                    calendar.get(Calendar.DAY_OF_MONTH)
-                );
             });
         }
     }
