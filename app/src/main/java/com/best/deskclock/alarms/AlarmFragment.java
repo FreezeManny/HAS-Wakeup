@@ -25,7 +25,6 @@ import android.media.AudioManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -35,7 +34,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.view.HapticFeedbackConstantsCompat;
-import androidx.core.widget.TextViewCompat;
 import androidx.fragment.app.Fragment;
 import androidx.loader.app.LoaderManager;
 import androidx.loader.content.Loader;
@@ -99,10 +97,7 @@ public final class AlarmFragment extends DeskClockFragment
     private Typeface mAlarmFont;
     private boolean mIs24HourFormat;
     private boolean mIsLowAlarmVolumeWarningEnabled;
-    private boolean mIsTimeRemainingUntilNextAlarmDisplayed;
     private String mMaterialTimePickerStyle;
-
-    private long mNextAlarmTimeInMillis = -1;
 
     private final Handler mVolumeHandler = new Handler(Looper.getMainLooper());
     private final Runnable mVolumeRunnable = this::updateHeaderState;
@@ -120,21 +115,10 @@ public final class AlarmFragment extends DeskClockFragment
     private final Runnable mNextAlarmUpdater = new Runnable() {
         @Override
         public void run() {
-            if (!isAdded() || mBinding == null || mNextAlarmTimeInMillis <= 0) {
+            if (!isAdded() || mBinding == null || mSchedule == null || !mSchedule.enabled) {
                 return;
             }
-
-            long remainingMillis = mNextAlarmTimeInMillis - Utils.currentTimeMillis();
-            if (remainingMillis > 0) {
-                Context localizedContext = Utils.getLocalizedContext(
-                    requireContext().getApplicationContext(), SettingsDAO.getLanguageCode(getPrefs()));
-                mBinding.timeRemainingUntilNextAlarmText.setText(
-                    AlarmUtils.formatTimeRemainingUntilNextAlarm(localizedContext, mNextAlarmTimeInMillis));
-                long delay = 60_000 - (Utils.currentTimeMillis() % 60_000) + 50;
-                mBinding.timeRemainingUntilNextAlarmText.postDelayed(this, delay);
-            } else {
-                updateHeaderState();
-            }
+            bindScheduleStatus();
         }
     };
 
@@ -187,13 +171,6 @@ public final class AlarmFragment extends DeskClockFragment
             }
             updateHeaderState();
         });
-
-        mBinding.nextAlarmTimeText.setTypeface(getGeneralBoldTypeface());
-        mBinding.timeRemainingUntilNextAlarmText.setTypeface(getGeneralBoldTypeface());
-        TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
-            mBinding.nextAlarmTimeText, 12, 20, 1, TypedValue.COMPLEX_UNIT_SP);
-        TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
-            mBinding.timeRemainingUntilNextAlarmText, 12, 16, 1, TypedValue.COMPLEX_UNIT_SP);
 
         mBinding.scheduleTitleText.setTypeface(getGeneralBoldTypeface());
         mBinding.sleepDurationText.setTypeface(getGeneralBoldTypeface());
@@ -259,7 +236,7 @@ public final class AlarmFragment extends DeskClockFragment
         getUiDataModel().removePeriodicCallback(mMidnightUpdater);
         mVolumeHandler.removeCallbacks(mVolumeRunnable);
         if (mBinding != null) {
-            mBinding.timeRemainingUntilNextAlarmText.removeCallbacks(mNextAlarmUpdater);
+            mBinding.scheduleStatusText.removeCallbacks(mNextAlarmUpdater);
         }
         mAlarmUpdateHandler = null;
         mBinding = null;
@@ -391,7 +368,6 @@ public final class AlarmFragment extends DeskClockFragment
         mIs24HourFormat = getDataModel().is24HourFormat();
         mAlarmFont = ThemeUtils.loadFont(SettingsDAO.getAlarmFont(getPrefs()));
         mIsLowAlarmVolumeWarningEnabled = SettingsDAO.isLowAlarmVolumeWarningDisplayed(getPrefs());
-        mIsTimeRemainingUntilNextAlarmDisplayed = SettingsDAO.isTimeRemainingUntilNextAlarmDisplayed(getPrefs());
         mMaterialTimePickerStyle = SettingsDAO.getMaterialTimePickerStyle(getPrefs());
     }
 
@@ -558,6 +534,8 @@ public final class AlarmFragment extends DeskClockFragment
             return;
         }
 
+        mBinding.scheduleStatusText.removeCallbacks(mNextAlarmUpdater);
+
         if (!mSchedule.enabled) {
             mBinding.scheduleStatusText.setText(R.string.label_off);
             return;
@@ -570,8 +548,18 @@ public final class AlarmFragment extends DeskClockFragment
         }
 
         Calendar now = Calendar.getInstance(mSchedule.getTimeZone());
-        mBinding.scheduleStatusText.setText(
-            mSchedule.isTomorrow(now) ? R.string.alarm_tomorrow : R.string.alarm_today);
+        Calendar nextCal = (mCurrentInstance != null && !mIsDraggingDial && mCurrentInstance.getAlarmTime().after(now))
+            ? mCurrentInstance.getAlarmTime()
+            : mSchedule.getNextAlarmTime(now);
+        long remainingMillis = Math.max(0L, nextCal.getTimeInMillis() - Utils.currentTimeMillis());
+
+        Context localizedContext = Utils.getLocalizedContext(
+            requireContext().getApplicationContext(), SettingsDAO.getLanguageCode(getPrefs()));
+        String remainingText = AlarmUtils.formatTimeRemainingUntilNextAlarm(localizedContext, remainingMillis);
+        mBinding.scheduleStatusText.setText(getString(R.string.sleep_schedule_alarm_in, remainingText));
+
+        long delay = 60_000 - (Utils.currentTimeMillis() % 60_000) + 50;
+        mBinding.scheduleStatusText.postDelayed(mNextAlarmUpdater, delay);
     }
 
     private void bindPreemptiveDismiss() {
@@ -603,29 +591,7 @@ public final class AlarmFragment extends DeskClockFragment
             && !isAlarmVolumeDialogShowing();
 
         mBinding.alarmVolumeWarningBanner.volumeWarningBanner.setVisibility(showVolumeBanner ? VISIBLE : GONE);
-
-        mBinding.timeRemainingUntilNextAlarmText.removeCallbacks(mNextAlarmUpdater);
-
-        boolean showNextAlarm = false;
-        if (isEnabled && mIsTimeRemainingUntilNextAlarmDisplayed && mSchedule != null) {
-            Calendar nextCal = mCurrentInstance != null
-                ? mCurrentInstance.getAlarmTime()
-                : mSchedule.getNextAlarmTime(Calendar.getInstance(mSchedule.getTimeZone()));
-            if (nextCal.getTimeInMillis() > Utils.currentTimeMillis()) {
-                mNextAlarmTimeInMillis = nextCal.getTimeInMillis();
-                Context localizedContext = Utils.getLocalizedContext(
-                    requireContext().getApplicationContext(), SettingsDAO.getLanguageCode(getPrefs()));
-                mBinding.nextAlarmTimeText.setText(AlarmUtils.getFormattedTime(localizedContext, nextCal));
-                mBinding.timeRemainingUntilNextAlarmText.setText(
-                    AlarmUtils.formatTimeRemainingUntilNextAlarm(localizedContext, mNextAlarmTimeInMillis));
-                long delay = 60_000 - (Utils.currentTimeMillis() % 60_000) + 50;
-                mBinding.timeRemainingUntilNextAlarmText.postDelayed(mNextAlarmUpdater, delay);
-                showNextAlarm = true;
-            }
-        }
-
-        mBinding.nextAlarmTimeLayout.setVisibility(showNextAlarm ? VISIBLE : GONE);
-        mBinding.alarmHeader.setVisibility((showVolumeBanner || showNextAlarm) ? VISIBLE : GONE);
+        mBinding.alarmHeader.setVisibility(showVolumeBanner ? VISIBLE : GONE);
     }
 
     private boolean isAlarmVolumeDialogShowing() {
@@ -698,8 +664,12 @@ public final class AlarmFragment extends DeskClockFragment
         if (mSchedule == null || mAlarmUpdateHandler == null) {
             return;
         }
+        if (!minorUpdate) {
+            mCurrentInstance = null;
+        }
         AlarmVisualCache.invalidate(mSchedule.id);
         mAlarmUpdateHandler.asyncUpdateAlarm(mSchedule, popToast, minorUpdate);
+        bindScheduleStatus();
         updateHeaderState();
     }
 
