@@ -1,1 +1,1 @@
-Alarm, clock, timer and stopwatch mode
+Calm daily sleep & wakeup clock with native Home Assistant sync

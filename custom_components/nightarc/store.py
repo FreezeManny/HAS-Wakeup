@@ -1,4 +1,4 @@
-"""State model, payload validation, and persistent storage for HomeSleep."""
+"""State model, payload validation, and persistent storage for NightArc."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -67,8 +67,8 @@ def _parse_optional_str(value: Any, field_name: str, max_len: int = 128) -> str 
 
 
 @dataclass
-class HomeSleepState:
-    """In-memory and persisted state for a single HomeSleep phone."""
+class NightArcState:
+    """In-memory and persisted state for a single NightArc phone."""
 
     enabled: bool = False
     state: str = STATE_DISABLED
@@ -103,7 +103,7 @@ class HomeSleepState:
         }
 
     @classmethod
-    def from_storage_dict(cls, data: dict[str, Any]) -> HomeSleepState:
+    def from_storage_dict(cls, data: dict[str, Any]) -> NightArcState:
         """Restore state from persisted HA storage."""
         raw_state = data.get("state", STATE_DISABLED)
         if raw_state not in VALID_STATES:
@@ -133,8 +133,8 @@ def parse_payload(
     payload: Any,
     *,
     now: datetime | None = None,
-) -> tuple[HomeSleepState, str | None]:
-    """Validate and parse a HomeSleep webhook JSON payload.
+) -> tuple[NightArcState, str | None]:
+    """Validate and parse a NightArc webhook JSON payload.
 
     Returns ``(new_state, event_name)``. Raises ``ValueError`` on invalid input.
     """
@@ -172,7 +172,7 @@ def parse_payload(
 
     sync_time = timestamp or now or datetime.now(timezone.utc)
 
-    parsed = HomeSleepState(
+    parsed = NightArcState(
         enabled=enabled,
         state=state,
         bedtime=bedtime,
@@ -191,10 +191,10 @@ def parse_payload(
 
 
 def normalize_restored_state(
-    state: HomeSleepState,
+    state: NightArcState,
     *,
     now: datetime | None = None,
-) -> HomeSleepState:
+) -> NightArcState:
     """Sanitize state loaded from disk after an HA restart.
 
     Prevents transient states (like ``ringing`` or an expired ``snoozed``) from
@@ -218,16 +218,16 @@ def normalize_restored_state(
     return state
 
 
-class HomeSleepStore:
-    """Manages state and HA storage persistence for a single HomeSleep entry."""
+class NightArcStore:
+    """Manages state and HA storage persistence for a single NightArc entry."""
 
     def __init__(self, hass: Any, entry_id: str) -> None:
         from homeassistant.helpers.storage import Store
 
         self._store: Store[dict[str, Any]] = Store(
-            hass, STORAGE_VERSION, f"homesleep.{entry_id}"
+            hass, STORAGE_VERSION, f"nightarc.{entry_id}"
         )
-        self.state: HomeSleepState = HomeSleepState()
+        self.state: NightArcState = NightArcState()
         self.has_data: bool = False
 
     async def async_load(self) -> None:
@@ -236,7 +236,7 @@ class HomeSleepStore:
         if not isinstance(raw, dict):
             return
         try:
-            restored = HomeSleepState.from_storage_dict(raw)
+            restored = NightArcState.from_storage_dict(raw)
         except ValueError:
             return
         self.state = normalize_restored_state(restored)

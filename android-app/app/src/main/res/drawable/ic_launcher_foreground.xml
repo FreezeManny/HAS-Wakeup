@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-     SPDX-FileCopyrightText: 2022 The LineageOS Project
-     Modified
-     SPDX-License-Identifier: Apache-2.0
+    NightArc Sleep Arc launcher icon foreground (API 23 fallback)
+    SPDX-License-Identifier: GPL-3.0-only
 -->
 
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
@@ -10,23 +9,31 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Hour hand -->
+
+    <!-- Bedtime half-arc -->
     <path
-        android:pathData="M37.147 39.859c.364-.434.999-.519 1.464-.196L53.465 49.989c.019.013.037.026.055.039C51.537 50.266 50 51.953 50 54c0 .073.002.145.006.217-.017-.016-.033-.031-.048-.047L37.209 41.334c-.399-.402-.426-1.042-.062-1.475Z"
-        android:fillColor="@android:color/white" />
-    <!-- Minute hand -->
-    <path
-        android:pathData="M75.449 36.002c-.362-.432-.996-.51-1.452-.18L54.501 49.942c-.035.025-.069.051-.102.078C56.421 50.22 58 51.925 58 54c0 .1-.004.2-.011.298.032-.028.063-.057.094-.087L75.374 37.464c.405-.393.438-1.031.075-1.462Z"
-        android:fillColor="@android:color/white" />
-    <!-- Second hand -->
-    <path
-        android:pathData="M54 79V54"
-        android:fillColor="#00000000"
-        android:strokeWidth="2"
-        android:strokeColor="#E53935"
+        android:pathData="M37.595,71.405 A23.2,23.2 0 0,1 54.0,31.8"
+        android:strokeWidth="5.0"
+        android:strokeColor="#82A0FF"
         android:strokeLineCap="round" />
-    <!-- Center -->
+
+    <!-- Wakeup half-arc -->
     <path
-        android:pathData="M54 54m-4 0a4 4 0 1 1 8 0a4 4 0 1 1-8 0"
-        android:fillColor="#9E9E9E" />
+        android:pathData="M54.0,31.8 A23.2,23.2 0 0,1 70.405,71.405"
+        android:strokeWidth="5.0"
+        android:strokeColor="#FFB23E"
+        android:strokeLineCap="round" />
+
+    <!-- Wakeup dot -->
+    <path
+        android:pathData="M70.405,71.405m-4.6,0a4.6,4.6 0 1,1 9.2,0a4.6,4.6 0 1,1 -9.2,0"
+        android:fillColor="#FFFFFF" />
+
+    <!-- Center home roof / clock hands chevron -->
+    <path
+        android:pathData="M43.2,57.4 L54.0,46.6 L64.8,57.4"
+        android:strokeWidth="5.2"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
 </vector>

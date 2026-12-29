@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    NightArc Sleep Arc launcher icon foreground (debug variant, API 26+)
+    SPDX-License-Identifier: GPL-3.0-only
+-->
+
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Sleep-to-wakeup arc -->
+    <path
+        android:pathData="M37.595,71.405 A23.2,23.2 0 1,1 70.405,71.405"
+        android:strokeWidth="5.0"
+        android:strokeLineCap="round">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:type="linear"
+                android:startX="31"
+                android:startY="60"
+                android:endX="77"
+                android:endY="56">
+                <item android:offset="0.0" android:color="#FF90CAF9" />
+                <item android:offset="0.52" android:color="#FFFFF3E0" />
+                <item android:offset="1.0" android:color="#FFFFE082" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Wakeup dot soft glow -->
+    <path
+        android:pathData="M70.405,71.405m-8.2,0a8.2,8.2 0 1,1 16.4,0a8.2,8.2 0 1,1 -16.4,0">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="70.405"
+                android:centerY="71.405"
+                android:gradientRadius="8.2">
+                <item android:offset="0.45" android:color="#61FFFFFF" />
+                <item android:offset="1.0" android:color="#00FFFFFF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Wakeup dot -->
+    <path
+        android:pathData="M70.405,71.405m-4.6,0a4.6,4.6 0 1,1 9.2,0a4.6,4.6 0 1,1 -9.2,0"
+        android:fillColor="#FFFFFF" />
+
+    <!-- Center home roof / clock hands chevron -->
+    <path
+        android:pathData="M43.2,57.4 L54.0,46.6 L64.8,57.4"
+        android:strokeWidth="5.2"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

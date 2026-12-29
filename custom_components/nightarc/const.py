@@ -1,7 +1,7 @@
-"""Constants for the HomeSleep integration."""
+"""Constants for the NightArc integration."""
 from __future__ import annotations
 
-DOMAIN = "homesleep"
+DOMAIN = "nightarc"
 SCHEMA_VERSION = 1
 
 CONF_DEVICE_NAME = "device_name"

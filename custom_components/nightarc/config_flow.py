@@ -1,4 +1,4 @@
-"""Config and options flows for HomeSleep."""
+"""Config and options flows for NightArc."""
 from __future__ import annotations
 
 import logging
@@ -55,8 +55,8 @@ async def async_cleanup_cloudhook(hass: HomeAssistant, webhook_id: str, is_cloud
         _LOGGER.debug("Unable to delete cloudhook for %s", webhook_id)
 
 
-class HomeSleepConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
-    """Handle a config flow for HomeSleep."""
+class NightArcConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
+    """Handle a config flow for NightArc."""
 
     VERSION = 1
 
@@ -129,18 +129,18 @@ class HomeSleepConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     @callback
     def async_get_options_flow(
         config_entry: config_entries.ConfigEntry,
-    ) -> HomeSleepOptionsFlow:
+    ) -> NightArcOptionsFlow:
         """Return the options flow handler."""
-        return HomeSleepOptionsFlow()
+        return NightArcOptionsFlow()
 
 
-class HomeSleepOptionsFlow(config_entries.OptionsFlow):
+class NightArcOptionsFlow(config_entries.OptionsFlow):
     """Display the Webhook URL, toggle local-only, or rotate the webhook ID."""
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> config_entries.ConfigFlowResult:
-        """Manage HomeSleep entry options."""
+        """Manage NightArc entry options."""
         data = dict(self.config_entry.data)
         webhook_id: str = data[CONF_WEBHOOK_ID]
         local_only: bool = bool(data.get(CONF_LOCAL_ONLY, False))

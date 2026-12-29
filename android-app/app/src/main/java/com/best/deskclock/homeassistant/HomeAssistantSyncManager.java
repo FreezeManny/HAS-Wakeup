@@ -38,7 +38,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * Coordinates one-way state pushes from HomeSleep to Home Assistant.
+ * Coordinates one-way state pushes from NightArc to Home Assistant.
  *
  * <p>Rapid {@code schedule_changed} edits are debounced by 400 ms, while discrete lifecycle
  * events ({@code upcoming}, {@code ringing}, {@code snoozed}, {@code skipped}, {@code dismissed},
@@ -48,13 +48,13 @@ import java.util.concurrent.atomic.AtomicReference;
  */
 public final class HomeAssistantSyncManager {
 
-    private static final String UNIQUE_RETRY_WORK_NAME = "homesleep_ha_sync_retry";
+    private static final String UNIQUE_RETRY_WORK_NAME = "nightarc_ha_sync_retry";
     private static final long SCHEDULE_DEBOUNCE_MS = 400L;
     private static final long URGENT_RETRY_DELAY_MS = 1_500L;
     private static final long WAKELOCK_TIMEOUT_MS = 12_000L;
 
     private static final ScheduledExecutorService sNetworkExecutor =
-        Executors.newSingleThreadScheduledExecutor(r -> new Thread(r, "HomeSleep-HA-Sync"));
+        Executors.newSingleThreadScheduledExecutor(r -> new Thread(r, "NightArc-HA-Sync"));
 
     private static final AtomicReference<ScheduledFuture<?>> sPendingDebouncedPush =
         new AtomicReference<>();
@@ -248,7 +248,7 @@ public final class HomeAssistantSyncManager {
         boolean quickRetry
     ) {
         String url = HomeAssistantSyncConfig.getWebhookUrl(prefs);
-        String userAgent = "HomeSleep/" + BuildConfig.VERSION_NAME;
+        String userAgent = "NightArc/" + BuildConfig.VERSION_NAME;
 
         HomeAssistantWebhookClient.SyncResult result =
             HomeAssistantWebhookClient.postJson(url, payloadJson, userAgent);

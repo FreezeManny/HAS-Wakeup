@@ -1,40 +1,15 @@
-Clock is a privacy-conscious open-source clock, based on AOSP.
-Does not use internet permission, and thus is 100% offline.
+NightArc is a calm, open-source Android sleep and wakeup clock with native Home Assistant integration.
+
+Designed around a single daily sleep schedule (bedtime, wakeup time, and sleep duration), NightArc keeps your bedside alarm simple while pushing real-time alarm state and lifecycle events directly to Home Assistant over a local webhook.
 
 Features:
 <ul>
-  <li>Set alarms to a specific date;</li>
-  <li>Set alarms to a specific time zone;</li>
-  <li>To dismiss or snooze alarms:</li>
-    <ul>
-      <li>Support for flip and shake actions;</li>
-      <li>Use the power button or volume buttons;</li>
-      <li>Solve math problems.</li>
-    </ul>
-  <li>For some Snapdragon devices only, the alarm is triggered when they are switched off</li>
-    <ul>
-      <li>Unfortunately, this feature may not work on some devices despite the presence of the <i>"com.qualcomm.qti.poweroffalarm"</i> system app.</li>
-    </ul>
-  <li>Advanced alarm sorting;</li>
-  <li>Swipe to delete an alarm;</li>
-  <li>Duplicate alarms;</li>
-  <li>Customizable alarm title;</li>
-  <li>Customizable ringtone;</li>
-  <li>Ability to play ringtones randomly;</li>
-  <li>Light, dark or system theme;</li>
-  <li>AMOLED mode for dark theme;</li>
-  <li>Customizable interface;</li>
-  <li>Digital or analog clock style;</li>
-  <li>Display home time when traveling;</li>
-  <li>Display the time in many cities around the world;</li>
-  <li>Timer and stopwatch included;</li>
-  <li>Support for live update notifications for timers and the stopwatch;</li>
-  <li>Possibility of sharing your stopwatch with your contacts;</li>
-  <li>Customizable screensaver;</li>
-  <li>Modern widgets;</li>
-  <li>Customizable widgets;</li>
-  <li>Support for tiles in quick settings (for Android 7+);</li>
-  <li>Backup and restore application data (except custom ringtones);</li>
-  <li>Material design;</li>
-  <li>Dynamic colors for Android 12+;</li>
+  <li>Single daily sleep and wakeup schedule with live countdown;</li>
+  <li>One-off wakeup override and quick "Skip next wakeup" action;</li>
+  <li>Dedicated snooze card with configurable snooze duration;</li>
+  <li>Native Home Assistant integration via HACS (local push webhook, no token required);</li>
+  <li>Flexible dismiss and snooze actions: flip, shake, hardware buttons, or math problems;</li>
+  <li>Custom ringtones, gentle crescendo, vibration, and flash;</li>
+  <li>Material Design 3 with dynamic colors and true black AMOLED theme;</li>
+  <li>Direct Boot support and settings backup/restore.</li>
 </ul>

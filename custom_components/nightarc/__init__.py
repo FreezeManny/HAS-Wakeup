@@ -1,4 +1,4 @@
-"""The HomeSleep integration."""
+"""The NightArc integration."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -23,7 +23,7 @@ from .const import (
     SCHEMA_VERSION,
     signal_update,
 )
-from .store import HomeSleepStore
+from .store import NightArcStore
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -35,28 +35,28 @@ PLATFORMS: list[Platform] = [
 
 
 @dataclass
-class HomeSleepRuntimeData:
-    """Runtime data attached to a HomeSleep config entry."""
+class NightArcRuntimeData:
+    """Runtime data attached to a NightArc config entry."""
 
     entry_id: str
     device_name: str
     webhook_id: str
-    store: HomeSleepStore
+    store: NightArcStore
 
 
-type HomeSleepConfigEntry = ConfigEntry[HomeSleepRuntimeData]
+type NightArcConfigEntry = ConfigEntry[NightArcRuntimeData]
 
 
-async def async_setup_entry(hass: HomeAssistant, entry: HomeSleepConfigEntry) -> bool:
-    """Set up HomeSleep from a config entry."""
+async def async_setup_entry(hass: HomeAssistant, entry: NightArcConfigEntry) -> bool:
+    """Set up NightArc from a config entry."""
     device_name: str = entry.data.get(CONF_DEVICE_NAME, entry.title)
     webhook_id: str = entry.data[CONF_WEBHOOK_ID]
     local_only: bool = bool(entry.data.get(CONF_LOCAL_ONLY, False))
 
-    store = HomeSleepStore(hass, entry.entry_id)
+    store = NightArcStore(hass, entry.entry_id)
     await store.async_load()
 
-    runtime_data = HomeSleepRuntimeData(
+    runtime_data = NightArcRuntimeData(
         entry_id=entry.entry_id,
         device_name=device_name,
         webhook_id=webhook_id,
@@ -69,7 +69,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: HomeSleepConfigEntry) ->
         wh_id: str,
         request: web.Request,
     ) -> web.Response:
-        """Handle incoming one-way state push from the HomeSleep Android app."""
+        """Handle incoming one-way state push from the NightArc Android app."""
         try:
             payload: Any = await request.json()
         except ValueError:
@@ -78,7 +78,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: HomeSleepConfigEntry) ->
         try:
             event_name = await store.async_apply_payload(payload)
         except ValueError as err:
-            _LOGGER.warning("Rejected HomeSleep payload for %s: %s", device_name, err)
+            _LOGGER.warning("Rejected NightArc payload for %s: %s", device_name, err)
             return web.json_response({"ok": False, "error": str(err)}, status=400)
 
         async_dispatcher_send(hass_instance, signal_update(entry.entry_id), event_name)
@@ -87,7 +87,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: HomeSleepConfigEntry) ->
     webhook.async_register(
         hass,
         DOMAIN,
-        f"HomeSleep ({device_name})",
+        f"NightArc ({device_name})",
         webhook_id,
         handle_webhook,
         local_only=local_only,
@@ -98,15 +98,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: HomeSleepConfigEntry) ->
     return True
 
 
-async def async_unload_entry(hass: HomeAssistant, entry: HomeSleepConfigEntry) -> bool:
-    """Unload a HomeSleep config entry."""
+async def async_unload_entry(hass: HomeAssistant, entry: NightArcConfigEntry) -> bool:
+    """Unload a NightArc config entry."""
     webhook.async_unregister(hass, entry.data[CONF_WEBHOOK_ID])
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
 
 
-async def async_remove_entry(hass: HomeAssistant, entry: HomeSleepConfigEntry) -> None:
+async def async_remove_entry(hass: HomeAssistant, entry: NightArcConfigEntry) -> None:
     """Clean up persisted storage and cloudhook when the config entry is removed."""
-    store = HomeSleepStore(hass, entry.entry_id)
+    store = NightArcStore(hass, entry.entry_id)
     await store.async_remove()
     await async_cleanup_cloudhook(
         hass,

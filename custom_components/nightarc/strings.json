@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Add HomeSleep phone",
-        "description": "Create a dedicated HomeSleep device and webhook for your Android phone.",
+        "title": "Add NightArc phone",
+        "description": "Create a dedicated NightArc device and webhook for your Android phone.",
         "data": {
           "device_name": "Phone name",
           "local_only": "Accept requests from local network only"
@@ -14,7 +14,7 @@
       },
       "webhook": {
         "title": "Copy Webhook URL",
-        "description": "Paste this URL into **HomeSleep → Settings → Home Assistant → Webhook URL** on **{device_name}**:\n\n`{webhook_url}`\n\nYou can view or rotate this URL anytime under **Configure**."
+        "description": "Paste this URL into **NightArc → Settings → Home Assistant → Webhook URL** on **{device_name}**:\n\n`{webhook_url}`\n\nYou can view or rotate this URL anytime under **Configure**."
       }
     },
     "error": {
@@ -24,7 +24,7 @@
   "options": {
     "step": {
       "init": {
-        "title": "HomeSleep Webhook ({device_name})",
+        "title": "NightArc Webhook ({device_name})",
         "description": "Current Webhook URL:\n\n`{webhook_url}`",
         "data": {
           "local_only": "Accept requests from local network only",

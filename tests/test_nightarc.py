@@ -1,4 +1,4 @@
-"""Unit tests for the HomeSleep Home Assistant custom integration."""
+"""Unit tests for the NightArc Home Assistant custom integration."""
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
@@ -10,7 +10,7 @@ import types
 import unittest
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-INTEGRATION_DIR = REPO_ROOT / "custom_components" / "homesleep"
+INTEGRATION_DIR = REPO_ROOT / "custom_components" / "nightarc"
 
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
@@ -167,12 +167,12 @@ def _install_ha_stubs() -> None:
 
 _install_ha_stubs()
 
-const = importlib.import_module("custom_components.homesleep.const")
-store_mod = importlib.import_module("custom_components.homesleep.store")
-init_mod = importlib.import_module("custom_components.homesleep")
-sensor_mod = importlib.import_module("custom_components.homesleep.sensor")
-binary_sensor_mod = importlib.import_module("custom_components.homesleep.binary_sensor")
-event_mod = importlib.import_module("custom_components.homesleep.event")
+const = importlib.import_module("custom_components.nightarc.const")
+store_mod = importlib.import_module("custom_components.nightarc.store")
+init_mod = importlib.import_module("custom_components.nightarc")
+sensor_mod = importlib.import_module("custom_components.nightarc.sensor")
+binary_sensor_mod = importlib.import_module("custom_components.nightarc.binary_sensor")
+event_mod = importlib.import_module("custom_components.nightarc.event")
 
 
 class TestMetadataFiles(unittest.TestCase):
@@ -180,12 +180,12 @@ class TestMetadataFiles(unittest.TestCase):
 
     def test_hacs_json(self) -> None:
         hacs = json.loads((REPO_ROOT / "hacs.json").read_text(encoding="utf-8"))
-        self.assertEqual(hacs["name"], "HomeSleep")
+        self.assertEqual(hacs["name"], "NightArc")
         self.assertFalse(hacs["content_in_root"])
 
     def test_manifest_json(self) -> None:
         manifest = json.loads((INTEGRATION_DIR / "manifest.json").read_text(encoding="utf-8"))
-        self.assertEqual(manifest["domain"], "homesleep")
+        self.assertEqual(manifest["domain"], "nightarc")
         self.assertTrue(manifest["config_flow"])
         self.assertIn("webhook", manifest["dependencies"])
         self.assertEqual(manifest["iot_class"], "local_push")
@@ -198,6 +198,10 @@ class TestMetadataFiles(unittest.TestCase):
     def test_brand_icons_exist(self) -> None:
         self.assertTrue((INTEGRATION_DIR / "brand" / "icon.png").is_file())
         self.assertTrue((INTEGRATION_DIR / "brand" / "icon@2x.png").is_file())
+        self.assertTrue((INTEGRATION_DIR / "brand" / "logo.png").is_file())
+        self.assertTrue((INTEGRATION_DIR / "brand" / "logo@2x.png").is_file())
+        self.assertTrue((INTEGRATION_DIR / "brand" / "dark_logo.png").is_file())
+        self.assertTrue((INTEGRATION_DIR / "brand" / "dark_logo@2x.png").is_file())
 
 
 class TestPayloadParsingAndRestore(unittest.TestCase):
@@ -262,7 +266,7 @@ class TestPayloadParsingAndRestore(unittest.TestCase):
 
     def test_storage_round_trip(self) -> None:
         original, _ = store_mod.parse_payload(self._valid_payload())
-        restored = store_mod.HomeSleepState.from_storage_dict(original.to_storage_dict())
+        restored = store_mod.NightArcState.from_storage_dict(original.to_storage_dict())
         self.assertEqual(restored, original)
 
     def test_restore_downgrades_stale_ringing_and_expired_snooze(self) -> None:
@@ -291,8 +295,8 @@ class TestEntities(unittest.TestCase):
     """Validate sensor, binary sensor, and event entity behavior."""
 
     def _make_runtime(self):
-        store = store_mod.HomeSleepStore(None, "entry_1")
-        return init_mod.HomeSleepRuntimeData(
+        store = store_mod.NightArcStore(None, "entry_1")
+        return init_mod.NightArcRuntimeData(
             entry_id="entry_1",
             device_name="Pixel 9",
             webhook_id="wh_1",
@@ -301,15 +305,15 @@ class TestEntities(unittest.TestCase):
 
     def test_entities_before_and_after_sync(self) -> None:
         runtime = self._make_runtime()
-        next_wakeup = sensor_mod.HomeSleepNextWakeupSensor(runtime)
-        state_sensor = sensor_mod.HomeSleepStateSensor(runtime)
-        wakeup_time = sensor_mod.HomeSleepWakeupTimeSensor(runtime)
-        bedtime = sensor_mod.HomeSleepBedtimeSensor(runtime)
-        duration = sensor_mod.HomeSleepDurationSensor(runtime)
-        ringing = binary_sensor_mod.HomeSleepRingingBinarySensor(runtime)
-        snoozed = binary_sensor_mod.HomeSleepSnoozedBinarySensor(runtime)
-        enabled = binary_sensor_mod.HomeSleepEnabledBinarySensor(runtime)
-        wakeup_event = event_mod.HomeSleepWakeupEventEntity(runtime)
+        next_wakeup = sensor_mod.NightArcNextWakeupSensor(runtime)
+        state_sensor = sensor_mod.NightArcStateSensor(runtime)
+        wakeup_time = sensor_mod.NightArcWakeupTimeSensor(runtime)
+        bedtime = sensor_mod.NightArcBedtimeSensor(runtime)
+        duration = sensor_mod.NightArcDurationSensor(runtime)
+        ringing = binary_sensor_mod.NightArcRingingBinarySensor(runtime)
+        snoozed = binary_sensor_mod.NightArcSnoozedBinarySensor(runtime)
+        enabled = binary_sensor_mod.NightArcEnabledBinarySensor(runtime)
+        wakeup_event = event_mod.NightArcWakeupEventEntity(runtime)
 
         # Before first sync, values are unknown (None)
         self.assertIsNone(next_wakeup.native_value)

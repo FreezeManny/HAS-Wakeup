@@ -1,6 +1,6 @@
 // For format details, see https://aka.ms/devcontainer.json.
 {
-  "name": "HAS-Wakeup (Android)",
+  "name": "NightArc (Android)",
   "build": {
     "dockerfile": "Dockerfile"
   },

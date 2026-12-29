@@ -317,13 +317,13 @@ public class AboutFragment extends BaseSettingsScreenFragment
 
         switch (prefKey) {
             case KEY_ABOUT_VIEW_ON_GITHUB -> {
-                link = "https://github.com/FreezeManny/HAS-Wakeup";
+                link = "https://github.com/FreezeManny/NightArc";
                 iconId = R.drawable.ic_about_github;
                 titleId = R.string.about_github_link;
                 messageId = R.string.github_dialog_message;
             }
             case KEY_ABOUT_READ_LICENCE -> {
-                link = "https://github.com/FreezeManny/HAS-Wakeup/blob/main/LICENSE";
+                link = "https://github.com/FreezeManny/NightArc/blob/main/LICENSE";
                 iconId = R.drawable.ic_about_license;
                 titleId = R.string.license;
                 messageId = R.string.license_dialog_message;

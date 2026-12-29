@@ -14,7 +14,7 @@ import androidx.work.WorkerParameters;
 import com.best.deskclock.utils.LogUtils;
 
 /**
- * WorkManager fallback worker that pushes the latest HomeSleep schedule snapshot
+ * WorkManager fallback worker that pushes the latest NightArc schedule snapshot
  * to Home Assistant once network connectivity is restored after a failed push.
  */
 public final class HomeAssistantSyncWorker extends Worker {

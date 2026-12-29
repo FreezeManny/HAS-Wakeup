@@ -1,98 +1,79 @@
-<!--suppress CheckImageSize -->
-# <img width="24" height="24" alt="image" src="/fastlane/metadata/android/en-US/images/icon.png" /> Clock
-**Clock** is a customizable, privacy‑first, open-source clock app inspired by AOSP Clock.  
-It combines modern design, powerful features, and transparency — giving you full control over your time.
+<p align="left">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="custom_components/nightarc/brand/dark_logo.png">
+    <source media="(prefers-color-scheme: light)" srcset="custom_components/nightarc/brand/logo.png">
+    <img alt="NightArc" src="custom_components/nightarc/brand/logo.png" height="64">
+  </picture>
+</p>
 
-# 📑 Table of Contents
+**NightArc** is a calm, open-source Android sleep & wakeup clock with native **Home Assistant** integration.
 
-- [Download](#-download)
-- [Features](#-features)
-- [Development](#-development)
-- [Common Issues](#-common-issues)
-- [Contributing](#-contributing)
-- [License](#-license)
-- [Screenshots](#-screenshots)
-- [Credits](#-credits)
+Designed around a single daily sleep schedule (bedtime, wakeup time, and sleep duration), NightArc keeps your bedside alarm simple and distraction-free while pushing real-time alarm state and lifecycle events directly to Home Assistant over a local webhook — no polling and no Long-Lived Access Token required.
 
-# 📥 Download
+## Table of Contents
 
-[<img src="/images/badge_github.png" alt="Get it on GitHub" height="80">](https://github.com/BlackyHawky/Clock/releases)
-[<img src="/images/badge_f-droid.png" alt="Get it on F-Droid" height="80">](https://f-droid.org/packages/com.best.deskclock/)
-[<img src="/images/badge_izzy_on_droid.png" alt="Get it on IzzyOnDroid" height="80">](https://apt.izzysoft.de/fdroid/index/apk/com.best.deskclock/)
-[<img src="/images/badge_obtainium.png" alt="Get it on Obtainium" height="80">](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/BlackyHawky/Clock/releases)
+- [Features](#features)
+- [Home Assistant Integration (HACS)](#home-assistant-integration-hacs)
+- [Download](#download)
+- [Development](#development)
+- [Common Issues](#common-issues)
+- [License & Credits](#license--credits)
 
-> [!NOTE]  
-> **Build variants:**
-> - **Release:** Stable versions recommended for everyday use (available on all platforms above).
-> - **Nightly:** Experimental builds with the latest changes, may be unstable (available on GitHub, and also on Obtainium if you enable _"Include prereleases"_).
-> - **Debug:** Developer-oriented builds with extra logging and diagnostics (available only on GitHub).
->
-> All variants (Release, Nightly, Debug) can be installed side by side without conflict.
+## Features
 
-# ✨ Features
+### Sleep & Wakeup Schedule
+- **Single daily schedule** directly on the main screen (bedtime, wakeup time, and calculated sleep duration)
+- **Live countdown** banner showing time until the next wakeup
+- **Skip next wakeup** (with confirmation) and one-off date override without altering your daily rhythm
+- **Dedicated snooze card** with configurable snooze duration (1–120 minutes)
+- **Compact lock screen next-wakeup widget**
+- **Flexible dismiss & snooze actions:** flip or shake device, power/volume buttons, or math challenges
+- **Custom ringtones** (including random playback), gentle volume crescendo, vibration, and flash
 
-### • ⏰ **Advanced alarms**
+### Design & Privacy
+- **Material Design 3** with light, dark, system, and true black AMOLED themes
+- **Dynamic colors** on Android 12+ and customizable alarm display
+- **Privacy-first:** completely offline by default; network access is only used when you explicitly configure a Home Assistant webhook URL
+- **Direct Boot** support and backup/restore of app settings
 
-* Set alarms to a specific date
-* To dismiss/snooze alarms:
-  * Flip or shake your device
-  * Use power or volume buttons to snooze/stop
-  * Solve math problems
-* Swipe to delete, duplicate, or customize alarms
-* Custom titles, backgrounds, and ringtones (including random playback)
+## Home Assistant Integration (HACS)
 
-### • 🎨 **Customization**
-  * Light, dark, or system theme
-  * AMOLED mode for deep blacks
-  * Digital or analog clock styles
-  * Customizable interface, screensaver, and widgets
-  * Dynamic colors for Android 12+
+This repository includes a Home Assistant custom integration (`custom_components/nightarc/`) for one-way webhook sync (`Phone → Home Assistant`) with instant `local_push` updates and automatic retry when connectivity returns.
 
-### • 🌍 **World clock**
-  * Display home time when abroad
-  * View time in multiple cities worldwide
-
-### • ⏱️ **Timer & stopwatch**
-  * Built-in timer and stopwatch
-  * Share stopwatch results with contacts
-
-### • ⚙️ **Extra features**
-  * Quick settings tiles (Android 7+)
-  * Backup & restore (except custom ringtones)
-  * Material Design UI
-  * Support for [Direct Boot](https://developer.android.com/privacy-and-security/direct-boot)
-  * Alarm support on some Snapdragon devices when powered off
-  * [Reproducible Builds](https://reproducible-builds.org/) for transparency
-
-> [!NOTE]  
-> Some extra features may not work on certain devices:
-> - **Direct Boot support**: see the discussion [here](https://github.com/BlackyHawky/Clock/issues/396).
-> - **Power‑off alarm on Snapdragon devices**: may fail even if the _"com.qualcomm.qti.poweroffalarm"_ system app is present. See the discussion [here](https://github.com/BlackyHawky/Clock/issues/88).
-
-# 🏠 Home Assistant Integration (HACS)
-
-This repository includes an optional **Home Assistant custom integration** (`custom_components/homesleep/`) for one-way webhook sync (Phone → Home Assistant) with zero polling and no Long-Lived Access Token required.
-
-### 1. Install in Home Assistant via HACS
+### 1. Install via HACS
 1. In Home Assistant, open **HACS → Custom repositories**.
-2. Add `https://github.com/FreezeManny/HAS-Wakeup` with category **Integration**, install **HomeSleep**, and restart Home Assistant.
-3. Go to **Settings → Devices & Services → Add Integration → HomeSleep**, enter your phone's name, and copy the generated **Webhook URL** (you can view or rotate it anytime under **Configure**).
+2. Add `https://github.com/FreezeManny/NightArc` with category **Integration**, install **NightArc**, and restart Home Assistant.
+3. Go to **Settings → Devices & Services → Add Integration → NightArc**, enter your phone's name, and copy the generated **Webhook URL** (you can view or rotate it anytime under **Configure**).
 
-### 2. Connect the Android app
-1. Open **HomeSleep → Settings → Home Assistant**.
+### 2. Connect the Android App
+1. Open **NightArc → Settings → Home Assistant**.
 2. Paste the **Webhook URL**, enable **Home Assistant sync**, and tap **Sync now**.
 
-### Entities created (per phone)
-- `sensor.<phone>_next_wakeup` (`timestamp`) — next scheduled wakeup (for pre-alarm offsets)
-- `sensor.<phone>_state` (`enum`) — `disabled`, `scheduled`, `upcoming`, `ringing`, `snoozed`, `missed`
-- `sensor.<phone>_wakeup_time` & `sensor.<phone>_bedtime` (`HH:MM`)
-- `sensor.<phone>_sleep_duration` (`duration`, minutes)
-- `binary_sensor.<phone>_ringing`, `binary_sensor.<phone>_snoozed`, `binary_sensor.<phone>_enabled`
-- `event.<phone>_wakeup` — discrete lifecycle events (`upcoming`, `ringing`, `snoozed`, `skipped`, `dismissed`, `missed`)
+### Entities Created (per phone)
 
-# 🛠️ Development
+| Entity | Type | Description |
+| --- | --- | --- |
+| `sensor.<phone>_next_wakeup` | `timestamp` | Next scheduled wakeup timestamp (ideal for pre-alarm offsets) |
+| `sensor.<phone>_state` | `enum` | `disabled`, `scheduled`, `upcoming`, `ringing`, `snoozed`, `missed` |
+| `sensor.<phone>_wakeup_time` | `string` | Configured daily wakeup time (`HH:MM`) |
+| `sensor.<phone>_bedtime` | `string` | Configured daily bedtime (`HH:MM`) |
+| `sensor.<phone>_sleep_duration` | `duration` | Sleep duration in minutes |
+| `binary_sensor.<phone>_ringing` | `binary_sensor` | `on` while the wakeup alarm is actively ringing |
+| `binary_sensor.<phone>_snoozed` | `binary_sensor` | `on` while snoozed (includes `snoozed_until` attribute) |
+| `binary_sensor.<phone>_enabled` | `binary_sensor` | `on` when the daily wakeup schedule is enabled |
+| `event.<phone>_wakeup` | `event` | Discrete lifecycle events: `upcoming`, `ringing`, `snoozed`, `skipped`, `dismissed`, `missed` |
 
-This repository includes an Android [devcontainer](.devcontainer/devcontainer.json) with JDK 21, the Android SDK, `adb`, and persistent volumes for `.android` keys/keystore, Gradle cache, and general cache.
+## Download
+
+[<img src="images/badge_github.png" alt="Get it on GitHub" height="72">](https://github.com/FreezeManny/NightArc/releases)
+[<img src="images/badge_obtainium.png" alt="Get it on Obtainium" height="72">](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/FreezeManny/NightArc/releases)
+
+> [!NOTE]
+> **Build variants** (`Release`, `Nightly`, and `Debug`) use distinct application IDs and icon tints so they can be installed side by side without conflict.
+
+## Development
+
+This repository includes an Android [devcontainer](.devcontainer/devcontainer.json) with JDK 21, the Android SDK, `adb`, and `just`, along with persistent volumes for `.android` keys/keystore and Gradle cache.
 
 ### 1. Start and enter the devcontainer
 ```bash
@@ -105,87 +86,38 @@ Make sure **USB debugging** is enabled on your phone and plugged in via USB. Ins
 ```bash
 adb devices
 cd android-app && ./gradlew installDebug
-adb shell am start -n io.github.freezemanny.homesleep.debug/com.best.deskclock.DeskClock
+adb shell am start -n io.github.freezemanny.nightarc.debug/com.best.deskclock.DeskClock
 ```
 *(Or from the repo root using `just`: `just install && just launch`.)*
 
-### 3. View live app logs
+### 3. Run tests & view logs
 ```bash
-adb logcat --pid=$(adb shell pidof -s io.github.freezemanny.homesleep.debug)
+just test-android   # Android JVM unit tests
+just test-ha        # Home Assistant integration unit tests
+just logs           # Tail live logcat for NightArc Debug
 ```
-*(Or `just logs`.)*
 
 ### Troubleshooting ADB in the container
-- **Host `adb` conflict:** only one `adb` server can own a USB device at a time. If `adb devices` is empty inside the container, stop the host server first:
-  ```bash
-  adb kill-server   # run on host
-  ```
+- **Host `adb` conflict:** only one `adb` server can own a USB device at a time. If `adb devices` is empty inside the container, stop the host server first (`adb kill-server`).
 - **Wireless debugging (no USB cable):** enable *Settings → Developer options → Wireless debugging* on the phone, then inside the container run:
   ```bash
-  adb pair <phone-ip>:<pair-port>        # one-time pairing with the 6-digit code
+  adb pair <phone-ip>:<pair-port>
   adb connect <phone-ip>:<connect-port>
   ```
-  After connecting, `cd android-app && ./gradlew installDebug` (or `just install`) installs over Wi-Fi as usual.
 
-# 🐞 Common Issues
+## Common Issues
 
-* Device-specific issues may occur due to limited testing.
-* On Android 14+ with HyperOS, the _"Full screen notification"_ permission may be revoked. Possible solution [here](https://github.com/BlackyHawky/Clock/discussions/303#discussioncomment-13407709).
-* MIUI users may face problems due to aggressive battery optimizations.
-  * Please make sure that battery optimizations are disabled for the app before opening an issue.
-* For ZTE devices, go to: _Settings_ → _Battery_ → _Apps AI-control_ → _Clock_ → Set _Auto-start_, _Secondary Launch_, and _Background running_ to _**"Allowed"**_ from _**"Automatic"**_ to ensure alarms trigger correctly.
+- **Aggressive battery optimization (MIUI / HyperOS / Samsung / ZTE):** disable battery optimization for **NightArc** so alarms and Home Assistant webhook pushes fire reliably.
+- **Android 14+ / HyperOS:** ensure the *"Full screen notification"* permission is granted for full-screen alarm alerts.
+- **Direct Boot & power-off alarms:** hardware and ROM support varies by device.
 
-> [!NOTE]  
-> I’m not an expert developer, so some problems may require community help to solve.
-
-# 🤝 Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines on reporting issues, translations, and code contributions.
-
-<details>
-<summary><b>Click here to see the translation status</b></summary>
-<br>
-
-[![Translation status](https://translate.codeberg.org/widget/clock/clock/multi-auto.svg)](https://translate.codeberg.org/engage/clock/)
-</details>
-
-# 📜 License
+## License & Credits
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 
-Clock is licensed under **GNU General Public License v3.0 (GPLv3)**.
-This strong copyleft license requires that any modifications or larger works using Clock must also be distributed under the same license, with complete source code available.
+NightArc is licensed under the **GNU General Public License v3.0 (GPLv3)** — see [LICENSE](LICENSE).
+Because the Android app builds upon **AOSP DeskClock** (Apache License 2.0), [LICENSE-Apache-2.0](LICENSE-Apache-2.0) is also included.
 
-See the [LICENSE](LICENSE) file for full details.
-
-> [!NOTE]  
-> Since Clock is based on **AOSP Clock**, which is licensed under **Apache License 2.0**, an additional [Apache 2.0](LICENSE-Apache-2.0) license file is provided in this repository.
-
-# 📷 Screenshots
-
-<details>
-<summary><b>Click here to see screenshots</b></summary>
-<br>
- <img src="/fastlane/metadata/android/en-US/images/phoneScreenshots/01.jpg" alt="Screenshot 01" width="200" />
- <img src="/fastlane/metadata/android/en-US/images/phoneScreenshots/02.jpg" alt="Screenshot 02" width="200" />
- <img src="/fastlane/metadata/android/en-US/images/phoneScreenshots/03.jpg" alt="Screenshot 03" width="200" />
- <img src="/fastlane/metadata/android/en-US/images/phoneScreenshots/04.jpg" alt="Screenshot 04" width="200" />
- <img src="/fastlane/metadata/android/en-US/images/phoneScreenshots/05.jpg" alt="Screenshot 05" width="200" />
- <img src="/fastlane/metadata/android/en-US/images/phoneScreenshots/06.jpg" alt="Screenshot 06" width="200" />
- <img src="/fastlane/metadata/android/en-US/images/phoneScreenshots/07.jpg" alt="Screenshot 07" width="200" />
- <img src="/fastlane/metadata/android/en-US/images/phoneScreenshots/08.jpg" alt="Screenshot 08" width="200" />
- <img src="/fastlane/metadata/android/en-US/images/phoneScreenshots/09.jpg" alt="Screenshot 09" width="200" />
- <img src="/fastlane/metadata/android/en-US/images/phoneScreenshots/10.jpg" alt="Screenshot 10" width="200" />
- <img src="/fastlane/metadata/android/en-US/images/phoneScreenshots/11.jpg" alt="Screenshot 11" width="200" />
- <img src="/fastlane/metadata/android/en-US/images/phoneScreenshots/12.jpg" alt="Screenshot 12" width="200" />
- <img src="/fastlane/metadata/android/en-US/images/phoneScreenshots/13.jpg" alt="Screenshot 13" width="200" />
- <img src="/fastlane/metadata/android/en-US/images/phoneScreenshots/14.jpg" alt="Screenshot 14" width="200" />
-</details>
-
-# 🏅 Credits
-* 🖼️ **App icon** inspired by [LineageOS DeskClock](https://github.com/LineageOS/android_packages_apps_DeskClock), modified by [BlackyHawky](https://github.com/BlackyHawky)
-* 💻 Code references and inspiration from:
-    * [LineageOS](https://github.com/LineageOS/android_packages_apps_DeskClock)
-    * [crDroid Android](https://github.com/crdroidandroid/android_packages_apps_DeskClock)
-* 🌍 Translations provided by the community via [Weblate](https://translate.codeberg.org/projects/clock/)
-* 🤝 Thanks to all [contributors](https://github.com/BlackyHawky/Clock/graphs/contributors) who help improve Clock
+### Credits
+- Based on [BlackyHawky/Clock](https://github.com/BlackyHawky/Clock), with roots in **AOSP DeskClock**, [LineageOS](https://github.com/LineageOS/android_packages_apps_DeskClock), and [crDroid](https://github.com/crdroidandroid/android_packages_apps_DeskClock).
+- Translations originally contributed by the Clock community via Weblate.

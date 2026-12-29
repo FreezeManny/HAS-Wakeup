@@ -1,4 +1,4 @@
-"""Sensor entities for HomeSleep."""
+"""Sensor entities for NightArc."""
 from __future__ import annotations
 
 from datetime import datetime
@@ -9,37 +9,37 @@ from homeassistant.const import UnitOfTime
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from . import HomeSleepConfigEntry, HomeSleepRuntimeData
+from . import NightArcConfigEntry, NightArcRuntimeData
 from .const import VALID_STATES
-from .entity import HomeSleepEntity
+from .entity import NightArcEntity
 
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: HomeSleepConfigEntry,
+    entry: NightArcConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    """Set up HomeSleep sensor entities."""
+    """Set up NightArc sensor entities."""
     runtime_data = entry.runtime_data
     async_add_entities(
         [
-            HomeSleepNextWakeupSensor(runtime_data),
-            HomeSleepStateSensor(runtime_data),
-            HomeSleepWakeupTimeSensor(runtime_data),
-            HomeSleepBedtimeSensor(runtime_data),
-            HomeSleepDurationSensor(runtime_data),
+            NightArcNextWakeupSensor(runtime_data),
+            NightArcStateSensor(runtime_data),
+            NightArcWakeupTimeSensor(runtime_data),
+            NightArcBedtimeSensor(runtime_data),
+            NightArcDurationSensor(runtime_data),
         ]
     )
 
 
-class HomeSleepNextWakeupSensor(HomeSleepEntity, SensorEntity):
+class NightArcNextWakeupSensor(NightArcEntity, SensorEntity):
     """Timestamp of the next scheduled wakeup alarm."""
 
     _attr_translation_key = "next_wakeup"
     _attr_device_class = SensorDeviceClass.TIMESTAMP
     _attr_icon = "mdi:alarm"
 
-    def __init__(self, runtime_data: HomeSleepRuntimeData) -> None:
+    def __init__(self, runtime_data: NightArcRuntimeData) -> None:
         super().__init__(runtime_data, "next_wakeup")
 
     @property
@@ -59,7 +59,7 @@ class HomeSleepNextWakeupSensor(HomeSleepEntity, SensorEntity):
         }
 
 
-class HomeSleepStateSensor(HomeSleepEntity, SensorEntity):
+class NightArcStateSensor(NightArcEntity, SensorEntity):
     """Current alarm lifecycle state."""
 
     _attr_translation_key = "state"
@@ -67,7 +67,7 @@ class HomeSleepStateSensor(HomeSleepEntity, SensorEntity):
     _attr_options = list(VALID_STATES)
     _attr_icon = "mdi:sleep"
 
-    def __init__(self, runtime_data: HomeSleepRuntimeData) -> None:
+    def __init__(self, runtime_data: NightArcRuntimeData) -> None:
         super().__init__(runtime_data, "state")
 
     @property
@@ -85,13 +85,13 @@ class HomeSleepStateSensor(HomeSleepEntity, SensorEntity):
         }
 
 
-class HomeSleepWakeupTimeSensor(HomeSleepEntity, SensorEntity):
+class NightArcWakeupTimeSensor(NightArcEntity, SensorEntity):
     """Configured daily wakeup time (HH:MM)."""
 
     _attr_translation_key = "wakeup_time"
     _attr_icon = "mdi:weather-sunset-up"
 
-    def __init__(self, runtime_data: HomeSleepRuntimeData) -> None:
+    def __init__(self, runtime_data: NightArcRuntimeData) -> None:
         super().__init__(runtime_data, "wakeup_time")
 
     @property
@@ -101,13 +101,13 @@ class HomeSleepWakeupTimeSensor(HomeSleepEntity, SensorEntity):
         return self._state.wakeup_time
 
 
-class HomeSleepBedtimeSensor(HomeSleepEntity, SensorEntity):
+class NightArcBedtimeSensor(NightArcEntity, SensorEntity):
     """Configured daily bedtime (HH:MM)."""
 
     _attr_translation_key = "bedtime"
     _attr_icon = "mdi:bed-clock"
 
-    def __init__(self, runtime_data: HomeSleepRuntimeData) -> None:
+    def __init__(self, runtime_data: NightArcRuntimeData) -> None:
         super().__init__(runtime_data, "bedtime")
 
     @property
@@ -117,7 +117,7 @@ class HomeSleepBedtimeSensor(HomeSleepEntity, SensorEntity):
         return self._state.bedtime
 
 
-class HomeSleepDurationSensor(HomeSleepEntity, SensorEntity):
+class NightArcDurationSensor(NightArcEntity, SensorEntity):
     """Configured sleep duration between bedtime and wakeup time."""
 
     _attr_translation_key = "sleep_duration"
@@ -125,7 +125,7 @@ class HomeSleepDurationSensor(HomeSleepEntity, SensorEntity):
     _attr_native_unit_of_measurement = UnitOfTime.MINUTES
     _attr_icon = "mdi:timer-sand"
 
-    def __init__(self, runtime_data: HomeSleepRuntimeData) -> None:
+    def __init__(self, runtime_data: NightArcRuntimeData) -> None:
         super().__init__(runtime_data, "sleep_duration")
 
     @property

@@ -1,4 +1,4 @@
-"""Base entity for HomeSleep."""
+"""Base entity for NightArc."""
 from __future__ import annotations
 
 from homeassistant.core import callback
@@ -6,23 +6,23 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity import Entity
 
-from . import HomeSleepRuntimeData
+from . import NightArcRuntimeData
 from .const import DOMAIN, signal_update
-from .store import HomeSleepState
+from .store import NightArcState
 
 
-class HomeSleepEntity(Entity):
-    """Shared base entity for all HomeSleep platforms."""
+class NightArcEntity(Entity):
+    """Shared base entity for all NightArc platforms."""
 
     _attr_has_entity_name = True
     _attr_should_poll = False
 
-    def __init__(self, runtime_data: HomeSleepRuntimeData, key: str) -> None:
+    def __init__(self, runtime_data: NightArcRuntimeData, key: str) -> None:
         self._runtime_data = runtime_data
         self._attr_unique_id = f"{runtime_data.entry_id}_{key}"
 
     @property
-    def _state(self) -> HomeSleepState:
+    def _state(self) -> NightArcState:
         return self._runtime_data.store.state
 
     @property
@@ -36,7 +36,7 @@ class HomeSleepEntity(Entity):
         info = DeviceInfo(
             identifiers={(DOMAIN, self._runtime_data.entry_id)},
             name=self._runtime_data.device_name,
-            manufacturer="HomeSleep",
+            manufacturer="NightArc",
             model=state.device_name or "Android",
         )
         if state.app_version:

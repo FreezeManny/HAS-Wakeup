@@ -1,4 +1,4 @@
-"""Event entity for HomeSleep wakeup lifecycle actions."""
+"""Event entity for NightArc wakeup lifecycle actions."""
 from __future__ import annotations
 
 from typing import Any
@@ -7,28 +7,28 @@ from homeassistant.components.event import EventEntity
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from . import HomeSleepConfigEntry, HomeSleepRuntimeData
+from . import NightArcConfigEntry, NightArcRuntimeData
 from .const import LIFECYCLE_EVENTS
-from .entity import HomeSleepEntity
+from .entity import NightArcEntity
 
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: HomeSleepConfigEntry,
+    entry: NightArcConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    """Set up the HomeSleep wakeup event entity."""
-    async_add_entities([HomeSleepWakeupEventEntity(entry.runtime_data)])
+    """Set up the NightArc wakeup event entity."""
+    async_add_entities([NightArcWakeupEventEntity(entry.runtime_data)])
 
 
-class HomeSleepWakeupEventEntity(HomeSleepEntity, EventEntity):
+class NightArcWakeupEventEntity(NightArcEntity, EventEntity):
     """Fires discrete lifecycle events for the wakeup alarm."""
 
     _attr_translation_key = "wakeup"
     _attr_event_types = list(LIFECYCLE_EVENTS)
     _attr_icon = "mdi:bell-ring-outline"
 
-    def __init__(self, runtime_data: HomeSleepRuntimeData) -> None:
+    def __init__(self, runtime_data: NightArcRuntimeData) -> None:
         super().__init__(runtime_data, "wakeup")
 
     @callback

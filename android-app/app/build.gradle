@@ -6,7 +6,7 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "io.github.freezemanny.homesleep"
+        applicationId = "io.github.freezemanny.nightarc"
         minSdk = 23
         targetSdk = 37
         versionCode = 1
@@ -87,10 +87,10 @@ android {
             def outputFileName
 
             if (variant.buildType == "nightly") {
-                outputFileName = "HomeSleep_${versionName}-nightly-${commitNumber}-${buildCommit}.apk"
+                outputFileName = "NightArc_${versionName}-nightly-${commitNumber}-${buildCommit}.apk"
             } else {
                 def suffix = versionNameSuffix ?: (keystorePropertiesFile.exists() ? "-release" : "-unsigned")
-                outputFileName = "HomeSleep_${versionName}${suffix}.apk"
+                outputFileName = "NightArc_${versionName}${suffix}.apk"
             }
 
             variant.outputs.forEach { output ->

@@ -6,13 +6,13 @@ build:
 install:
     cd android-app && ./gradlew installDebug
 
-# Launch HomeSleep debug build on connected device
+# Launch NightArc debug build on connected device
 launch:
-    adb shell am start -n io.github.freezemanny.homesleep.debug/com.best.deskclock.DeskClock
+    adb shell am start -n io.github.freezemanny.nightarc.debug/com.best.deskclock.DeskClock
 
-# Tail live logcat for HomeSleep debug build
+# Tail live logcat for NightArc debug build
 logs:
-    adb logcat --pid=$(adb shell pidof -s io.github.freezemanny.homesleep.debug)
+    adb logcat --pid=$(adb shell pidof -s io.github.freezemanny.nightarc.debug)
 
 # Run Android JVM unit tests
 test-android:
