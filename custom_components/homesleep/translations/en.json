@@ -1,0 +1,91 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add HomeSleep phone",
+        "description": "Create a dedicated HomeSleep device and webhook for your Android phone.",
+        "data": {
+          "device_name": "Phone name",
+          "local_only": "Accept requests from local network only"
+        },
+        "data_description": {
+          "local_only": "Leave off if your phone connects via a reverse proxy, VPN, or Nabu Casa."
+        }
+      },
+      "webhook": {
+        "title": "Copy Webhook URL",
+        "description": "Paste this URL into **HomeSleep → Settings → Home Assistant → Webhook URL** on **{device_name}**:\n\n`{webhook_url}`\n\nYou can view or rotate this URL anytime under **Configure**."
+      }
+    },
+    "error": {
+      "empty_device_name": "Please enter a name for this phone."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "HomeSleep Webhook ({device_name})",
+        "description": "Current Webhook URL:\n\n`{webhook_url}`",
+        "data": {
+          "local_only": "Accept requests from local network only",
+          "regenerate_webhook": "Regenerate Webhook URL (invalidates the current URL)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "next_wakeup": {
+        "name": "Next wakeup"
+      },
+      "state": {
+        "name": "State",
+        "state": {
+          "disabled": "Disabled",
+          "scheduled": "Scheduled",
+          "upcoming": "Upcoming",
+          "ringing": "Ringing",
+          "snoozed": "Snoozed",
+          "missed": "Missed"
+        }
+      },
+      "wakeup_time": {
+        "name": "Wakeup time"
+      },
+      "bedtime": {
+        "name": "Bedtime"
+      },
+      "sleep_duration": {
+        "name": "Sleep duration"
+      }
+    },
+    "binary_sensor": {
+      "ringing": {
+        "name": "Ringing"
+      },
+      "snoozed": {
+        "name": "Snoozed"
+      },
+      "enabled": {
+        "name": "Enabled"
+      }
+    },
+    "event": {
+      "wakeup": {
+        "name": "Wakeup",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "upcoming": "Upcoming",
+              "ringing": "Ringing",
+              "snoozed": "Snoozed",
+              "skipped": "Skipped",
+              "dismissed": "Dismissed",
+              "missed": "Missed"
+            }
+          }
+        }
+      }
+    }
+  }
+}

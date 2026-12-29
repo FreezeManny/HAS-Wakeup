@@ -103,7 +103,12 @@ public class BackupAndRestoreManager {
                     || key.equals(KEY_SELECTED_ALARM_RINGTONE_URI)
                     || key.equals(KEY_ALARM_FONT)
                     || key.equals(KEY_ALARM_BACKGROUND_IMAGE)
-                    || key.equals(KEY_ESSENTIAL_PERMISSIONS_GRANTED)) {
+                    || key.equals(KEY_ESSENTIAL_PERMISSIONS_GRANTED)
+                    || key.equals(KEY_HA_WEBHOOK_URL)
+                    || key.equals(KEY_HA_DEVICE_ID)
+                    || key.equals(KEY_HA_LAST_SYNC_TIME)
+                    || key.equals(KEY_HA_LAST_SYNC_OK)
+                    || key.equals(KEY_HA_LAST_SYNC_MESSAGE)) {
                     continue;
                 }
 

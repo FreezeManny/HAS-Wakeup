@@ -25,7 +25,21 @@ public class PreferencesKeys {
     public static final String KEY_WIDGETS_SETTINGS = "key_widgets_settings";
     public static final String KEY_PERMISSIONS_MANAGEMENT = "key_permissions_management";
     public static final String KEY_BACKUP_RESTORE_PREFERENCES = "key_backup_restore_preferences";
+    public static final String KEY_HOME_ASSISTANT_SETTINGS = "key_home_assistant_settings";
     public static final String KEY_WIDGET_COLOR_CATEGORY = "key_widget_color_category";
+
+    // ********************
+    // ** HOME ASSISTANT **
+    // ********************
+
+    public static final String KEY_HA_SYNC_ENABLED = "key_ha_sync_enabled";
+    public static final String KEY_HA_WEBHOOK_URL = "key_ha_webhook_url";
+    public static final String KEY_HA_DEVICE_NAME = "key_ha_device_name";
+    public static final String KEY_HA_DEVICE_ID = "key_ha_device_id";
+    public static final String KEY_HA_SYNC_NOW = "key_ha_sync_now";
+    public static final String KEY_HA_LAST_SYNC_TIME = "key_ha_last_sync_time";
+    public static final String KEY_HA_LAST_SYNC_OK = "key_ha_last_sync_ok";
+    public static final String KEY_HA_LAST_SYNC_MESSAGE = "key_ha_last_sync_message";
 
     // ***********
     // ** ABOUT **

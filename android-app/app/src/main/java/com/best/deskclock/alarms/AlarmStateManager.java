@@ -37,6 +37,8 @@ import com.best.deskclock.base.AppExecutors;
 import com.best.deskclock.data.DataModel;
 import com.best.deskclock.data.SettingsDAO;
 import com.best.deskclock.events.Events;
+import com.best.deskclock.homeassistant.HomeAssistantPayloadBuilder;
+import com.best.deskclock.homeassistant.HomeAssistantSyncManager;
 import com.best.deskclock.provider.Alarm;
 import com.best.deskclock.provider.AlarmInstance;
 import com.best.deskclock.uicomponents.toast.CustomToast;
@@ -149,20 +151,24 @@ public final class AlarmStateManager extends BroadcastReceiver {
      * like {@code AppWidgetManager}.</p>
      */
     public static void updateNextAlarm(@NonNull Context context) {
+        updateNextAlarm(context, HomeAssistantPayloadBuilder.EVENT_SCHEDULE_CHANGED);
+    }
+
+    public static void updateNextAlarm(@NonNull Context context, @NonNull String syncEvent) {
         final Context safeContext = context.getApplicationContext();
 
         if (Looper.myLooper() == Looper.getMainLooper()) {
             // If called from the Main Thread (e.g., UI interaction), execute in the background
             // to prevent freezing the UI.
-            AppExecutors.getDiskIO().execute(() -> performUpdateNextAlarm(safeContext));
+            AppExecutors.getDiskIO().execute(() -> performUpdateNextAlarm(safeContext, syncEvent));
         } else {
             // If called from a background thread (e.g., PackageReplacedReceiver or AlarmStateManager),
             // execute synchronously to ensure any active WakeLock is maintained until completion.
-            performUpdateNextAlarm(safeContext);
+            performUpdateNextAlarm(safeContext, syncEvent);
         }
     }
 
-    private static void performUpdateNextAlarm(@NonNull Context context) {
+    private static void performUpdateNextAlarm(@NonNull Context context, @NonNull String syncEvent) {
         Context storageContext = Utils.getSafeStorageContext(context);
 
         final AlarmInstance nextAlarm = AlarmInstance.getNextFiringAlarm(context);
@@ -172,6 +178,8 @@ public final class AlarmStateManager extends BroadcastReceiver {
         }
 
         updateNextAlarmInAlarmManager(context, nextAlarm);
+
+        HomeAssistantSyncManager.notifyStateChanged(context, syncEvent);
 
         // Important: Do not proceed if the user is locked (direct boot mode).
         // Updating widgets may fail because credential-protected storage
@@ -377,6 +385,7 @@ public final class AlarmStateManager extends BroadcastReceiver {
         AlarmNotifications.showUpcomingNotification(
             context, instance, SettingsDAO.getLanguageCode(prefs), SettingsDAO.getGlobalIntentId(prefs));
         scheduleInstanceStateChange(context, prefs, instance.getAlarmTime(), instance, AlarmInstance.FIRED_STATE);
+        HomeAssistantSyncManager.notifyStateChanged(context, HomeAssistantPayloadBuilder.EVENT_UPCOMING);
     }
 
     /**
@@ -430,7 +439,7 @@ public final class AlarmStateManager extends BroadcastReceiver {
         }
 
         // Instance not valid anymore, so find next alarm that will fire and notify system
-        updateNextAlarm(context);
+        updateNextAlarm(context, HomeAssistantPayloadBuilder.EVENT_RINGING);
 
         AlarmAlertWakeLock.acquireCpuWakeLock(context);
 
@@ -512,7 +521,7 @@ public final class AlarmStateManager extends BroadcastReceiver {
         }
 
         // Instance time changed, so find next alarm that will fire and notify system
-        updateNextAlarm(context);
+        updateNextAlarm(context, HomeAssistantPayloadBuilder.EVENT_SNOOZED);
     }
 
     /**
@@ -572,7 +581,7 @@ public final class AlarmStateManager extends BroadcastReceiver {
 
         cancelPowerOffAlarm(context, instance);
         // Instance is not valid anymore, so find next alarm that will fire and notify system
-        updateNextAlarm(context);
+        updateNextAlarm(context, HomeAssistantPayloadBuilder.EVENT_MISSED);
     }
 
     /**
@@ -637,7 +646,12 @@ public final class AlarmStateManager extends BroadcastReceiver {
         }
 
         cancelPowerOffAlarm(context, instance);
-        updateNextAlarm(context);
+        updateNextAlarm(
+            context,
+            alreadyPreDismissed
+                ? HomeAssistantPayloadBuilder.EVENT_SCHEDULE_CHANGED
+                : HomeAssistantPayloadBuilder.EVENT_SKIPPED
+        );
     }
 
     /**
@@ -716,7 +730,12 @@ public final class AlarmStateManager extends BroadcastReceiver {
         }
 
         // Instance is not valid anymore, so find next alarm that will fire and notify system
-        updateNextAlarm(context);
+        updateNextAlarm(
+            context,
+            wasPreDismissed
+                ? HomeAssistantPayloadBuilder.EVENT_SCHEDULE_CHANGED
+                : HomeAssistantPayloadBuilder.EVENT_DISMISSED
+        );
     }
 
     /**

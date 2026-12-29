@@ -100,6 +100,7 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
 
         Preference mInterfaceCustomizationPref;
         Preference mAlarmSettingsPref;
+        Preference mHomeAssistantSettingsPref;
         Preference mPermissionsManagement;
         Preference mPermissionMessage;
         Preference mBackupRestorePref;
@@ -216,6 +217,7 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
 
             mInterfaceCustomizationPref = findPreference(KEY_INTERFACE_CUSTOMIZATION);
             mAlarmSettingsPref = findPreference(KEY_ALARM_SETTINGS);
+            mHomeAssistantSettingsPref = findPreference(KEY_HOME_ASSISTANT_SETTINGS);
             mPermissionsManagement = findPreference(KEY_PERMISSIONS_MANAGEMENT);
             mPermissionMessage = findPreference(KEY_PERMISSION_MESSAGE);
             mBackupRestorePref = findPreference(KEY_BACKUP_RESTORE_PREFERENCES);
@@ -270,6 +272,7 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
             switch (pref.getKey()) {
                 case KEY_INTERFACE_CUSTOMIZATION -> animateAndShowFragment(new InterfaceCustomizationFragment());
                 case KEY_ALARM_SETTINGS -> animateAndShowFragment(new AlarmSettingsFragment());
+                case KEY_HOME_ASSISTANT_SETTINGS -> animateAndShowFragment(new HomeAssistantSettingsFragment());
                 case KEY_PERMISSION_MESSAGE, KEY_PERMISSIONS_MANAGEMENT -> animateAndShowFragment(
                     new PermissionsManagementActivity.PermissionsManagementFragment()
                 );
@@ -296,6 +299,8 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
             mInterfaceCustomizationPref.setOnPreferenceClickListener(this);
 
             mAlarmSettingsPref.setOnPreferenceClickListener(this);
+
+            mHomeAssistantSettingsPref.setOnPreferenceClickListener(this);
 
             mPermissionsManagement.setOnPreferenceClickListener(this);
 

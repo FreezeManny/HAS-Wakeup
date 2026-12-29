@@ -22,6 +22,8 @@ import com.best.deskclock.R;
 import com.best.deskclock.base.AppExecutors;
 import com.best.deskclock.data.SettingsDAO;
 import com.best.deskclock.events.Events;
+import com.best.deskclock.homeassistant.HomeAssistantPayloadBuilder;
+import com.best.deskclock.homeassistant.HomeAssistantSyncManager;
 import com.best.deskclock.provider.Alarm;
 import com.best.deskclock.provider.AlarmInstance;
 import com.best.deskclock.uicomponents.toast.SnackbarManager;
@@ -98,6 +100,9 @@ public final class AlarmUpdateHandler {
                 // Create and add instance to db
                 if (newAlarm.enabled) {
                     instance = setupAlarmInstance(newAlarm);
+                } else {
+                    HomeAssistantSyncManager.notifyStateChanged(
+                        mAppContext, HomeAssistantPayloadBuilder.EVENT_SCHEDULE_CHANGED);
                 }
             }
 
@@ -183,6 +188,9 @@ public final class AlarmUpdateHandler {
                         AlarmUtils.popAlarmSetSnackbar(mSnackbarAnchor, mFont, timeToDisplay)
                     );
                 }
+
+                HomeAssistantSyncManager.notifyStateChanged(
+                    mAppContext, HomeAssistantPayloadBuilder.EVENT_SCHEDULE_CHANGED);
 
                 return;
             }

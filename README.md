@@ -69,6 +69,27 @@ It combines modern design, powerful features, and transparency — giving you fu
 > - **Direct Boot support**: see the discussion [here](https://github.com/BlackyHawky/Clock/issues/396).
 > - **Power‑off alarm on Snapdragon devices**: may fail even if the _"com.qualcomm.qti.poweroffalarm"_ system app is present. See the discussion [here](https://github.com/BlackyHawky/Clock/issues/88).
 
+# 🏠 Home Assistant Integration (HACS)
+
+This repository includes an optional **Home Assistant custom integration** (`custom_components/homesleep/`) for one-way webhook sync (Phone → Home Assistant) with zero polling and no Long-Lived Access Token required.
+
+### 1. Install in Home Assistant via HACS
+1. In Home Assistant, open **HACS → Custom repositories**.
+2. Add `https://github.com/FreezeManny/HAS-Wakeup` with category **Integration**, install **HomeSleep**, and restart Home Assistant.
+3. Go to **Settings → Devices & Services → Add Integration → HomeSleep**, enter your phone's name, and copy the generated **Webhook URL** (you can view or rotate it anytime under **Configure**).
+
+### 2. Connect the Android app
+1. Open **HomeSleep → Settings → Home Assistant**.
+2. Paste the **Webhook URL**, enable **Home Assistant sync**, and tap **Sync now**.
+
+### Entities created (per phone)
+- `sensor.<phone>_next_wakeup` (`timestamp`) — next scheduled wakeup (for pre-alarm offsets)
+- `sensor.<phone>_state` (`enum`) — `disabled`, `scheduled`, `upcoming`, `ringing`, `snoozed`, `missed`
+- `sensor.<phone>_wakeup_time` & `sensor.<phone>_bedtime` (`HH:MM`)
+- `sensor.<phone>_sleep_duration` (`duration`, minutes)
+- `binary_sensor.<phone>_ringing`, `binary_sensor.<phone>_snoozed`, `binary_sensor.<phone>_enabled`
+- `event.<phone>_wakeup` — discrete lifecycle events (`upcoming`, `ringing`, `snoozed`, `skipped`, `dismissed`, `missed`)
+
 # 🛠️ Development
 
 This repository includes an Android [devcontainer](.devcontainer/devcontainer.json) with JDK 21, the Android SDK, `adb`, and persistent volumes for `.android` keys/keystore, Gradle cache, and general cache.
