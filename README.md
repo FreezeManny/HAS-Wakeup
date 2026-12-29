@@ -33,7 +33,7 @@ Designed around a single daily sleep schedule (bedtime, wakeup time, and sleep d
 ### Design & Privacy
 - **Material Design 3** with light, dark, system, and true black AMOLED themes
 - **Dynamic colors** on Android 12+ and customizable alarm display
-- **Privacy-first:** completely offline by default; network access is only used when you explicitly configure a Home Assistant webhook URL
+- **Privacy-first:** completely offline by default; network access is only used when you explicitly configure a Home Assistant address and API key
 - **Direct Boot** support and backup/restore of app settings
 
 ## Home Assistant Integration (HACS)
@@ -43,11 +43,11 @@ This repository includes a Home Assistant custom integration (`custom_components
 ### 1. Install via HACS
 1. In Home Assistant, open **HACS → Custom repositories**.
 2. Add `https://github.com/FreezeManny/NightArc` with category **Integration**, install **NightArc**, and restart Home Assistant.
-3. Go to **Settings → Devices & Services → Add Integration → NightArc**, enter your phone's name, and copy the generated **Webhook URL** (you can view or rotate it anytime under **Configure**).
+3. Go to **Settings → Devices & Services → Add Integration → NightArc**, enter your phone's name, and copy the generated **API key** (you can view or rotate it anytime under **Configure**).
 
 ### 2. Connect the Android App
 1. Open **NightArc → Settings → Home Assistant**.
-2. Paste the **Webhook URL**, enable **Home Assistant sync**, and tap **Sync now**.
+2. Enter your **Home Assistant address** (e.g. `https://homeassistant.example.com` or `http://192.168.1.10:8123`), paste the **API key**, enable **Home Assistant sync**, and tap **Sync now**.
 
 ### Entities Created (per phone)
 

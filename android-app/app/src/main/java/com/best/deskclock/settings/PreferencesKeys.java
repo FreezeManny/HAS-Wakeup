@@ -33,6 +33,8 @@ public class PreferencesKeys {
     // ********************
 
     public static final String KEY_HA_SYNC_ENABLED = "key_ha_sync_enabled";
+    public static final String KEY_HA_SERVER_ADDRESS = "key_ha_server_address";
+    public static final String KEY_HA_API_KEY = "key_ha_api_key";
     public static final String KEY_HA_WEBHOOK_URL = "key_ha_webhook_url";
     public static final String KEY_HA_DEVICE_NAME = "key_ha_device_name";
     public static final String KEY_HA_DEVICE_ID = "key_ha_device_id";

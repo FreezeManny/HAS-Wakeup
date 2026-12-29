@@ -22,9 +22,16 @@
             app:singleLineTitle="false" />
 
         <Preference
-            android:key="key_ha_webhook_url"
+            android:key="key_ha_server_address"
             android:layout="@layout/settings_preference_layout"
-            android:title="@string/ha_webhook_url_title"
+            android:title="@string/ha_server_address_title"
+            app:iconSpaceReserved="false"
+            app:singleLineTitle="false" />
+
+        <Preference
+            android:key="key_ha_api_key"
+            android:layout="@layout/settings_preference_layout"
+            android:title="@string/ha_api_key_title"
             app:iconSpaceReserved="false"
             app:singleLineTitle="false" />
 

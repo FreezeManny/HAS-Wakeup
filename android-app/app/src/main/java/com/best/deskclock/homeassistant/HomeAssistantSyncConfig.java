@@ -2,11 +2,13 @@
 
 package com.best.deskclock.homeassistant;
 
+import static com.best.deskclock.settings.PreferencesKeys.KEY_HA_API_KEY;
 import static com.best.deskclock.settings.PreferencesKeys.KEY_HA_DEVICE_ID;
 import static com.best.deskclock.settings.PreferencesKeys.KEY_HA_DEVICE_NAME;
 import static com.best.deskclock.settings.PreferencesKeys.KEY_HA_LAST_SYNC_MESSAGE;
 import static com.best.deskclock.settings.PreferencesKeys.KEY_HA_LAST_SYNC_OK;
 import static com.best.deskclock.settings.PreferencesKeys.KEY_HA_LAST_SYNC_TIME;
+import static com.best.deskclock.settings.PreferencesKeys.KEY_HA_SERVER_ADDRESS;
 import static com.best.deskclock.settings.PreferencesKeys.KEY_HA_SYNC_ENABLED;
 import static com.best.deskclock.settings.PreferencesKeys.KEY_HA_WEBHOOK_URL;
 
@@ -22,9 +24,11 @@ import java.util.Locale;
 import java.util.UUID;
 
 /**
- * Preference helpers and URL validation for Home Assistant one-way webhook sync.
+ * Preference helpers and validation for Home Assistant one-way webhook sync.
  */
 public final class HomeAssistantSyncConfig {
+
+    private static final String WEBHOOK_PATH_PREFIX = "/api/webhook/";
 
     private HomeAssistantSyncConfig() {
     }
@@ -38,18 +42,50 @@ public final class HomeAssistantSyncConfig {
     }
 
     @NonNull
-    public static String getWebhookUrl(@NonNull SharedPreferences prefs) {
-        String raw = prefs.getString(KEY_HA_WEBHOOK_URL, "");
-        return raw == null ? "" : raw.trim();
+    public static String getServerAddress(@NonNull SharedPreferences prefs) {
+        migrateLegacyWebhookUrlIfNeeded(prefs);
+        String raw = prefs.getString(KEY_HA_SERVER_ADDRESS, "");
+        return normalizeServerAddress(raw);
     }
 
-    public static void setWebhookUrl(@NonNull SharedPreferences prefs, @Nullable String url) {
-        String normalized = normalizeUrl(url);
-        prefs.edit().putString(KEY_HA_WEBHOOK_URL, normalized).apply();
+    public static void setServerAddress(@NonNull SharedPreferences prefs, @Nullable String address) {
+        String normalized = normalizeServerAddress(address);
+        prefs.edit()
+            .putString(KEY_HA_SERVER_ADDRESS, normalized)
+            .remove(KEY_HA_WEBHOOK_URL)
+            .apply();
+    }
+
+    @NonNull
+    public static String getApiKey(@NonNull SharedPreferences prefs) {
+        migrateLegacyWebhookUrlIfNeeded(prefs);
+        String raw = prefs.getString(KEY_HA_API_KEY, "");
+        return normalizeApiKey(raw);
+    }
+
+    public static void setApiKey(@NonNull SharedPreferences prefs, @Nullable String apiKey) {
+        String normalized = normalizeApiKey(apiKey);
+        prefs.edit()
+            .putString(KEY_HA_API_KEY, normalized)
+            .remove(KEY_HA_WEBHOOK_URL)
+            .apply();
+    }
+
+    @NonNull
+    public static String getWebhookUrl(@NonNull SharedPreferences prefs) {
+        migrateLegacyWebhookUrlIfNeeded(prefs);
+        return buildWebhookUrl(
+            prefs.getString(KEY_HA_SERVER_ADDRESS, ""),
+            prefs.getString(KEY_HA_API_KEY, "")
+        );
+    }
+
+    public static boolean hasValidConnection(@NonNull SharedPreferences prefs) {
+        return isValidServerAddress(getServerAddress(prefs)) && isValidApiKey(getApiKey(prefs));
     }
 
     public static boolean isConfigured(@NonNull SharedPreferences prefs) {
-        return isSyncEnabled(prefs) && isValidWebhookUrl(getWebhookUrl(prefs));
+        return isSyncEnabled(prefs) && hasValidConnection(prefs);
     }
 
     @NonNull
@@ -105,26 +141,41 @@ public final class HomeAssistantSyncConfig {
     }
 
     @NonNull
-    public static String normalizeUrl(@Nullable String rawUrl) {
-        if (rawUrl == null) {
+    public static String normalizeServerAddress(@Nullable String rawAddress) {
+        if (rawAddress == null) {
             return "";
         }
-        return rawUrl.trim();
+        String trimmed = rawAddress.trim();
+        while (trimmed.endsWith("/")) {
+            trimmed = trimmed.substring(0, trimmed.length() - 1);
+        }
+        return trimmed;
     }
 
-    public static boolean isValidWebhookUrl(@Nullable String rawUrl) {
-        String trimmed = normalizeUrl(rawUrl);
-        if (trimmed.isEmpty()) {
+    @NonNull
+    public static String normalizeApiKey(@Nullable String rawApiKey) {
+        if (rawApiKey == null) {
+            return "";
+        }
+        return rawApiKey.trim();
+    }
+
+    public static boolean isValidServerAddress(@Nullable String rawAddress) {
+        String normalized = normalizeServerAddress(rawAddress);
+        if (normalized.isEmpty()) {
             return false;
         }
         try {
-            URI uri = new URI(trimmed);
+            URI uri = new URI(normalized);
             String scheme = uri.getScheme();
             if (scheme == null) {
                 return false;
             }
             String lowerScheme = scheme.toLowerCase(Locale.US);
             if (!"http".equals(lowerScheme) && !"https".equals(lowerScheme)) {
+                return false;
+            }
+            if (uri.getQuery() != null || uri.getFragment() != null) {
                 return false;
             }
             String host = uri.getHost();
@@ -134,8 +185,86 @@ public final class HomeAssistantSyncConfig {
         }
     }
 
-    public static boolean isCleartextHttp(@Nullable String rawUrl) {
-        String trimmed = normalizeUrl(rawUrl);
+    public static boolean isValidApiKey(@Nullable String rawApiKey) {
+        String trimmed = normalizeApiKey(rawApiKey);
+        if (trimmed.isEmpty()) {
+            return false;
+        }
+        for (int i = 0; i < trimmed.length(); i++) {
+            char c = trimmed.charAt(i);
+            if (Character.isWhitespace(c) || c == '/' || c == '\\' || c == '?' || c == '#') {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    @NonNull
+    public static String buildWebhookUrl(@Nullable String serverAddress, @Nullable String apiKey) {
+        if (!isValidServerAddress(serverAddress) || !isValidApiKey(apiKey)) {
+            return "";
+        }
+        return normalizeServerAddress(serverAddress) + WEBHOOK_PATH_PREFIX + normalizeApiKey(apiKey);
+    }
+
+    @NonNull
+    public static String maskApiKey(@Nullable String rawApiKey) {
+        String trimmed = normalizeApiKey(rawApiKey);
+        if (trimmed.isEmpty()) {
+            return "";
+        }
+        if (trimmed.length() <= 4) {
+            return "••••";
+        }
+        return "••••••••" + trimmed.substring(trimmed.length() - 4);
+    }
+
+    /**
+     * Splits a legacy full webhook URL ({@code https://host/api/webhook/<key>}) into
+     * {@code [serverAddress, apiKey]}, or returns {@code null} if it does not match.
+     */
+    @Nullable
+    public static String[] parseLegacyWebhookUrl(@Nullable String rawUrl) {
+        if (rawUrl == null) {
+            return null;
+        }
+        String trimmed = rawUrl.trim();
+        int idx = trimmed.indexOf(WEBHOOK_PATH_PREFIX);
+        if (idx <= 0) {
+            return null;
+        }
+        String address = normalizeServerAddress(trimmed.substring(0, idx));
+        String keyPart = trimmed.substring(idx + WEBHOOK_PATH_PREFIX.length());
+        while (keyPart.endsWith("/")) {
+            keyPart = keyPart.substring(0, keyPart.length() - 1);
+        }
+        String apiKey = normalizeApiKey(keyPart);
+        if (!isValidServerAddress(address) || !isValidApiKey(apiKey)) {
+            return null;
+        }
+        return new String[]{address, apiKey};
+    }
+
+    public static boolean isCleartextHttp(@Nullable String rawAddress) {
+        String trimmed = normalizeServerAddress(rawAddress);
         return trimmed.toLowerCase(Locale.US).startsWith("http://");
+    }
+
+    private static void migrateLegacyWebhookUrlIfNeeded(@NonNull SharedPreferences prefs) {
+        String existingAddress = prefs.getString(KEY_HA_SERVER_ADDRESS, "");
+        String existingKey = prefs.getString(KEY_HA_API_KEY, "");
+        if ((existingAddress != null && !existingAddress.trim().isEmpty())
+            || (existingKey != null && !existingKey.trim().isEmpty())) {
+            return;
+        }
+        String legacyUrl = prefs.getString(KEY_HA_WEBHOOK_URL, "");
+        String[] parsed = parseLegacyWebhookUrl(legacyUrl);
+        if (parsed != null) {
+            prefs.edit()
+                .putString(KEY_HA_SERVER_ADDRESS, parsed[0])
+                .putString(KEY_HA_API_KEY, parsed[1])
+                .remove(KEY_HA_WEBHOOK_URL)
+                .apply();
+        }
     }
 }

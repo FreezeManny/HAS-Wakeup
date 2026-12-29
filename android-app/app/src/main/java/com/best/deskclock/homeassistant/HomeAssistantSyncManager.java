@@ -126,9 +126,9 @@ public final class HomeAssistantSyncManager {
         final SharedPreferences prefs = getDefaultSharedPreferences(appContext);
         final String url = HomeAssistantSyncConfig.getWebhookUrl(prefs);
 
-        if (!HomeAssistantSyncConfig.isValidWebhookUrl(url)) {
+        if (url.isEmpty()) {
             HomeAssistantWebhookClient.SyncResult invalid = new HomeAssistantWebhookClient.SyncResult(
-                false, 0, false, "Invalid webhook URL");
+                false, 0, false, "Missing Home Assistant address or API key");
             HomeAssistantSyncConfig.recordSyncResult(prefs, System.currentTimeMillis(), false, invalid.message);
             if (callback != null) {
                 AppExecutors.getMainThread().post(() -> callback.onComplete(invalid));

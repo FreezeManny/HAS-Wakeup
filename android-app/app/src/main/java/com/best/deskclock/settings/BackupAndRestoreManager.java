@@ -104,6 +104,7 @@ public class BackupAndRestoreManager {
                     || key.equals(KEY_ALARM_FONT)
                     || key.equals(KEY_ALARM_BACKGROUND_IMAGE)
                     || key.equals(KEY_ESSENTIAL_PERMISSIONS_GRANTED)
+                    || key.equals(KEY_HA_API_KEY)
                     || key.equals(KEY_HA_WEBHOOK_URL)
                     || key.equals(KEY_HA_DEVICE_ID)
                     || key.equals(KEY_HA_LAST_SYNC_TIME)

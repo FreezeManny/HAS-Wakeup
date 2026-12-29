@@ -2,10 +2,11 @@
 
 package com.best.deskclock.settings;
 
+import static com.best.deskclock.settings.PreferencesKeys.KEY_HA_API_KEY;
 import static com.best.deskclock.settings.PreferencesKeys.KEY_HA_DEVICE_NAME;
+import static com.best.deskclock.settings.PreferencesKeys.KEY_HA_SERVER_ADDRESS;
 import static com.best.deskclock.settings.PreferencesKeys.KEY_HA_SYNC_ENABLED;
 import static com.best.deskclock.settings.PreferencesKeys.KEY_HA_SYNC_NOW;
-import static com.best.deskclock.settings.PreferencesKeys.KEY_HA_WEBHOOK_URL;
 
 import android.os.Build;
 import android.os.Bundle;
@@ -39,7 +40,8 @@ public class HomeAssistantSettingsFragment extends BaseSettingsScreenFragment
     implements Preference.OnPreferenceClickListener, Preference.OnPreferenceChangeListener {
 
     private SwitchPreferenceCompat mSyncEnabledPref;
-    private Preference mWebhookUrlPref;
+    private Preference mServerAddressPref;
+    private Preference mApiKeyPref;
     private Preference mDeviceNamePref;
     private Preference mSyncNowPref;
 
@@ -57,15 +59,19 @@ public class HomeAssistantSettingsFragment extends BaseSettingsScreenFragment
         addPreferencesFromResource(R.xml.settings_home_assistant);
 
         mSyncEnabledPref = findPreference(KEY_HA_SYNC_ENABLED);
-        mWebhookUrlPref = findPreference(KEY_HA_WEBHOOK_URL);
+        mServerAddressPref = findPreference(KEY_HA_SERVER_ADDRESS);
+        mApiKeyPref = findPreference(KEY_HA_API_KEY);
         mDeviceNamePref = findPreference(KEY_HA_DEVICE_NAME);
         mSyncNowPref = findPreference(KEY_HA_SYNC_NOW);
 
         if (mSyncEnabledPref != null) {
             mSyncEnabledPref.setOnPreferenceChangeListener(this);
         }
-        if (mWebhookUrlPref != null) {
-            mWebhookUrlPref.setOnPreferenceClickListener(this);
+        if (mServerAddressPref != null) {
+            mServerAddressPref.setOnPreferenceClickListener(this);
+        }
+        if (mApiKeyPref != null) {
+            mApiKeyPref.setOnPreferenceClickListener(this);
         }
         if (mDeviceNamePref != null) {
             mDeviceNamePref.setOnPreferenceClickListener(this);
@@ -88,7 +94,7 @@ public class HomeAssistantSettingsFragment extends BaseSettingsScreenFragment
         if (KEY_HA_SYNC_ENABLED.equals(preference.getKey())) {
             boolean enabled = Boolean.TRUE.equals(newValue);
             HomeAssistantSyncConfig.setSyncEnabled(getPrefs(), enabled);
-            if (enabled && HomeAssistantSyncConfig.isValidWebhookUrl(HomeAssistantSyncConfig.getWebhookUrl(getPrefs()))) {
+            if (enabled && HomeAssistantSyncConfig.hasValidConnection(getPrefs())) {
                 HomeAssistantSyncManager.notifyStateChanged(
                     requireContext(),
                     HomeAssistantPayloadBuilder.EVENT_SCHEDULE_CHANGED
@@ -103,8 +109,12 @@ public class HomeAssistantSettingsFragment extends BaseSettingsScreenFragment
     @Override
     public boolean onPreferenceClick(@NonNull Preference preference) {
         switch (preference.getKey()) {
-            case KEY_HA_WEBHOOK_URL -> {
-                showWebhookUrlDialog();
+            case KEY_HA_SERVER_ADDRESS -> {
+                showServerAddressDialog();
+                return true;
+            }
+            case KEY_HA_API_KEY -> {
+                showApiKeyDialog();
                 return true;
             }
             case KEY_HA_DEVICE_NAME -> {
@@ -121,16 +131,16 @@ public class HomeAssistantSettingsFragment extends BaseSettingsScreenFragment
         }
     }
 
-    private void showWebhookUrlDialog() {
+    private void showServerAddressDialog() {
         View dialogView = LayoutInflater.from(requireContext())
             .inflate(R.layout.dialog_ha_text_input, null);
         TextInputLayout inputLayout = dialogView.findViewById(R.id.text_input_layout);
         TextInputEditText editText = dialogView.findViewById(R.id.edit_text);
         TextView helperText = dialogView.findViewById(R.id.helper_text);
 
-        inputLayout.setHint(getString(R.string.ha_webhook_url_hint));
+        inputLayout.setHint(getString(R.string.ha_server_address_hint));
         editText.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
-        editText.setText(HomeAssistantSyncConfig.getWebhookUrl(getPrefs()));
+        editText.setText(HomeAssistantSyncConfig.getServerAddress(getPrefs()));
         editText.setTypeface(getGeneralTypeface());
         if (editText.getText() != null) {
             editText.setSelection(editText.getText().length());
@@ -138,24 +148,77 @@ public class HomeAssistantSettingsFragment extends BaseSettingsScreenFragment
 
         helperText.setVisibility(View.VISIBLE);
         helperText.setTypeface(getGeneralTypeface());
-        helperText.setText(R.string.ha_webhook_url_helper);
+        helperText.setText(R.string.ha_server_address_helper);
 
         mActiveDialog = CustomDialog.create(
             requireContext(),
             null,
             null,
-            getString(R.string.ha_webhook_url_title),
+            getString(R.string.ha_server_address_title),
             null,
             dialogView,
             getString(android.R.string.ok),
             (d, which) -> {
                 String value = editText.getText() != null ? editText.getText().toString().trim() : "";
-                if (!value.isEmpty() && !HomeAssistantSyncConfig.isValidWebhookUrl(value)) {
+                if (!value.isEmpty() && !HomeAssistantSyncConfig.isValidServerAddress(value)) {
                     CustomToast.show(requireContext(), getAccentStyle(), getGeneralTypeface(),
-                        R.string.ha_webhook_url_invalid);
+                        R.string.ha_server_address_invalid);
                     return;
                 }
-                HomeAssistantSyncConfig.setWebhookUrl(getPrefs(), value);
+                HomeAssistantSyncConfig.setServerAddress(getPrefs(), value);
+                refreshSummaries();
+                if (HomeAssistantSyncConfig.isConfigured(getPrefs())) {
+                    HomeAssistantSyncManager.notifyStateChanged(
+                        requireContext(),
+                        HomeAssistantPayloadBuilder.EVENT_SCHEDULE_CHANGED
+                    );
+                }
+            },
+            getString(android.R.string.cancel),
+            null,
+            null,
+            null,
+            null,
+            CustomDialog.SoftInputMode.SHOW_KEYBOARD
+        );
+        mActiveDialog.show();
+    }
+
+    private void showApiKeyDialog() {
+        View dialogView = LayoutInflater.from(requireContext())
+            .inflate(R.layout.dialog_ha_text_input, null);
+        TextInputLayout inputLayout = dialogView.findViewById(R.id.text_input_layout);
+        TextInputEditText editText = dialogView.findViewById(R.id.edit_text);
+        TextView helperText = dialogView.findViewById(R.id.helper_text);
+
+        inputLayout.setHint(getString(R.string.ha_api_key_hint));
+        editText.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
+        editText.setText(HomeAssistantSyncConfig.getApiKey(getPrefs()));
+        editText.setTypeface(getGeneralTypeface());
+        if (editText.getText() != null) {
+            editText.setSelection(editText.getText().length());
+        }
+
+        helperText.setVisibility(View.VISIBLE);
+        helperText.setTypeface(getGeneralTypeface());
+        helperText.setText(R.string.ha_api_key_helper);
+
+        mActiveDialog = CustomDialog.create(
+            requireContext(),
+            null,
+            null,
+            getString(R.string.ha_api_key_title),
+            null,
+            dialogView,
+            getString(android.R.string.ok),
+            (d, which) -> {
+                String value = editText.getText() != null ? editText.getText().toString().trim() : "";
+                if (!value.isEmpty() && !HomeAssistantSyncConfig.isValidApiKey(value)) {
+                    CustomToast.show(requireContext(), getAccentStyle(), getGeneralTypeface(),
+                        R.string.ha_api_key_invalid);
+                    return;
+                }
+                HomeAssistantSyncConfig.setApiKey(getPrefs(), value);
                 refreshSummaries();
                 if (HomeAssistantSyncConfig.isConfigured(getPrefs())) {
                     HomeAssistantSyncManager.notifyStateChanged(
@@ -221,10 +284,9 @@ public class HomeAssistantSettingsFragment extends BaseSettingsScreenFragment
         if (mSyncInProgress) {
             return;
         }
-        String url = HomeAssistantSyncConfig.getWebhookUrl(getPrefs());
-        if (!HomeAssistantSyncConfig.isValidWebhookUrl(url)) {
+        if (!HomeAssistantSyncConfig.hasValidConnection(getPrefs())) {
             CustomToast.show(requireContext(), getAccentStyle(), getGeneralTypeface(),
-                R.string.ha_webhook_url_invalid);
+                R.string.ha_config_incomplete);
             return;
         }
 
@@ -245,14 +307,23 @@ public class HomeAssistantSettingsFragment extends BaseSettingsScreenFragment
     }
 
     private void refreshSummaries() {
-        if (mWebhookUrlPref != null) {
-            String url = HomeAssistantSyncConfig.getWebhookUrl(getPrefs());
-            if (url.isEmpty()) {
-                mWebhookUrlPref.setSummary(R.string.ha_webhook_url_not_set);
-            } else if (HomeAssistantSyncConfig.isCleartextHttp(url)) {
-                mWebhookUrlPref.setSummary(getString(R.string.ha_webhook_url_cleartext_summary, url));
+        if (mServerAddressPref != null) {
+            String address = HomeAssistantSyncConfig.getServerAddress(getPrefs());
+            if (address.isEmpty()) {
+                mServerAddressPref.setSummary(R.string.ha_server_address_not_set);
+            } else if (HomeAssistantSyncConfig.isCleartextHttp(address)) {
+                mServerAddressPref.setSummary(getString(R.string.ha_server_address_cleartext_summary, address));
             } else {
-                mWebhookUrlPref.setSummary(url);
+                mServerAddressPref.setSummary(address);
+            }
+        }
+
+        if (mApiKeyPref != null) {
+            String apiKey = HomeAssistantSyncConfig.getApiKey(getPrefs());
+            if (apiKey.isEmpty()) {
+                mApiKeyPref.setSummary(R.string.ha_api_key_not_set);
+            } else {
+                mApiKeyPref.setSummary(HomeAssistantSyncConfig.maskApiKey(apiKey));
             }
         }
 

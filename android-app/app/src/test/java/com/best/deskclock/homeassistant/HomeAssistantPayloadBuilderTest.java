@@ -2,8 +2,10 @@
 
 package com.best.deskclock.homeassistant;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import com.best.deskclock.provider.AlarmInstance;
@@ -100,14 +102,46 @@ public class HomeAssistantPayloadBuilderTest {
     }
 
     @Test
-    public void configUrlValidation_acceptsHttpAndHttpsOnly() {
-        assertTrue(HomeAssistantSyncConfig.isValidWebhookUrl("https://ha.example.com/api/webhook/abc123"));
-        assertTrue(HomeAssistantSyncConfig.isValidWebhookUrl("http://homeassistant.local:8123/api/webhook/abc123"));
-        assertFalse(HomeAssistantSyncConfig.isValidWebhookUrl(""));
-        assertFalse(HomeAssistantSyncConfig.isValidWebhookUrl("ftp://ha.example.com/api/webhook/abc"));
-        assertFalse(HomeAssistantSyncConfig.isValidWebhookUrl("not a url"));
+    public void configAddressAndApiKeyValidation_buildsExpectedWebhookUrl() {
+        assertTrue(HomeAssistantSyncConfig.isValidServerAddress("https://ha.example.com"));
+        assertTrue(HomeAssistantSyncConfig.isValidServerAddress("http://homeassistant.local:8123/"));
+        assertFalse(HomeAssistantSyncConfig.isValidServerAddress(""));
+        assertFalse(HomeAssistantSyncConfig.isValidServerAddress("ftp://ha.example.com"));
+        assertFalse(HomeAssistantSyncConfig.isValidServerAddress("not a url"));
+        assertFalse(HomeAssistantSyncConfig.isValidServerAddress("https://ha.example.com?foo=bar"));
 
-        assertTrue(HomeAssistantSyncConfig.isCleartextHttp("http://homeassistant.local:8123/api/webhook/abc"));
-        assertFalse(HomeAssistantSyncConfig.isCleartextHttp("https://ha.example.com/api/webhook/abc"));
+        assertTrue(HomeAssistantSyncConfig.isValidApiKey("abc123_def-456"));
+        assertFalse(HomeAssistantSyncConfig.isValidApiKey(""));
+        assertFalse(HomeAssistantSyncConfig.isValidApiKey("has space"));
+        assertFalse(HomeAssistantSyncConfig.isValidApiKey("https://ha.example.com/api/webhook/abc"));
+        assertFalse(HomeAssistantSyncConfig.isValidApiKey("abc/def"));
+
+        assertEquals(
+            "https://ha.example.com/api/webhook/abc123",
+            HomeAssistantSyncConfig.buildWebhookUrl("https://ha.example.com/", " abc123 ")
+        );
+        assertEquals(
+            "http://10.0.70.2:8123/api/webhook/key99",
+            HomeAssistantSyncConfig.buildWebhookUrl("http://10.0.70.2:8123", "key99")
+        );
+        assertEquals("", HomeAssistantSyncConfig.buildWebhookUrl("https://ha.example.com", ""));
+        assertEquals("", HomeAssistantSyncConfig.buildWebhookUrl("invalid", "key99"));
+
+        assertTrue(HomeAssistantSyncConfig.isCleartextHttp("http://homeassistant.local:8123"));
+        assertFalse(HomeAssistantSyncConfig.isCleartextHttp("https://ha.example.com"));
+
+        assertEquals("••••••••cdef", HomeAssistantSyncConfig.maskApiKey("0123456789abcdef"));
+        assertEquals("••••", HomeAssistantSyncConfig.maskApiKey("abcd"));
+        assertEquals("", HomeAssistantSyncConfig.maskApiKey(""));
+
+        assertArrayEquals(
+            new String[]{"https://ha.example.com", "abc123"},
+            HomeAssistantSyncConfig.parseLegacyWebhookUrl("https://ha.example.com/api/webhook/abc123")
+        );
+        assertArrayEquals(
+            new String[]{"http://10.0.70.2:8123", "xyz789"},
+            HomeAssistantSyncConfig.parseLegacyWebhookUrl("http://10.0.70.2:8123/api/webhook/xyz789/")
+        );
+        assertNull(HomeAssistantSyncConfig.parseLegacyWebhookUrl("https://ha.example.com/other/path"));
     }
 }

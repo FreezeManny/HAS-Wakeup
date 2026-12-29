@@ -1,6 +1,7 @@
 """Unit tests for the NightArc Home Assistant custom integration."""
 from __future__ import annotations
 
+import asyncio
 from datetime import datetime, timedelta, timezone
 import importlib
 import json
@@ -86,8 +87,18 @@ def _install_ha_stubs() -> None:
         def __init_subclass__(cls, **kwargs):
             pass
 
+        def async_show_form(self, **kwargs):
+            return {"type": "form", **kwargs}
+
+        def async_create_entry(self, **kwargs):
+            return {"type": "create_entry", **kwargs}
+
     class OptionsFlow:
-        pass
+        def async_show_form(self, **kwargs):
+            return {"type": "form", **kwargs}
+
+        def async_create_entry(self, **kwargs):
+            return {"type": "create_entry", **kwargs}
 
     class HomeAssistant:
         pass
@@ -170,6 +181,7 @@ _install_ha_stubs()
 const = importlib.import_module("custom_components.nightarc.const")
 store_mod = importlib.import_module("custom_components.nightarc.store")
 init_mod = importlib.import_module("custom_components.nightarc")
+config_flow_mod = importlib.import_module("custom_components.nightarc.config_flow")
 sensor_mod = importlib.import_module("custom_components.nightarc.sensor")
 binary_sensor_mod = importlib.import_module("custom_components.nightarc.binary_sensor")
 event_mod = importlib.import_module("custom_components.nightarc.event")
@@ -358,6 +370,69 @@ class TestEntities(unittest.TestCase):
         wakeup_event._handle_update(ev)
         self.assertEqual(len(wakeup_event.triggered_events), 1)
         self.assertEqual(wakeup_event.triggered_events[0][0], "ringing")
+
+
+class TestConfigAndOptionsFlow(unittest.TestCase):
+    """Validate that config and options flows expose only the API key."""
+
+    def test_config_flow_shows_api_key_only(self) -> None:
+        flow = config_flow_mod.NightArcConfigFlow()
+        result = asyncio.run(
+            flow.async_step_user({"device_name": "S25", "local_only": False})
+        )
+        self.assertEqual(result["type"], "form")
+        self.assertEqual(result["step_id"], "webhook")
+        placeholders = result["description_placeholders"]
+        self.assertEqual(placeholders["device_name"], "S25")
+        self.assertEqual(placeholders["api_key"], "stub-webhook-id")
+        self.assertNotIn("webhook_url", placeholders)
+
+        created = asyncio.run(flow.async_step_webhook({}))
+        self.assertEqual(created["type"], "create_entry")
+        self.assertEqual(created["title"], "S25")
+        self.assertEqual(created["data"][const.CONF_WEBHOOK_ID], "stub-webhook-id")
+        self.assertFalse(created["data"][const.CONF_CLOUDHOOK])
+
+    def test_options_flow_shows_api_key_and_rotates(self) -> None:
+        updated_data: dict = {}
+        reloaded: list[str] = []
+
+        class FakeConfigEntries:
+            def async_update_entry(self, entry, *, data):
+                updated_data.update(data)
+
+            async def async_reload(self, entry_id):
+                reloaded.append(entry_id)
+
+        class FakeHass:
+            config_entries = FakeConfigEntries()
+
+        entry = types.SimpleNamespace(
+            entry_id="entry_1",
+            title="S25",
+            data={
+                const.CONF_DEVICE_NAME: "S25",
+                const.CONF_WEBHOOK_ID: "initial-key",
+                const.CONF_LOCAL_ONLY: False,
+                const.CONF_CLOUDHOOK: False,
+            },
+        )
+        flow = config_flow_mod.NightArcOptionsFlow()
+        flow.config_entry = entry
+        flow.hass = FakeHass()
+
+        shown = asyncio.run(flow.async_step_init())
+        self.assertEqual(shown["type"], "form")
+        self.assertEqual(shown["description_placeholders"]["api_key"], "initial-key")
+        self.assertNotIn("webhook_url", shown["description_placeholders"])
+
+        saved = asyncio.run(
+            flow.async_step_init({"local_only": True, "regenerate_api_key": True})
+        )
+        self.assertEqual(saved["type"], "create_entry")
+        self.assertEqual(updated_data[const.CONF_WEBHOOK_ID], "stub-webhook-id")
+        self.assertTrue(updated_data[const.CONF_LOCAL_ONLY])
+        self.assertEqual(reloaded, ["entry_1"])
 
 
 if __name__ == "__main__":
