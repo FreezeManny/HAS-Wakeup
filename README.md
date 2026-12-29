@@ -83,14 +83,16 @@ devcontainer exec --workspace-folder . bash
 Make sure **USB debugging** is enabled on your phone and plugged in via USB. Inside the container:
 ```bash
 adb devices
-./gradlew installDebug
+cd android-app && ./gradlew installDebug
 adb shell am start -n io.github.freezemanny.homesleep.debug/com.best.deskclock.DeskClock
 ```
+*(Or from the repo root using `just`: `just install && just launch`.)*
 
 ### 3. View live app logs
 ```bash
 adb logcat --pid=$(adb shell pidof -s io.github.freezemanny.homesleep.debug)
 ```
+*(Or `just logs`.)*
 
 ### Troubleshooting ADB in the container
 - **Host `adb` conflict:** only one `adb` server can own a USB device at a time. If `adb devices` is empty inside the container, stop the host server first:
@@ -102,7 +104,7 @@ adb logcat --pid=$(adb shell pidof -s io.github.freezemanny.homesleep.debug)
   adb pair <phone-ip>:<pair-port>        # one-time pairing with the 6-digit code
   adb connect <phone-ip>:<connect-port>
   ```
-  After connecting, `./gradlew installDebug` installs over Wi-Fi as usual.
+  After connecting, `cd android-app && ./gradlew installDebug` (or `just install`) installs over Wi-Fi as usual.
 
 # 🐞 Common Issues
 

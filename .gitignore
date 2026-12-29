@@ -31,7 +31,12 @@ google-services.json
 *.hprof
 
 # Compiled application files
-app/build
-app/release
-app/debug
-app/nightly
+android-app/app/build
+android-app/app/release
+android-app/app/debug
+android-app/app/nightly
+
+# Python / Home Assistant integration
+__pycache__/
+*.py[cod]
+.pytest_cache/
